@@ -1,6 +1,5 @@
--- Campaign Portal schema blueprint — review before applying to a new project.
--- This is a design file, not an applied migration. It is intentionally kept away
--- from the connected Home-Supply Supabase project.
+-- Campaign Portal initial schema.
+-- Applied to the Emerald Twilight Supabase project; campaign records are not included.
 
 create type public.campaign_visibility as enum ('public', 'private');
 create type public.member_role as enum ('gm', 'player', 'spectator');
