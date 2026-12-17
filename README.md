@@ -1,25 +1,45 @@
 # Campaign Portal
 
-A campaign hub for tabletop roleplaying campaigns, inspired by the best parts of campaign wiki sites. The project is being built to bring campaign pages, session logs, scheduling, characters, maps, forums, and GM tools together.
+A single home for a tabletop campaign: sign-in, invited members, world pages, session and character lists, maps, and GM controls. The goal is to make the campaign usable at the table while keeping unrevealed information private.
 
-## Current starter
+## Current foundation
 
-The public starter is generic and contains no private campaign notes or imported Notion content. Supabase schema for campaign data is in `supabase/SCHEMA_BLUEPRINT.sql`.
+- Supabase email magic-link sign-in
+- Private campaigns with invited user accounts
+- GM and player views
+- Campaign member invite and removal flow
+- World pages with Draft, GM, Members, and Public visibility
+- Supabase row-level security enforces page visibility in the database
+- Read-only session, character, and map lists scoped to campaign access
+- Public, campaign-neutral preview; no campaign notes or Notion export are included
 
-## Planned features
+The database schema is in `supabase/SCHEMA_BLUEPRINT.sql`. The secure `campaign-access` Edge Function source is in `supabase/functions/campaign-access/index.ts`.
 
-- Campaign home, wiki, and searchable world pages
-- Adventure logs and session calendar with RSVP
-- Character directory
-- Interactive maps with linked markers
-- Forums and campaign files
-- Native generators for names, encounters, loot, NPCs, and locations
-- GM and player views, with private notes protected by Supabase row-level security
+## Connect the app to Supabase
 
-## Local preview
+1. In Supabase, open **Settings → API Keys** and create or copy a **publishable key**. Never use a secret or service-role key in the browser.
+2. Open `index.html` (or the hosted app) and expand **Database connection settings**. The project URL is prefilled. Paste the publishable key and save. The key is stored in that browser’s local storage.
+3. In Supabase **Authentication → URL Configuration**, add the app URL to the allowed redirect URLs. The invitation function currently redirects to `https://jbship2.github.io/emerald-twilight-campaign-portal/`; add that exact URL.
+4. Enable email sign-in in Supabase Auth. The app uses a sign-in link sent by email.
 
-Open `index.html` in a browser. Supabase client setup and sign-in are the next integration steps. Never commit a service role key or private campaign export.
+## Deploy the invitation function
 
-## Data and privacy
+The GM invite screen calls the `campaign-access` Edge Function. Deploy `supabase/functions/campaign-access/index.ts` to the same Supabase project with JWT verification enabled. Supabase provides its project URL and server-side secret to Edge Functions; the secret is never included in the browser or this public repository.
 
-This repository is public. Keep campaign-specific notes, personal player data, secrets, and local environment files out of commits. Use environment variables for public client configuration and Supabase RLS for access control.
+The function lets an authenticated GM invite Player or Spectator accounts. It checks the caller’s campaign role before using the admin API. A newly invited user’s campaign membership stays pending until they follow the email link. Existing verified accounts become members immediately. The logged-in user can only activate their own pending memberships.
+
+## Host the preview
+
+The app is a static page. In GitHub, open **Settings → Pages**, choose deployment from the `main` branch and the root folder, then save. GitHub will provide the app URL. If you use another domain or path, update the invitation redirect in the Edge Function and add that URL to Supabase’s allowed redirects.
+
+## Access model
+
+Campaigns are private by default. A GM can invite a specific email and remove member access. GM-only and draft world pages stay out of player queries because database row-level security filters them; hiding controls in the browser is not the security boundary. Changing a page to **Members** or **Public** reveals it according to the selected level. Removing a player’s membership cuts off their campaign access.
+
+## Still to build
+
+This is the first connected foundation, not yet a complete replacement for Notion or a full virtual tabletop. Session editing and RSVP, character editing, interactive map markers, generators, forums, asset uploads, Notion import, and deeper campaign data management are future modules. The session, character, and map areas currently show data only.
+
+## Privacy
+
+This repository is public and contains generic starter content only. Do not commit private campaign exports, player personal details, passwords, Supabase secret keys, or service-role keys. Supabase publishable keys may be used in browser apps only with row-level security enabled and correctly configured.
