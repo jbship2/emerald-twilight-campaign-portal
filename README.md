@@ -30,7 +30,7 @@ The function lets an authenticated GM invite Player or Spectator accounts. It ch
 
 ## Host the preview
 
-The app is a static page. In GitHub, open **Settings → Pages**, choose deployment from the `main` branch and the root folder, then save. GitHub will provide the app URL. If you use another domain or path, update the invitation redirect in the Edge Function and add that URL to Supabase’s allowed redirects.
+GitHub Pages is configured to publish the static app from the `main` branch root. Its address is `https://jbship2.github.io/emerald-twilight-campaign-portal/`. The first build may take a few minutes. The website itself is public; campaign data remains protected by sign-in and Supabase row-level security. If you change the app domain or path, update the invitation redirect in the Edge Function and add only the intended app URL to Supabase’s allowed redirects.
 
 ## Access model
 
