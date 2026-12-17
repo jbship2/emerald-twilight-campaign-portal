@@ -96,10 +96,10 @@ function campaignLink(label,url){
 function richLine(value){
  const raw=String(value||"");const re=/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<>"']+)/gi;let out="",pos=0,m;
  while((m=re.exec(raw))){out+=esc(raw.slice(pos,m.index));let url=(m[2]||m[3]).replace(/[.,;:!?]+$/,"");out+=campaignLink(m[1]||url,url);pos=m.index+m[0].length;}
- out+=esc(raw.slice(pos));return out.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>");
+ out+=esc(raw.slice(pos));return out.replace(/&lt;(\/?)(?:b|strong)&gt;/gi,"<$1strong>").replace(/&lt;(\/?)(?:i|em)&gt;/gi,"<$1em>").replace(/&lt;br\s*\/?&gt;/gi,"<br>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>");
 }
 function recordBody(value){
- return String(value||"").split(/\r?\n/).map(line=>{const t=line.trim();if(!t)return "";const h=t.match(/^(#{1,4})\s+(.+)$/);if(h)return "<h"+Math.min(h[1].length+1,5)+">"+richLine(h[2])+"</h"+Math.min(h[1].length+1,5)+">";const li=t.match(/^[-*]\s+(.+)$/)||t.match(/^\d+[.)]\s+(.+)$/);if(li)return "<li>"+richLine(li[1])+"</li>";return "<p>"+richLine(t)+"</p>";}).join("\n").replace(/(?:<li>[\s\S]*?<\/li>\s*)+/g,x=>"<ul>"+x+"</ul>");
+ return String(value||"").replace(/<\/?p\s*>/gi,"\n").replace(/<li\s*>/gi,"- ").replace(/<\/li>/gi,"\n").replace(/<\/?(?:ul|ol)\s*>/gi,"\n").replace(/<br\s*\/?\s*>/gi,"\n").split(/\r?\n/).map(line=>{const t=line.trim();if(!t)return "";const h=t.match(/^(#{1,4})\s+(.+)$/);if(h)return "<h"+Math.min(h[1].length+1,5)+">"+richLine(h[2])+"</h"+Math.min(h[1].length+1,5)+">";const li=t.match(/^[-*]\s+(.+)$/)||t.match(/^\d+[.)]\s+(.+)$/);if(li)return "<li>"+richLine(li[1])+"</li>";return "<p>"+richLine(t)+"</p>";}).join("\n").replace(/(?:<li>[\s\S]*?<\/li>\s*)+/g,x=>"<ul>"+x+"</ul>");
 }
 function relatedRecords(p){
  const found=new Map(),add=x=>{if(x&&x.id!==p.id)found.set(x.id,x);};
