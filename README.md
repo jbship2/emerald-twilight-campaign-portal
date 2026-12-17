@@ -17,10 +17,10 @@ The database schema is in `supabase/SCHEMA_BLUEPRINT.sql`. The secure `campaign-
 
 ## Connect the app to Supabase
 
-1. In Supabase, open **Settings → API Keys** and create or copy a **publishable key**. Never use a secret or service-role key in the browser.
-2. Open `index.html` (or the hosted app) and expand **Database connection settings**. The project URL is prefilled. Paste the publishable key and save. The key is stored in that browser’s local storage.
-3. In Supabase **Authentication → URL Configuration**, add the app URL to the allowed redirect URLs. The invitation function currently redirects to `https://jbship2.github.io/emerald-twilight-campaign-portal/`; add that exact URL.
-4. Enable email sign-in in Supabase Auth. The app uses a sign-in link sent by email.
+1. The project URL and browser-safe publishable key are now prefilled in the app. The publishable key is included in this public repo; Supabase marks this key type safe for browsers when row-level security is enabled. Never add a secret or service-role key to the app.
+2. In Supabase **Authentication → URL Configuration**, add `https://jbship2.github.io/emerald-twilight-campaign-portal/` to the allowed redirect URLs. The invitation function uses this address.
+3. Enable email sign-in in Supabase Auth. The app uses a sign-in link sent by email.
+4. The publishable key in the page lets each player connect without pasting a key. The connection settings remain available if the project or key changes.
 
 ## Deploy the invitation function
 
