@@ -111,7 +111,7 @@ function renderPageDetail(p){
  const parent=pages.find(x=>x.id===p.parent_id),related=relatedRecords(p);
  return '<section class="hero"><button class="btn secondary" data-back-world>← Back to library</button><div class="eyebrow">'+esc(p.page_type||"Campaign record")+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.summary||"")+'</p><div class="row">'+badge(p.visibility||"gm")+(parent?'<span class="muted small">Filed under '+esc(parent.title)+'</span>':"")+'</div></section><article class="page-content">'+recordBody(p.body_markdown)+'</article>'+(related.length?'<section class="section"><h2>Connected records</h2><div class="record-links">'+related.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(p.source_url&&isGM()?'<p><a href="'+esc(p.source_url)+'" target="_blank" rel="noreferrer">Open original Notion record ↗</a></p>':"");
 }
-function myRole(){
+function myRole(){return campaign && campaign.owner_id===user?.id ? "GM" : (myMembership?.role || "Player");}
 function isGM(){return !!(campaign && (campaign.owner_id===user?.id || myMembership?.role==="gm") );}
 
 function pageList(items,editable) {
