@@ -118,7 +118,6 @@ function pageList(items,editable) {
  if(!items.length)return '<div class="empty">No records match this view.</div>';
  return '<div class="list">'+items.map(p=>'<article class="item wiki-card"><div class="row"><span class="eyebrow">'+esc(p.page_type||"article")+'</span>'+(editable?'<select class="reveal-select" data-visibility="'+esc(p.id)+'" aria-label="Change visibility">'+visibilityOptions(p.visibility)+'</select>':badge(p.visibility||"gm"))+'</div><h3><button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(p.title)+'</button></h3><div class="small muted">'+esc(p.summary||"")+'</div><button class="btn secondary" data-page-open="'+esc(p.id)+'">Open record →</button></article>').join("")+'</div>';
 }
-function visibilityOptions
 function visibilityOptions(value){return ["draft","gm","members","public"].map(v=>'<option value="'+v+'" '+(v===value?"selected":"")+'>'+v+'</option>').join("");}
 function renderWorld() {
  if(selectedPage){const p=pages.find(x=>x.id===selectedPage);if(p)return renderPageDetail(p);selectedPage=null;}
@@ -128,7 +127,6 @@ function renderWorld() {
  const controls='<form id="world-filter" class="wiki-tools"><input name="query" type="search" placeholder="Search campaign records…" value="'+esc(worldQuery)+'"><select name="type"><option value="all">All types</option>'+types.map(t=>'<option value="'+esc(t)+'" '+(t===worldType?"selected":"")+'>'+esc(t[0].toUpperCase()+t.slice(1))+'</option>').join("")+'</select><button class="btn" type="submit">Search</button></form>';
  return '<section class="hero"><div class="eyebrow">World wiki · '+pages.length+' records</div><h1>Campaign library</h1><p>Search and open your locations, characters, factions, items, clues, and reference pages. Follow linked records to move around the campaign.</p>'+controls+'<div class="search-count">'+filtered.length+' records shown</div></section><section class="section">'+pageList(filtered,isGM())+'</section>'+(create?'<section class="section"><details><summary>Add a world page</summary><form id="create-page"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Page type</label><select name="type"><option value="article">Article</option><option value="location">Location</option><option value="npc">NPC</option><option value="faction">Faction</option><option value="item">Item</option><option value="clue">Clue</option><option value="rule">Rule</option></select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240"></div><div class="field"><label>Notes</label><textarea name="body"></textarea></div><div class="field"><label>Who can see it now?</label><select name="visibility">'+(isGM()?visibilityOptions("gm"):'<option value="draft">Draft — just me and the GM</option><option value="members">Campaign members</option><option value="public">Public</option>')+'</select></div><button class="btn">Save page</button></form></details></section>':"");
 }
-function renderSessions
 function renderSessions(){return '<section class="hero"><div class="eyebrow">Campaign calendar</div><h1>Sessions</h1><p>Plans and recaps that you are allowed to see.</p></section>'+listRows(sessions,"title","scheduled_at","status","No visible sessions yet.");}
 function renderCharacters(){
  const rows=characters.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -140,7 +138,6 @@ function renderMaps(){
  const q=mapQuery.trim().toLowerCase(),filtered=locations.filter(p=>!q||[p.title,p.summary,p.body_markdown].join(" ").toLowerCase().includes(q));
  return '<section class="hero"><div class="eyebrow">Cartography · '+locations.length+' location records</div><h1>Places & map references</h1><p>Browse imported location records and open them to follow region links, map references, and campaign notes.</p><form id="map-filter" class="wiki-tools"><input name="query" type="search" placeholder="Find a place…" value="'+esc(mapQuery)+'"><span class="muted">'+filtered.length+' places</span><button class="btn" type="submit">Search</button></form></section><section class="section">'+pageList(filtered,isGM())+'</section>';
 }
-function listRows
 function listRows(items,title,sub,tag,empty){if(!items.length)return '<div class="empty">'+esc(empty)+'</div>';return '<div class="list">'+items.map(i=>'<article class="item row"><div><h3>'+esc(i[title])+'</h3><span class="muted small">'+esc(i[sub] || "")+'</span></div>'+badge(i[tag] || "")+'</article>').join("")+'</div>';}
 
 function invitePanel() {
