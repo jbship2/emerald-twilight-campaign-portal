@@ -24,7 +24,7 @@ The database schema is in `supabase/SCHEMA_BLUEPRINT.sql`. The secure `campaign-
 
 ## Deploy the invitation function
 
-The GM invite screen calls the `campaign-access` Edge Function. Deploy `supabase/functions/campaign-access/index.ts` to the same Supabase project with JWT verification enabled. Supabase provides its project URL and server-side secret to Edge Functions; the secret is never included in the browser or this public repository.
+The `campaign-access` Edge Function is deployed to the connected Supabase project with JWT verification enabled. Its source is `supabase/functions/campaign-access/index.ts`. Supabase provides its project URL and server-side secret to Edge Functions; the secret is never included in the browser or this public repository.
 
 The function lets an authenticated GM invite Player or Spectator accounts. It checks the caller’s campaign role before using the admin API. A newly invited user’s campaign membership stays pending until they follow the email link. Existing verified accounts become members immediately. The logged-in user can only activate their own pending memberships.
 
