@@ -6,30 +6,222 @@
 <meta name="theme-color" content="#17231f">
 <title>Campaign Portal</title>
 <style>
-:root{color-scheme:dark;--bg:#111916;--panel:#1a2520;--panel2:#202e27;--ink:#edf0df;--muted:#aab6a7;--gold:#d6b768;--line:#34443b;--green:#9cae87}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#2b3e32 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-a{color:inherit;text-decoration:none}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#111a16}.brand{font:700 1.2rem Georgia,serif;color:var(--gold);padding:0 12px 24px}.camp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:22px}.camp small,.muted{color:var(--muted)}nav{display:grid;gap:5px}nav a{padding:10px 12px;border-radius:8px;color:var(--muted)}nav a.active,nav a:hover{background:var(--panel2);color:var(--ink)}nav .label{margin:18px 12px 4px;color:#819085;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em}
-main{max-width:1250px;width:100%;margin:0 auto;padding:36px clamp(20px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:24px}.eyebrow{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.74rem}h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,4vw,3.2rem);margin:.25rem 0}h2{font-size:1.55rem;margin:0 0 14px}.button{border:1px solid #65775f;background:#354632;padding:10px 15px;border-radius:8px;color:var(--ink);cursor:pointer}.button.secondary{background:transparent;border-color:var(--line)}.hero{padding:38px 0 30px}.hero p{color:var(--muted);max-width:660px;margin:8px 0 22px}.stats,.grid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}.stat,.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:13px;padding:19px}.stat strong{display:block;font:1.7rem Georgia,serif;color:var(--gold)}.section{margin:34px 0}.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.tag{display:inline-block;border:1px solid #66765c;border-radius:99px;padding:3px 9px;color:#c3d0aa;font-size:.75rem}.card h3{margin:10px 0 4px;font-size:1.2rem}.card p{margin:0;color:var(--muted)}.card .meta{margin-top:15px;color:#93a194;font-size:.85rem}.feature{min-height:145px}.list{display:grid;gap:10px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.item span{color:var(--muted)}footer{margin-top:40px;color:#849187;font-size:.85rem}
-@media(max-width:760px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{padding:0 8px 12px}.camp{display:none}nav{display:flex;overflow:auto}nav .label{display:none}nav a{white-space:nowrap;padding:8px}.stats,.grid{grid-template-columns:1fr}main{padding-top:24px}header{align-items:flex-start}.row{align-items:flex-start;flex-direction:column}}
+:root{color-scheme:dark;--bg:#101713;--panel:#18231d;--panel2:#202e26;--ink:#f0efdf;--muted:#a9b4a7;--gold:#d9bc70;--line:#34443a;--green:#a6b894;--red:#e2a098}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 86% 0,#2a3d31 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--gold)}.hidden{display:none!important}
+.layout{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}aside{background:#111a15;border-right:1px solid var(--line);padding:24px 16px}.brand{font:700 1.25rem Georgia,serif;color:var(--gold);padding:4px 10px 22px}.campaign-chip{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;margin-bottom:20px}.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}.campaign-chip strong{display:block;font:1.15rem Georgia,serif;margin:5px 0}.muted{color:var(--muted)}nav{display:grid;gap:4px}nav button{border:0;background:transparent;text-align:left;color:var(--muted);padding:10px 12px;border-radius:8px}nav button:hover,nav button.active{background:var(--panel2);color:var(--ink)}nav .nav-label{margin:18px 12px 2px;color:#819085;font-size:.7rem;text-transform:uppercase;letter-spacing:.14em}
+main{max-width:1260px;width:100%;margin:0 auto;padding:28px clamp(18px,4vw,58px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:19px}h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,4vw,3rem);margin:.2em 0}h2{font-size:1.55rem;margin:0 0 13px}h3{font-size:1.18rem;margin:0 0 6px}.row{display:flex;align-items:center;justify-content:space-between;gap:14px}.btn{border:1px solid #66785e;background:#354833;color:var(--ink);padding:9px 14px;border-radius:8px}.btn:hover{filter:brightness(1.15)}.btn.secondary{background:transparent;border-color:var(--line)}.btn.danger{color:#f4c5ba;border-color:#754b46;background:#362321}.hero{padding:34px 0 20px}.hero p{max-width:690px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card,.stat{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,var(--panel2),var(--panel));padding:17px}.stat strong{display:block;font:1.7rem Georgia,serif;color:var(--gold)}.stat span{color:var(--muted)}.section{margin:27px 0}.stack{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:13px 15px}.item p{white-space:pre-wrap;margin:8px 0;color:#d9ddcf}.badge{display:inline-block;border:1px solid #65765a;border-radius:99px;padding:2px 9px;font-size:.72rem;color:#d6e1c1;text-transform:capitalize}.badge.gm{border-color:#92684c;color:#f1cc93}.badge.draft,.badge.invited{border-color:#7c7047;color:#e1d193}.badge.public{border-color:#607b70}.badge.private{border-color:#785653;color:#e6b6aa}.list{display:grid;gap:9px}.field{display:grid;gap:5px;margin:10px 0}.field label{color:var(--muted);font-size:.88rem}.field input,.field select,.field textarea,input,select,textarea{background:#111a15;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 11px;width:100%}.field textarea{min-height:130px;resize:vertical}.inline{display:flex;gap:9px;align-items:center}.inline>*{flex:1}.notice{border:1px solid #756845;background:#28271d;color:#e4d59b;padding:12px 14px;border-radius:9px;margin:12px 0}.error{border-color:#744b45;background:#2a1e1b;color:#efb5a9}.success{border-color:#44634d;background:#1b2a20;color:#bed9b6}.auth-wrap{max-width:560px;margin:10vh auto;padding:20px}.auth-card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:clamp(22px,5vw,38px)}.auth-card .brand{padding:0 0 10px}.auth-card p{color:var(--muted)}details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#141d18}summary{cursor:pointer;color:var(--green)}.empty{border:1px dashed #58665a;border-radius:11px;padding:24px;text-align:center;color:var(--muted)}.right{display:flex;align-items:center;gap:8px}.full{grid-column:1/-1}.access-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}.small{font-size:.84rem}.world-title{display:flex;gap:9px;align-items:center}.reveal-select{max-width:150px;padding:7px}.topbar{display:flex;gap:10px;align-items:center}.status{min-height:24px;margin:12px 0;color:var(--muted)}footer{margin:36px 0 10px;color:#819086;font-size:.82rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{padding:14px;border:0;border-bottom:1px solid var(--line)}.brand{padding:0 8px 10px}.campaign-chip{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap}nav .nav-label{display:none}main{padding-top:20px}.cards{grid-template-columns:1fr 1fr}header{align-items:flex-start}.access-row{grid-template-columns:1fr auto}.access-row .badge{justify-self:start}}@media(max-width:520px){.cards{grid-template-columns:1fr}.topbar{align-items:flex-end;flex-direction:column}.inline{align-items:stretch;flex-direction:column}}
 </style>
 </head>
 <body>
-<div class="shell">
-<aside class="side">
-<div class="brand">✦ Campaign Portal</div>
-<div class="camp"><small>ACTIVE CAMPAIGN</small><div style="font:1.2rem Georgia,serif;margin-top:5px">Your Campaign</div><small>Fantasy roleplaying campaign</small></div>
-<nav aria-label="Campaign navigation">
-<a class="active" href="#home">⌂ &nbsp; Home</a><a href="#world">▤ &nbsp; World</a><a href="#sessions">◷ &nbsp; Sessions</a><a href="#characters">♙ &nbsp; Characters</a><a href="#maps">⌖ &nbsp; Maps</a><a href="#forums">▧ &nbsp; Forums</a>
-<div class="label">GM Workshop</div><a href="#generators">✧ &nbsp; Generators</a><a href="#tools">⚒ &nbsp; Campaign tools</a>
-</nav>
-</aside>
-<main id="home">
-<header><div><div class="eyebrow">Campaign dashboard</div><div class="muted">A shared home for your table</div></div><button class="button secondary" type="button">Player view</button></header>
-<section class="hero"><div class="eyebrow">Welcome, adventurers</div><h1>Your Campaign</h1><p>Keep your world, characters, session plans, and discoveries together. Invite your table when you're ready to connect this portal to Supabase.</p><button class="button">Explore the world</button></section>
-<section class="stats" aria-label="Campaign overview"><div class="stat"><strong>—</strong><span class="muted">World pages</span></div><div class="stat"><strong>—</strong><span class="muted">Sessions played</span></div><div class="stat"><strong>—</strong><span class="muted">Characters</span></div></section>
-<section class="section" id="world"><div class="row"><h2>Discover the world</h2><a class="muted" href="#world">Browse wiki →</a></div><div class="grid"><article class="card feature"><span class="tag">LOCATION</span><h3>First location</h3><p>A landing page for settlements, regions, and places of interest.</p><div class="meta">Add your campaign locations</div></article><article class="card feature"><span class="tag">CHARACTER</span><h3>Meet the cast</h3><p>Keep player characters and notable NPCs easy to find.</p><div class="meta">Character directory</div></article><article class="card feature"><span class="tag">LORE</span><h3>Campaign guide</h3><p>Collect the lore and rules your group needs at the table.</p><div class="meta">World wiki</div></article></div></section>
-<section class="section" id="sessions"><div class="row"><h2>At the table</h2><a class="muted" href="#sessions">Session calendar →</a></div><div class="list"><div class="item"><div><strong>Plan your next session</strong><br><span>Schedule a date and collect player availability</span></div><span class="tag">CALENDAR</span></div><div class="item"><div><strong>Write an adventure log</strong><br><span>Record what happened and share the recap</span></div><span class="tag">SESSION LOG</span></div></div></section>
-<section class="section" id="generators"><h2>GM workshop</h2><div class="grid"><article class="card"><span class="tag">GENERATOR</span><h3>Quick NPC</h3><p>Generate a character name, motive, quirk, and role.</p></article><article class="card"><span class="tag">GENERATOR</span><h3>Encounter seed</h3><p>Turn a location and party level into a starting encounter.</p></article><article class="card" id="maps"><span class="tag">MAPS</span><h3>Interactive maps</h3><p>Upload a map and link markers to your world pages.</p></article></div></section>
-<footer>Campaign Portal starter · Connect Supabase to enable saved campaigns and collaboration.</footer>
-</main></div>
-</body></html>
+<div id="root"><div class="auth-wrap"><div class="auth-card">Loading campaign portal…</div></div></div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.3";
+
+const DEFAULT_URL = "https://kirqikufejgffprpzxdc.supabase.co";
+const KEY_NAME = "campaign-portal-publishable-key";
+const URL_NAME = "campaign-portal-project-url";
+let supabase = null;
+let session = null;
+let user = null;
+let campaigns = [];
+let campaign = null;
+let myMembership = null;
+let members = [];
+let pages = [];
+let sessions = [];
+let characters = [];
+let maps = [];
+let tab = "overview";
+let flash = "";
+let flashKind = "";
+const root = document.getElementById("root");
+
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const slugify = (value) => String(value || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+const dateText = (value) => value ? new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Date not set";
+const say = (message, kind="") => { flash=message; flashKind=kind; render(); };
+const getKey = () => localStorage.getItem(KEY_NAME) || "";
+const getUrl = () => localStorage.getItem(URL_NAME) || DEFAULT_URL;
+
+function connect(key, url) {
+  localStorage.setItem(KEY_NAME,key.trim());
+  localStorage.setItem(URL_NAME,url.trim().replace(/\/+$/,""));
+  supabase = createClient(getUrl(),getKey(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+}
+function notice(text, kind="") { return text ? '<div class="notice '+kind+'" role="status">'+esc(text)+'</div>' : ""; }
+function badge(text) { return '<span class="badge '+esc(text)+'">'+esc(text)+'</span>'; }
+function renderConfig() {
+ return '<details id="connection-settings"><summary>Database connection settings</summary><p class="small muted">The project URL is filled in. Paste the project’s <strong>publishable</strong> key from Supabase → Settings → API Keys. This browser-safe key is not a password. Never paste a secret or service-role key here.</p><form id="config-form"><div class="field"><label for="project-url">Supabase project URL</label><input id="project-url" type="url" value="'+esc(getUrl())+'" required></div><div class="field"><label for="publishable-key">Publishable key</label><input id="publishable-key" type="text" autocomplete="off" placeholder="sb_publishable_…" value="'+esc(getKey())+'" required></div><button class="btn" type="submit">Save connection</button></form></details>';
+}
+function renderAuth() {
+ root.innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="brand">✦ Campaign Portal</div><div class="eyebrow">One home for your table</div><h1>Sign in to your campaign</h1><p>Use the email address your GM invited. We’ll send a sign-in link so there’s no password to remember.</p>'+notice(flash,flashKind)+'<form id="login-form"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><button class="btn" id="login-button" type="submit">Email me a sign-in link</button></form><p class="small">Campaign access is granted by invitation. Creating an account alone does not grant access to a private campaign.</p>'+renderConfig()+'</section></div>';
+ document.getElementById("login-form").addEventListener("submit",sendLink);
+ document.getElementById("config-form").addEventListener("submit",saveConfig);
+}
+function renderShell(content) {
+ const selectedName=campaign ? campaign.title : "Your campaigns";
+ root.innerHTML='<div class="layout"><aside><div class="brand">✦ Campaign Portal</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="Campaign navigation">'+navButton("overview","⌂","Overview")+navButton("world","▤","World wiki")+navButton("sessions","◷","Sessions")+navButton("characters","♙","Characters")+navButton("maps","⌖","Maps")+navButton("members","♧","Members")+ '<div class="nav-label">GM Workshop</div>'+navButton("gm","✧","GM controls")+'</nav></aside><main><header><div><div class="eyebrow">Campaign workspace</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar">'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>Private campaign data is filtered by Supabase access rules. Changing a reveal setting takes effect immediately.</footer></main></div>';
+ document.getElementById("signout").addEventListener("click",async()=>{await supabase.auth.signOut();});
+ document.querySelectorAll("[data-tab]").forEach((button)=>button.addEventListener("click",()=>{tab=button.dataset.tab;flash="";render();}));
+ const picker=document.getElementById("campaign-picker");
+ if(picker) picker.addEventListener("change",async(e)=>{await selectCampaign(e.target.value);});
+}
+function navButton(id,icon,label){return '<button type="button" data-tab="'+id+'" class="'+(tab===id?'active':'')+'">'+icon+'&nbsp; '+label+'</button>';}
+
+function renderCampaignChooser() {
+ const cards=campaigns.length?'<div class="cards">'+campaigns.map(c=>'<button class="card" style="text-align:left;color:inherit" data-open="'+esc(c.id)+'"><span class="eyebrow">'+esc(c.game_system || "Campaign")+'</span><h3>'+esc(c.title)+'</h3><p class="muted">'+esc(c.summary || "Your campaign workspace")+'</p><div style="margin-top:12px">'+badge(c.visibility || "private")+'</div></button>').join("")+'</div>':'<div class="empty">No campaigns are connected to this login yet. Create a campaign here or ask its GM to invite this email address.</div>';
+ return '<section class="hero"><div class="eyebrow">Welcome back</div><h1>Your campaigns</h1><p>Choose a campaign to open its shared world. Private campaigns only appear for invited accounts.</p></section>'+notice(flash,flashKind)+cards+'<section class="section"><details><summary>Create a campaign</summary><form id="create-campaign"><div class="field"><label>Campaign name</label><input name="title" required maxlength="100" placeholder="A new adventure"></div><div class="field"><label>Game system</label><input name="system" value="Dungeons & Dragons 5e"></div><div class="field"><label>Short description</label><textarea name="summary" maxlength="500" placeholder="A short introduction for your table"></textarea></div><button class="btn">Create campaign</button></form></details></section>';
+}
+function renderOverview() {
+ if(!campaign) return renderCampaignChooser();
+ return '<section class="hero"><div class="eyebrow">Campaign dashboard</div><div class="row"><div><h1>'+esc(campaign.title)+'</h1><p>'+esc(campaign.summary || "Your table’s shared campaign home.")+'</p></div><div>'+badge(campaign.visibility || "private")+'</div></div></section><div class="cards"><div class="stat"><strong>'+pages.length+'</strong><span>Visible world pages</span></div><div class="stat"><strong>'+sessions.length+'</strong><span>Sessions you can see</span></div><div class="stat"><strong>'+characters.length+'</strong><span>Characters you can see</span></div><article class="card"><span class="eyebrow">Game system</span><h3>'+esc(campaign.game_system || "Not set")+'</h3><p class="muted">Shared campaign workspace</p></article><article class="card"><span class="eyebrow">Maps</span><h3>'+maps.length+' map'+(maps.length===1?"":"s")+'</h3><p class="muted">Campaign maps and locations</p></article><article class="card"><span class="eyebrow">Your role</span><h3>'+esc(myRole())+'</h3><p class="muted">'+(isGM()?"You can manage access and reveal pages.":"Your view follows campaign permissions.")+'</p></article></div><section class="section"><div class="row"><h2>Recently added to the world</h2><button class="btn secondary" data-tab="world">Open world wiki</button></div>'+pageList(pages.slice(0,4),false)+'</section>'+ (isGM()?invitePanel(): '<section class="section"><h2>Need campaign access?</h2><p class="muted">Ask the GM to invite the email address you used to sign in.</p></section>');
+}
+function myRole(){return campaign && campaign.owner_id===user?.id ? "GM" : (myMembership?.role || "Player");}
+function isGM(){return !!(campaign && (campaign.owner_id===user?.id || myMembership?.role==="gm") );}
+
+function pageList(items,editable) {
+ if(!items.length) return '<div class="empty">No pages are visible here yet. The GM can add lore and reveal it when the party discovers it.</div>';
+ return '<div class="list">'+items.map(p=>'<article class="item"><div class="row"><div class="world-title"><span class="eyebrow">'+esc(p.page_type || "article")+'</span><h3>'+esc(p.title)+'</h3></div><div class="right">'+(editable?'<select class="reveal-select" data-visibility="'+esc(p.id)+'" aria-label="Change who can see '+esc(p.title)+'">'+visibilityOptions(p.visibility)+'</select>':badge(p.visibility))+'</div></div><div class="small muted">'+esc(p.summary || "")+'</div><p>'+esc(p.body_markdown || "")+'</p></article>').join("")+'</div>';
+}
+function visibilityOptions(value){return ["draft","gm","members","public"].map(v=>'<option value="'+v+'" '+(v===value?"selected":"")+'>'+v+'</option>').join("");}
+function renderWorld() {
+ const create=isGM()||myRole().toLowerCase()==="player";
+ return '<section class="hero"><div class="eyebrow">World wiki</div><h1>Discoveries & lore</h1><p>Pages marked GM are private. Pages marked Draft stay with their author and the GM. Set a page to Members when the party discovers it, or Public if you want it visible without a campaign login.</p></section><section class="section"><div class="row"><h2>World pages</h2>'+badge(pages.length+" visible")+'</div>'+pageList(pages,isGM())+'</section>'+(create?'<section class="section"><details><summary>Add a world page</summary><form id="create-page"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Page type</label><select name="type"><option value="article">Article</option><option value="location">Location</option><option value="npc">NPC</option><option value="faction">Faction</option><option value="item">Item</option><option value="clue">Clue</option><option value="rule">Rule</option></select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240"></div><div class="field"><label>Notes</label><textarea name="body"></textarea></div><div class="field"><label>Who can see it now?</label><select name="visibility">'+(isGM()?visibilityOptions("gm"):'<option value="draft">Draft — just me and the GM</option><option value="members">Campaign members</option><option value="public">Public</option>')+'</select></div><button class="btn">Save page</button></form></details></section>':'');
+}
+function renderSessions(){return '<section class="hero"><div class="eyebrow">Campaign calendar</div><h1>Sessions</h1><p>Plans and recaps that you are allowed to see.</p></section>'+listRows(sessions,"title","scheduled_at","status","No visible sessions yet.");}
+function renderCharacters(){return '<section class="hero"><div class="eyebrow">Cast</div><h1>Characters</h1><p>Player characters and notable NPCs visible to your account.</p></section>'+listRows(characters,"name","character_class","kind","No visible characters yet.");}
+function renderMaps(){return '<section class="hero"><div class="eyebrow">Cartography</div><h1>Maps</h1><p>Campaign maps appear here. Interactive markers and fog of war are the next map features to connect.</p></section>'+listRows(maps,"title","visibility","created_at","No maps are visible yet.");}
+function listRows(items,title,sub,tag,empty){if(!items.length)return '<div class="empty">'+esc(empty)+'</div>';return '<div class="list">'+items.map(i=>'<article class="item row"><div><h3>'+esc(i[title])+'</h3><span class="muted small">'+esc(i[sub] || "")+'</span></div>'+badge(i[tag] || "")+'</article>').join("")+'</div>';}
+
+function invitePanel() {
+ const roster=members.length?'<div class="list">'+members.map(m=>'<div class="item access-row"><div><strong>'+esc(m.display_name || "Campaign member")+'</strong><div class="small muted">'+esc(String(m.user_id).slice(0,8))+'…</div></div>'+badge(m.status==="active"?(m.role || "player"):"invited")+(m.user_id===user.id?'<span class="muted small">You</span>':'<button class="btn danger small" data-remove="'+esc(m.user_id)+'">Remove</button>')+'</div>').join("")+'</div>':'<div class="empty">No members yet. You are the campaign GM.</div>';
+ return '<section class="section"><div class="row"><h2>Campaign access</h2><span class="badge gm">GM only</span></div><p class="muted">Invite a specific email address. The invitee must use that address to sign in. You can remove access later; content visibility changes immediately.</p><form id="invite-form" class="item"><div class="inline"><div class="field"><label>Email address</label><input name="email" type="email" required placeholder="player@example.com"></div><div class="field"><label>Role</label><select name="role"><option value="player">Player</option><option value="spectator">Spectator</option></select></div><button class="btn" style="align-self:end;margin-bottom:10px">Invite member</button></div></form><h3 style="margin-top:20px">People with campaign access</h3>'+roster+'</section>';
+}
+function renderMembers(){return isGM()?'<section class="hero"><div class="eyebrow">Access & roles</div><h1>Campaign members</h1><p>Only invited logins can see private campaign data. Remove someone here to immediately revoke their campaign access.</p></section>'+invitePanel():'<section class="hero"><div class="eyebrow">Campaign members</div><h1>Your access</h1><p>You are signed in as '+esc(user.email)+'. Your access follows the role set by the GM.</p></section>'+badge(myRole())+'<section class="section"><p class="muted">Ask the GM to change your role or invite another player.</p></section>';}
+function renderGM(){return isGM()?'<section class="hero"><div class="eyebrow">GM workshop</div><h1>Reveal & manage</h1><p>Write information before players discover it, then change visibility when the story makes it known. Supabase enforces these permissions at the database level.</p></section><section class="cards"><div class="card"><span class="eyebrow">World pages</span><h3>GM → Members</h3><p class="muted">Reveal a location or NPC to your players.</p></div><div class="card"><span class="eyebrow">Access</span><h3>Invite or remove</h3><p class="muted">Grant access to a specific login email.</p></div><div class="card"><span class="eyebrow">Security</span><h3>Private by default</h3><p class="muted">Private campaigns and GM notes stay protected by row-level rules.</p></div></section><section class="section"><h2>Manage page visibility</h2>'+pageList(pages,true)+'</section>'+invitePanel():'<section class="hero"><div class="eyebrow">GM workshop</div><h1>GM controls are hidden</h1><p>This login does not have GM access to this campaign.</p></section>';}
+
+function render() {
+ if(!supabase || !getKey()) return renderAuth();
+ if(!user) return renderAuth();
+ let content="";
+ if(!campaign) content=renderOverview();
+ else if(tab==="overview") content=renderOverview();
+ else if(tab==="world") content=renderWorld();
+ else if(tab==="sessions") content=renderSessions();
+ else if(tab==="characters") content=renderCharacters();
+ else if(tab==="maps") content=renderMaps();
+ else if(tab==="members") content=renderMembers();
+ else content=renderGM();
+ renderShell(content);
+ bindForms();
+}
+function bindForms(){
+ const createForm=document.getElementById("create-campaign");
+ if(createForm) createForm.addEventListener("submit",createCampaign);
+ const pageForm=document.getElementById("create-page");
+ if(pageForm) pageForm.addEventListener("submit",createPage);
+ const inviteForm=document.getElementById("invite-form");
+ if(inviteForm) inviteForm.addEventListener("submit",inviteMember);
+ document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>selectCampaign(b.dataset.open)));
+ document.querySelectorAll("[data-visibility]").forEach(s=>s.addEventListener("change",()=>changeVisibility(s.dataset.visibility,s.value)));
+ document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeMember(b.dataset.remove)));
+}
+async function sendLink(e){
+ e.preventDefault();
+ const email=new FormData(e.currentTarget).get("email").trim().toLowerCase();
+ const button=document.getElementById("login-button"); button.disabled=true; button.textContent="Sending link…";
+ const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+ flash=error?error.message:"Check your email for the sign-in link. Use the invited address for private campaigns.";
+ flashKind=error?"error":"success"; renderAuth();
+}
+function saveConfig(e){
+ e.preventDefault();
+ const key=document.getElementById("publishable-key").value.trim();
+ const url=document.getElementById("project-url").value.trim();
+ if(!url.startsWith("https://")||!key){say("Enter a valid Supabase URL and publishable key.","error");return;}
+ connect(key,url); start();
+}
+async function start(){
+ if(!getKey()){renderAuth();return;}
+ connect(getKey(),getUrl());
+ const {data}=await supabase.auth.getSession(); session=data.session; user=session?.user||null;
+ supabase.auth.onAuthStateChange((_event,next)=>{session=next;user=next?.user||null;setTimeout(async()=>{if(user) await acceptInvites();await loadCampaigns();render();},0);});
+ if(user) await acceptInvites();
+ await loadCampaigns();
+ render();
+}
+async function acceptInvites(){
+ const {error}=await supabase.functions.invoke("campaign-access",{body:{action:"accept"}});
+ if(error && !String(error.message).includes("404")) console.warn("Invite activation:",error.message);
+}
+async function loadCampaigns(){
+ if(!user)return;
+ const {data,error}=await supabase.from("campaigns").select("id,owner_id,title,slug,game_system,summary,visibility,created_at").order("created_at",{ascending:false});
+ if(error){flash="Could not load campaigns: "+error.message;flashKind="error";campaigns=[];return;}
+ campaigns=data||[];
+ if(campaign && !campaigns.some(c=>c.id===campaign.id))campaign=null;
+ if(!campaign && campaigns.length===1)campaign=campaigns[0];
+ if(campaign) await loadCampaignData();
+}
+async function selectCampaign(id){
+ campaign=campaigns.find(c=>c.id===id)||null;tab="overview";flash="";await loadCampaignData();render();
+}
+async function loadCampaignData(){
+ if(!campaign){myMembership=null;members=[];pages=[];sessions=[];characters=[];maps=[];return;}
+ const id=campaign.id;
+ const results=await Promise.all([
+  supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
+  supabase.from("world_pages").select("id,title,slug,page_type,summary,body_markdown,visibility,created_by,updated_at").eq("campaign_id",id).order("updated_at",{ascending:false}),
+  supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(10),
+  supabase.from("characters").select("id,name,kind,character_class,level,visibility").eq("campaign_id",id).order("name"),
+  supabase.from("campaign_maps").select("id,title,visibility,created_at").eq("campaign_id",id).order("sort_order")
+ ]);
+ myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
+ members=results[0].data||[];
+ pages=results[1].data||[];
+ sessions=results[2].data||[];
+ characters=results[3].data||[];
+ maps=results[4].data||[];
+ const firstError=results.find(r=>r.error)?.error;
+ if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
+}
+async function createCampaign(e){
+ e.preventDefault();const form=new FormData(e.currentTarget);
+ const title=String(form.get("title")).trim();const slug=slugify(title);
+ if(!slug){say("Add a campaign name first.","error");return;}
+ const {data,error}=await supabase.from("campaigns").insert({owner_id:user.id,title,slug,game_system:String(form.get("system")||"Dungeons & Dragons 5e").trim(),summary:String(form.get("summary")||"").trim(),visibility:"private"}).select("id,owner_id,title,slug,game_system,summary,visibility").single();
+ if(error){say("Could not create campaign: "+error.message,"error");return;}
+ campaigns=[data,...campaigns];campaign=data;tab="overview";await loadCampaignData();say("Campaign created. You are its GM.","success");
+}
+async function createPage(e){
+ e.preventDefault();const f=new FormData(e.currentTarget);const title=String(f.get("title")).trim();const visibility=String(f.get("visibility"));
+ const {error}=await supabase.from("world_pages").insert({campaign_id:campaign.id,title,slug:slugify(title)+"-"+Math.random().toString(36).slice(2,6),page_type:f.get("type"),summary:String(f.get("summary")||"").trim(),body_markdown:String(f.get("body")||""),visibility,created_by:user.id,updated_by:user.id});
+ if(error){say("Could not save page: "+error.message,"error");return;}
+ await loadCampaignData();say("World page saved with "+visibility+" visibility.","success");
+}
+async function changeVisibility(id,visibility){
+ const {error}=await supabase.from("world_pages").update({visibility,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){say("Visibility was not changed: "+error.message,"error");return;}
+ await loadCampaignData();say("Visibility updated. Database access rules now apply the new setting.","success");
+}
+async function inviteMember(e){
+ e.preventDefault();if(!isGM())return;
+ const f=new FormData(e.currentTarget);const email=String(f.get("email")).trim().toLowerCase();const role=String(f.get("role"));
+ const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Sending…";
+ const {data,error}=await supabase.functions.invoke("campaign-access",{body:{action:"invite",campaignId:campaign.id,email,role}});
+ button.disabled=false;button.textContent="Invite member";
+ if(error){say("Could not invite member: "+error.message+". Confirm the campaign-access function is deployed.","error");return;}
+ await loadCampaignData();say(data?.message||"Invitation sent. The player must sign in with this email address.","success");
+}
+async function removeMember(id){
+ if(!isGM())return;
+ const {error}=await supabase.from("campaign_memberships").delete().eq("campaign_id",campaign.id).eq("user_id",id);
+ if(error){say("Could not remove member: "+error.message,"error");return;}
+ await loadCampaignData();say("Campaign access removed.","success");
+}
+
+(async()=>{if(getKey())await start();else renderAuth();})();
+</script>
+</body>
+</html>
