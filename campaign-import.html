@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17231f">
+<title>Campaign data import</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#18231d;--panel2:#202e26;--ink:#f0efdf;--muted:#a9b4a7;--gold:#d9bc70;--line:#34443a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 86% 0,#2a3d31 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:820px;margin:6vh auto;padding:20px}.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:clamp(20px,5vw,38px)}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:2.4rem;margin:.2em 0}p{color:var(--muted)}.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}.field{display:grid;gap:7px;margin:16px 0}.field input,.field select{background:#111a15;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:11px;width:100%}.btn{border:1px solid #66785e;background:#354833;color:var(--ink);padding:10px 14px;border-radius:8px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}.notice{border:1px solid #756845;background:#28271d;color:#e4d59b;padding:12px 14px;border-radius:9px;margin:14px 0;white-space:pre-wrap}.notice.error{border-color:#744b45;background:#2a1e1b;color:#efb5a9}.notice.success{border-color:#44634d;background:#1b2a20;color:#bed9b6}.small{font-size:.86rem}.links{display:flex;gap:14px;margin:18px 0}
+</style>
+</head>
+<body><main><section class="card">
+<div class="eyebrow">Emerald Twilight · GM setup</div>
+<h1>Import campaign data</h1>
+<p>This private tool loads the campaign’s Notion records into the selected campaign. GM material is imported with GM-only visibility. The player guide is visible to campaign members. The data file stays on your device and is not published to GitHub.</p>
+<div id="status" class="notice">Connecting to your campaign account…</div>
+<div id="controls" hidden>
+<div class="field"><label for="campaign">Campaign you own</label><select id="campaign"></select></div>
+<div class="field"><label for="file">Notion campaign export</label><input id="file" type="file" accept=".json,application/json"></div>
+<div id="preview" class="small muted"></div>
+<button id="import" class="btn" disabled>Import records</button>
+</div>
+<div class="links"><a href="index.html">Back to Campaign Portal</a><a href="https://app.notion.com" target="_blank" rel="noreferrer">Open Notion</a></div>
+<p class="small">Importing is safe to retry: pages use stable source IDs, and existing records are skipped. This tool checks that your signed-in account owns the campaign before writing anything.</p>
+</section></main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.3";
+const DEFAULT_URL="https://kirqikufejgffprpzxdc.supabase.co";
+const DEFAULT_KEY="sb_publishable_Wk6eYBtkMLSKcP-ZWRUCug_4Gz-os3r";
+const url=localStorage.getItem("campaign-portal-project-url")||DEFAULT_URL;
+const key=localStorage.getItem("campaign-portal-publishable-key")||DEFAULT_KEY;
+const status=document.getElementById("status");
+const controls=document.getElementById("controls");
+const campaignPicker=document.getElementById("campaign");
+const fileInput=document.getElementById("file");
+const preview=document.getElementById("preview");
+const importButton=document.getElementById("import");
+let supabase,user,campaigns=[],payload=null;
+function message(text,kind){status.textContent=text;status.className="notice"+(kind?" "+kind:"");}
+function normalizeUrl(value){return String(value||"").split("?")[0].replace(/\/$/,"");}
+async function init(){
+ if(!key){message("The Supabase connection is missing. Open the portal and save its connection settings first.","error");return;}
+ supabase=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data,error}=await supabase.auth.getUser();
+ if(error||!data.user){message("Sign in to the Campaign Portal first, then return here. Your session is shared with the portal.","error");return;}
+ user=data.user;
+ const result=await supabase.from("campaigns").select("id,owner_id,title,slug").eq("owner_id",user.id).order("created_at",{ascending:false});
+ if(result.error){message("Could not load campaigns: "+result.error.message,"error");return;}
+ campaigns=result.data||[];
+ if(!campaigns.length){message("This login owns no campaigns yet. Create a campaign in the portal first.","error");return;}
+ campaignPicker.innerHTML=campaigns.map(c=>'<option value="'+c.id+'">'+c.title+'</option>').join("");
+ const emerald=campaigns.find(c=>c.slug==="emerald-twilight");
+ if(emerald)campaignPicker.value=emerald.id;
+ controls.hidden=false;
+ message("Signed in as "+user.email+". Choose your campaign and the local export file.","success");
+}
+fileInput.addEventListener("change",async()=>{
+ payload=null;importButton.disabled=true;preview.textContent="";
+ const file=fileInput.files&&fileInput.files[0];if(!file)return;
+ try{
+  payload=JSON.parse(await file.text());
+  const pages=payload.world_pages||[],characters=payload.characters||[];
+  if(payload.campaign_slug!=="emerald-twilight"||!pages.length)throw new Error("This file is not a valid Emerald Twilight campaign export.");
+  preview.textContent=pages.length+" world pages and "+characters.length+" character records are ready.";
+  importButton.disabled=false;
+ }catch(e){payload=null;preview.textContent=e.message||"Could not read this JSON file.";message(preview.textContent,"error");}
+});
+importButton.addEventListener("click",async()=>{
+ const campaign=campaigns.find(c=>c.id===campaignPicker.value);
+ if(!campaign||campaign.owner_id!==user.id){message("Only the campaign owner can run this import.","error");return;}
+ if(!payload){message("Choose the campaign export file first.","error");return;}
+ importButton.disabled=true;
+ try{
+  const basePages=payload.world_pages.map(p=>({
+   campaign_id:campaign.id,parent_id:null,page_type:p.page_type,slug:p.slug,title:p.title,
+   body_markdown:p.body_markdown||"",summary:p.summary||"",visibility:p.visibility||"gm",
+   canon_status:p.canon_status||"Imported from Notion",source_url:p.source_url||null,
+   created_by:user.id,updated_by:user.id
+  }));
+  let done=0;
+  for(let i=0;i<basePages.length;i+=50){
+   const batch=basePages.slice(i,i+50);
+   const {error}=await supabase.from("world_pages").upsert(batch,{onConflict:"campaign_id,slug",ignoreDuplicates:true});
+   if(error)throw new Error("World pages stopped after "+done+": "+error.message);
+   done+=batch.length;message("Importing world pages: "+done+" / "+basePages.length+"…");
+  }
+  const {data:createdPages,error:pageError}=await supabase.from("world_pages").select("id,slug,source_url").eq("campaign_id",campaign.id);
+  if(pageError)throw pageError;
+  const bySlug=new Map((createdPages||[]).map(p=>[p.slug,p.id]));
+  const bySource=new Map((createdPages||[]).filter(p=>p.source_url).map(p=>[normalizeUrl(p.source_url),p.id]));
+  const parentLinks=payload.world_pages.filter(p=>p.parent_source_url&&bySlug.has(p.slug)&&bySource.has(normalizeUrl(p.parent_source_url)));
+  let linked=0;
+  for(let i=0;i<parentLinks.length;i+=10){
+   const batch=parentLinks.slice(i,i+10);
+   const results=await Promise.all(batch.map(p=>supabase.from("world_pages").update({parent_id:bySource.get(normalizeUrl(p.parent_source_url))}).eq("campaign_id",campaign.id).eq("id",bySlug.get(p.slug))));
+   const failure=results.find(r=>r.error);if(failure)throw new Error("Pages imported, but a location relationship could not be linked: "+failure.error.message);
+   linked+=batch.length;
+  }
+  const {data:existingChars,error:charReadError}=await supabase.from("characters").select("name").eq("campaign_id",campaign.id);
+  if(charReadError)throw charReadError;
+  const existingNames=new Set((existingChars||[]).map(c=>c.name));
+  const characterRows=(payload.characters||[]).filter(c=>!existingNames.has(c.name)).map(c=>({
+   campaign_id:campaign.id,owner_user_id:null,world_page_id:bySource.get(normalizeUrl(c.source_url))||null,
+   name:c.name,kind:c.kind,ancestry:c.ancestry,character_class:c.character_class,level:c.level,
+   short_bio:c.short_bio||"",sheet_url:null,visibility:c.visibility||"gm",created_by:user.id
+  }));
+  for(let i=0;i<characterRows.length;i+=50){
+   const {error}=await supabase.from("characters").insert(characterRows.slice(i,i+50));
+   if(error)throw new Error("Pages imported, but characters stopped after "+i+": "+error.message);
+  }
+  message("Import complete. Added "+done+" Notion pages, linked "+linked+" location/map relationships, and added "+characterRows.length+" NPC records. GM records remain private; only the player guide is visible to members.","success");
+  preview.textContent="You can return to the portal and refresh the page to see the imported campaign library.";
+ }catch(e){message(e.message||"Import failed. Try again; pages already imported will be skipped.","error");}
+ finally{importButton.disabled=false;}
+});
+init();
+</script>
+</body>
+</html>
