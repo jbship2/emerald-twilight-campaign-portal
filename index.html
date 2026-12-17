@@ -56,7 +56,7 @@ function renderConfig() {
  return '<details id="connection-settings"><summary>Database connection settings</summary><p class="small muted">The project URL is filled in. Paste the project’s <strong>publishable</strong> key from Supabase → Settings → API Keys. This browser-safe key is not a password. Never paste a secret or service-role key here.</p><form id="config-form"><div class="field"><label for="project-url">Supabase project URL</label><input id="project-url" type="url" value="'+esc(getUrl())+'" required></div><div class="field"><label for="publishable-key">Publishable key</label><input id="publishable-key" type="text" autocomplete="off" placeholder="sb_publishable_…" value="'+esc(getKey())+'" required></div><button class="btn" type="submit">Save connection</button></form></details>';
 }
 function renderAuth() {
- root.innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="brand">✦ Campaign Portal</div><div class="eyebrow">One home for your table</div><h1>Sign in to your campaign</h1><p>Use the email address your GM invited. We’ll send a sign-in link so there’s no password to remember.</p>'+notice(flash,flashKind)+''+(!getKey()?notice("Connect the app to your Supabase project below before requesting a sign-in link."): "")+'<form id="login-form"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><button class="btn" id="login-button" type="submit" '+(getKey()?"":"disabled")+' >Email me a sign-in link</button></form><p class="small">Campaign access is granted by invitation. Creating an account alone does not grant access to a private campaign.</p>'+renderConfig()+'</section></div>';
+ root.innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="brand">✦ Campaign Portal</div><div class="eyebrow">One home for your table</div><h1>Sign in to your campaign</h1><p>Use the email address your GM invited. We’ll send a sign-in link so there’s no password to remember.</p>'+notice(flash,flashKind)+''+(!getKey()?notice("Connect the app to your Supabase project below before requesting a sign-in link."): "")+'<form id="login-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><button class="btn" id="login-button" type="submit" '+(getKey()?"":"disabled")+' >Email me a sign-in link</button></form><p class="small">Campaign access is granted by invitation. Creating an account alone does not grant access to a private campaign.</p>'+renderConfig()+'</section></div>';
  const loginForm=document.getElementById("login-form"); if(loginForm) loginForm.addEventListener("submit",sendLink);
  document.getElementById("config-form").addEventListener("submit",saveConfig);
 }
@@ -130,11 +130,23 @@ function bindForms(){
 }
 async function sendLink(e){
  e.preventDefault();
- const email=new FormData(e.currentTarget).get("email").trim().toLowerCase();
- const button=document.getElementById("login-button"); button.disabled=true; button.textContent="Sending link…";
- const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
- flash=error?error.message:"Check your email for the sign-in link. Use the invited address for private campaigns.";
- flashKind=error?"error":"success"; renderAuth();
+ const rawEmail=new FormData(e.currentTarget).get("email");
+ const email=String(rawEmail||"").trim().toLowerCase();
+ if(!email){flash="Enter your email address.";flashKind="error";renderAuth();return;}
+ const button=document.getElementById("login-button");
+ button.disabled=true;
+ button.textContent="Sending link…";
+ try{
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  if(error) throw error;
+  flash="Check your email for the sign-in link. Use the invited address for private campaigns.";
+  flashKind="success";
+ }catch(error){
+  flash="Could not send the sign-in link: "+(error instanceof Error?error.message:"Please try again.");
+  flashKind="error";
+ }finally{
+  renderAuth();
+ }
 }
 function saveConfig(e){
  e.preventDefault();
