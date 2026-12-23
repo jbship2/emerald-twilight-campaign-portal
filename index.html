@@ -32,6 +32,9 @@ let members = [];
 let pages = [];
 let sessions = [];
 let characters = [];
+let characterSheets = [];
+let sheetsAvailable = false;
+let selectedCharacterId = null;
 let maps = [];
 let tab = "overview";
 let selectedPage = null;
@@ -72,7 +75,7 @@ function renderAuth() {
 }
 function renderShell(content) {
  const selectedName=campaign ? campaign.title : "Your campaigns";
- root.innerHTML='<div class="layout"><aside><div class="brand">✦ Campaign Portal</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="Campaign navigation">'+'<div class="nav-label">Run the game</div>'+navButton("overview","⌂","Session desk")+navButton("sessions","◷","Sessions")+navButton("tools","⚄","Quick tools")+'<div class="nav-label">Campaign world</div>'+navButton("world","▤","Library")+navButton("characters","♙","People")+navButton("maps","⌖","Places & maps")+'<div class="nav-label">Campaign</div>'+navButton("members","♧","Members")+'<div class="nav-label">GM workshop</div>'+navButton("gm","✧","GM controls")+'</nav></aside><main><header><div><div class="eyebrow">Campaign workspace</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>Private campaign data is filtered by Supabase access rules. Changing a reveal setting takes effect immediately.</footer></main></div>';
+ root.innerHTML='<div class="layout"><aside><div class="brand">✦ Campaign Portal</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="Campaign navigation">'+'<div class="nav-label">Run the game</div>'+navButton("overview","⌂","Session desk")+navButton("play","▣",isGM()?"DM screen":"Player view")+navButton("sessions","◷","Sessions")+navButton("tools","⚄","Quick tools")+'<div class="nav-label">Campaign world</div>'+navButton("world","▤","Library")+navButton("characters","♙","People")+navButton("maps","⌖","Places & maps")+'<div class="nav-label">Campaign</div>'+navButton("members","♧","Members")+'<div class="nav-label">GM workshop</div>'+navButton("gm","✧","GM controls")+'</nav></aside><main><header><div><div class="eyebrow">Campaign workspace</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>Private campaign data is filtered by Supabase access rules. Changing a reveal setting takes effect immediately.</footer></main></div>';
  document.getElementById("signout").addEventListener("click",async()=>{await supabase.auth.signOut();});
  document.querySelectorAll("[data-tab]").forEach((button)=>button.addEventListener("click",()=>{tab=button.dataset.tab;selectedPage=null;flash="";render();}));
  document.querySelectorAll("[data-page-open]").forEach(button=>button.addEventListener("click",()=>{returnTab=tab;selectedPage=button.dataset.pageOpen;tab="world";render();window.scrollTo({top:0,behavior:"smooth"});}));
@@ -80,6 +83,9 @@ function renderShell(content) {
  document.querySelectorAll("[data-map-root]").forEach(button=>button.addEventListener("click",()=>{mapFocusId=null;mapQuery="";selectedPage=null;tab="maps";render();}));
  const clearMapSearch=document.querySelector("[data-clear-map-search]");if(clearMapSearch)clearMapSearch.addEventListener("click",()=>{mapQuery="";render();});
  document.querySelectorAll("[data-back-page]").forEach(button=>button.addEventListener("click",()=>{selectedPage=null;tab=returnTab;render();}));
+ document.querySelectorAll("[data-character-open]").forEach(button=>button.addEventListener("click",()=>{selectedCharacterId=button.dataset.characterOpen;tab="characters";render();window.scrollTo({top:0,behavior:"smooth"});}));
+ document.querySelectorAll("[data-character-back]").forEach(button=>button.addEventListener("click",()=>{selectedCharacterId=null;render();}));
+ document.querySelectorAll("[data-character-owner]").forEach(select=>select.addEventListener("change",()=>assignCharacter(select.dataset.characterOwner,select.value||null)));
  document.querySelectorAll("[data-world-type]").forEach(button=>button.addEventListener("click",()=>{selectedPage=null;worldType=button.dataset.worldType;worldQuery="";tab="world";render();}));
  const globalSearch=document.getElementById("global-search-form");if(globalSearch)globalSearch.addEventListener("submit",e=>{e.preventDefault();worldQuery=String(new FormData(globalSearch).get("query")||"");worldType="all";selectedPage=null;tab="world";render();});
  const picker=document.getElementById("campaign-picker");
@@ -147,6 +153,39 @@ function renderWorld() {
  const listView='<section class="section"><div class="row"><h2>'+(worldType==="all"?"Search results":((labels[worldType]&&labels[worldType][0])||worldType))+'</h2><button class="btn secondary" type="button" data-world-type="all">All sections</button></div><div class="search-count">'+filtered.length+' records</div>'+pageList(filtered,isGM())+'</section>';
  return '<section class="hero"><div class="eyebrow">Campaign library · '+pages.length+' records you can access</div><h1>Find campaign material</h1><p>Browse by section or search titles, summaries, and full notes. Open any record to follow its connected people, places, and story details.</p>'+controls+'</section>'+(showCategories?categoryView:listView)+(create?'<section class="section"><details><summary>Add a world page</summary><form id="create-page"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Page type</label><select name="type"><option value="article">Reference or service</option><option value="location">Place</option><option value="npc">Person</option><option value="faction">Faction</option><option value="item">Item</option><option value="clue">Clue</option><option value="rule">Rule</option></select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240"></div><div class="field"><label>Notes</label><textarea name="body"></textarea></div><div class="field"><label>Who can see it now?</label><select name="visibility">'+(isGM()?visibilityOptions("gm"):'<option value="draft">Draft — just me and the GM</option><option value="members">Campaign members</option><option value="public">Public</option>')+'</select></div><button class="btn">Save page</button></form></details></section>':"");
 }
+function renderPlay(){
+ const next=sessions.filter(s=>s.status==="planned").slice().sort((a,b)=>String(a.scheduled_at||"").localeCompare(String(b.scheduled_at||"")))[0];
+ const sessionCard=next?'<article class="card"><span class="eyebrow">Next planned session</span><h3>'+esc(next.title)+'</h3><p class="muted">'+esc(dateText(next.scheduled_at))+'</p><button type="button" class="btn secondary" data-tab="sessions">Open session list</button></article>':'<article class="card"><span class="eyebrow">Sessions</span><h3>No planned session yet</h3><button type="button" class="btn secondary" data-tab="sessions">Open sessions</button></article>';
+ const owned=characters.filter(c=>c.kind==="player_character"&&c.owner_user_id===user.id);
+ const setupNotice=sheetsAvailable?"":notice("Structured character-sheet storage is prepared in GitHub and will appear here after the database update is applied.","");
+ if(isGM()){
+  const hidden=pages.filter(p=>p.visibility==="gm"||p.visibility==="draft");
+  const pcCount=characters.filter(c=>c.kind==="player_character").length;
+  return '<section class="hero"><div class="eyebrow">Run the game</div><h1>DM screen</h1><p>Keep session planning, secret campaign details, characters, and quick tools together while you run the table.</p></section><div class="cards">'+sessionCard+'<article class="card"><span class="eyebrow">Party</span><h3>'+pcCount+' player character'+(pcCount===1?"":"s")+'</h3><p class="muted">'+characters.filter(c=>c.owner_user_id).length+' characters assigned to players</p><button type="button" class="btn secondary" data-tab="characters">Manage characters</button></article><article class="card"><span class="eyebrow">Campaign knowledge</span><h3>'+pages.length+' linked records</h3><p class="muted">Search people, places, factions, clues, and notes.</p><button type="button" class="btn secondary" data-tab="world">Open library</button></article><article class="card"><span class="eyebrow">At the table</span><h3>Quick tools</h3><p class="muted">NPC, rumor, quest, tavern, and small-find ideas.</p><button type="button" class="btn secondary" data-tab="tools">Open tools</button></article></div>'+setupNotice+'<section class="section"><div class="row"><h2>Reveal when ready</h2><button type="button" class="btn secondary" data-tab="gm">Manage campaign access</button></div><p class="muted">Open or change the visibility of GM-only material from here.</p>'+pageList(hidden,true)+'</section><section class="section"><h2>Session shortcuts</h2><div class="cards"><button class="card" data-tab="sessions" style="text-align:left;color:inherit"><span class="eyebrow">Prep and recap</span><h3>Sessions</h3><p class="muted">View campaign session dates and status.</p></button><button class="card" data-tab="maps" style="text-align:left;color:inherit"><span class="eyebrow">Location reference</span><h3>Places & maps</h3><p class="muted">Drill down through discovered and GM locations.</p></button><button class="card" data-tab="characters" style="text-align:left;color:inherit"><span class="eyebrow">Cast and sheets</span><h3>Characters</h3><p class="muted">Link player-owned sheets to campaign records.</p></button></div></section>';
+ }
+ return '<section class="hero"><div class="eyebrow">Your table</div><h1>Player view</h1><p>Open your character, check the next session, and explore campaign information the GM has revealed.</p></section><div class="cards">'+sessionCard+'<article class="card"><span class="eyebrow">Your characters</span><h3>'+owned.length+' assigned</h3><p class="muted">Character sheets are private to their owner and the GM unless the campaign shares the character.</p><button type="button" class="btn secondary" data-tab="characters">Open characters</button></article><article class="card"><span class="eyebrow">Discovered world</span><h3>'+pages.length+' visible records</h3><p class="muted">The library only includes information your account can currently access.</p><button type="button" class="btn secondary" data-tab="world">Explore library</button></article><article class="card"><span class="eyebrow">At the table</span><h3>Quick tools</h3><p class="muted">Use the campaign’s shared generators and reference tools.</p><button type="button" class="btn secondary" data-tab="tools">Open tools</button></article></div>'+setupNotice+'<section class="section"><h2>Your characters</h2>'+renderOwnedCharacterCards(owned)+'</section><section class="section"><h2>Explore the campaign</h2><div class="cards"><button class="card" data-tab="maps" style="text-align:left;color:inherit"><span class="eyebrow">Shared world</span><h3>Places & maps</h3><p class="muted">Explore locations the GM has made visible.</p></button><button class="card" data-tab="sessions" style="text-align:left;color:inherit"><span class="eyebrow">Campaign journal</span><h3>Sessions</h3><p class="muted">Review session dates and shared notes.</p></button><button class="card" data-tab="characters" style="text-align:left;color:inherit"><span class="eyebrow">Campaign cast</span><h3>People</h3><p class="muted">Find characters you’ve met and their visible details.</p></button></div></section>';
+}
+function renderOwnedCharacterCards(rows){
+ if(!rows.length)return '<div class="empty">You do not have a player character assigned yet. Ask the GM to create or assign your character in the Characters section.</div>';
+ return '<div class="list">'+rows.map(c=>'<article class="item row"><div><h3>'+esc(c.name)+'</h3><div class="small muted">'+esc([c.ancestry,c.character_class,c.level?("Level "+c.level):""].filter(Boolean).join(" · "))+'</div></div><button type="button" class="btn" data-character-open="'+esc(c.id)+'">Open character sheet →</button></article>').join("")+'</div>';
+}
+function defaultCharacterSheet(){
+ return {ability_scores:{str:10,dex:10,con:10,int:10,wis:10,cha:10},armor_class:10,hit_points:{current:1,maximum:1,temporary:0},speed:30,proficiency_bonus:2,saving_throws:[],skills:[],features:[],inventory:[],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:""};
+}
+function sheetText(value){return Array.isArray(value)?value.join("\n"):String(value||"");}
+function renderCharacterSheet(character){
+ const row=characterSheets.find(s=>s.character_id===character.id),data={...defaultCharacterSheet(),...(row?.sheet_data||{})};
+ data.ability_scores={...defaultCharacterSheet().ability_scores,...(data.ability_scores||{})};
+ data.hit_points={...defaultCharacterSheet().hit_points,...(data.hit_points||{})};
+ data.currency={...defaultCharacterSheet().currency,...(data.currency||{})};
+ const canEdit=isGM()||character.owner_user_id===user.id;
+ const abilities=[["str","Strength"],["dex","Dexterity"],["con","Constitution"],["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]];
+ const scoreCards='<div class="cards ability-grid">'+abilities.map(([key,label])=>'<article class="card"><span class="eyebrow">'+label+'</span><h3>'+Number(data.ability_scores[key]||10)+' <span class="muted small">('+((Math.floor((Number(data.ability_scores[key]||10)-10)/2)>=0?"+":"")+Math.floor((Number(data.ability_scores[key]||10)-10)/2))+')</span></h3></article>').join("")+'</div>';
+ const input=(name,label,value,min=0,max=999)=>'<div class="field"><label>'+label+'</label><input name="'+name+'" type="number" min="'+min+'" max="'+max+'" value="'+Number(value||0)+'"></div>';
+ const list=(name,label,value)=>'<div class="field"><label>'+label+' (one per line)</label><textarea name="'+name+'">'+esc(sheetText(value))+'</textarea></div>';
+ const canWrite=canEdit&&sheetsAvailable;
+ return '<section class="hero"><button class="btn secondary" type="button" data-character-back>← Back to characters</button><div class="eyebrow">'+esc(character.kind==="player_character"?"Player character":"NPC sheet")+'</div><h1>'+esc(character.name)+'</h1><p>'+esc([character.ancestry,character.character_class,character.level?("Level "+character.level):""].filter(Boolean).join(" · "))+'</p></section>'+(!sheetsAvailable?notice("Character sheet storage is not connected yet. Your campaign data is safe; sheet changes can be saved after the character-sheet database update is applied."):"")+'<div class="cards"><article class="stat"><strong>'+Number(data.hit_points.current||0)+' / '+Number(data.hit_points.maximum||0)+'</strong><span>Hit points'+(Number(data.hit_points.temporary||0)?' · '+Number(data.hit_points.temporary)+' temporary':'')+'</span></article><article class="stat"><strong>'+Number(data.armor_class||10)+'</strong><span>Armor class</span></article><article class="stat"><strong>'+Number(data.speed||30)+'</strong><span>Speed</span></article><article class="stat"><strong>+'+Number(data.proficiency_bonus||0)+'</strong><span>Proficiency bonus</span></article></div><section class="section"><h2>Ability scores</h2>'+scoreCards+'</section>'+(canWrite?'<form id="character-sheet-form" class="section item"><input type="hidden" name="character_id" value="'+esc(character.id)+'"><h2>Update character sheet</h2><div class="cards">'+abilities.map(([key,label])=>input("ability_"+key,label,data.ability_scores[key],1,30)).join("")+input("armor_class","Armor class",data.armor_class,0,99)+input("hp_current","Current hit points",data.hit_points.current,0,9999)+input("hp_maximum","Maximum hit points",data.hit_points.maximum,0,9999)+input("hp_temporary","Temporary hit points",data.hit_points.temporary,0,9999)+input("speed","Speed",data.speed,0,999)+input("proficiency_bonus","Proficiency bonus",data.proficiency_bonus,0,20)+'</div><div class="cards">'+input("currency_cp","Copper pieces",data.currency.cp,0,999999)+input("currency_sp","Silver pieces",data.currency.sp,0,999999)+input("currency_ep","Electrum pieces",data.currency.ep,0,999999)+input("currency_gp","Gold pieces",data.currency.gp,0,999999)+input("currency_pp","Platinum pieces",data.currency.pp,0,999999)+'</div>'+list("saving_throws","Saving throw proficiencies",data.saving_throws)+list("skills","Skill proficiencies",data.skills)+list("features","Features and traits",data.features)+list("inventory","Inventory",data.inventory)+list("spells","Spells",data.spells)+list("notes","Character notes",data.notes)+'<button class="btn">Save character sheet</button></form>':(!canEdit?'<p class="muted">Only the character’s player and the GM can edit this sheet.</p>':""));
+}
 function renderSessions(){return '<section class="hero"><div class="eyebrow">Prep, calendar & journal</div><h1>Sessions</h1><p>Keep your session plans and recaps close to the people, places, and quests they touch.</p></section>'+listRows(sessions,"title","scheduled_at","status","No visible sessions yet. Add session planning and linked journals in a future update.");}
 function renderTools(){
  const types=[["npc","NPC spark"],["rumor","Rumor"],["quest","Quest seed"],["tavern","Tavern"],["loot","Small find"]];
@@ -156,7 +195,11 @@ function renderTools(){
 }
 function renderCharacters(){
  const rows=characters.slice().sort((a,b)=>a.name.localeCompare(b.name));
- return '<section class="hero"><div class="eyebrow">Cast · '+rows.length+' records</div><h1>Characters</h1><p>Open a character to jump to their full campaign record when one is linked.</p></section><div class="list">'+(rows.length?rows.map(c=>{const p=pages.find(x=>x.id===c.world_page_id);return '<article class="item row"><div><h3>'+(p?'<button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(c.name)+'</button>':esc(c.name))+'</h3><span class="muted small">'+esc([c.kind,c.ancestry,c.character_class,c.level?("Level "+c.level):""].filter(Boolean).join(" · "))+'</span>'+(c.short_bio?'<p>'+esc(c.short_bio)+'</p>':"")+'</div>'+(p?'<button class="btn secondary" data-page-open="'+esc(p.id)+'">Open record →</button>':badge(c.visibility||"gm"))+'</article>';}).join(""):'<div class="empty">No characters are visible yet.</div>')+'</div>';
+ const owners=members.filter(m=>m.status==="active"&&m.role==="player");
+ const ownerControl=c=>isGM()&&c.kind==="player_character"?'<div class="field"><label>Sheet owner</label><select data-character-owner="'+esc(c.id)+'"><option value="">Unassigned</option>'+owners.map(m=>'<option value="'+esc(m.user_id)+'" '+(m.user_id===c.owner_user_id?'selected':'')+'>'+esc(m.display_name||("Player "+String(m.user_id).slice(0,8)))+'</option>').join("")+'</select></div>':(c.owner_user_id===user.id?'<span class="badge">Your character</span>':"");
+ const cards=rows.length?'<div class="list">'+rows.map(c=>{const p=pages.find(x=>x.id===c.world_page_id);return '<article class="item"><div class="row"><div><h3>'+esc(c.name)+'</h3><span class="muted small">'+esc([c.kind==="player_character"?"Player character":"NPC",c.ancestry,c.character_class,c.level?("Level "+c.level):""].filter(Boolean).join(" · "))+'</span></div><button type="button" class="btn" data-character-open="'+esc(c.id)+'">Open sheet →</button></div>'+(c.short_bio?'<p>'+esc(c.short_bio)+'</p>':"")+'<div class="row">'+ownerControl(c)+(p?'<button class="record-link" data-page-open="'+esc(p.id)+'">Linked world record →</button>':(c.sheet_url?'<a class="record-link" href="'+esc(c.sheet_url)+'" target="_blank" rel="noreferrer">External sheet ↗</a>':""))+'</div></article>';}).join("")+'</div>':'<div class="empty">No characters are visible yet.</div>';
+ const create=isGM()?'<section class="section"><details><summary>Add a player character or NPC</summary><form id="create-character-form"><div class="field"><label>Name</label><input name="name" required maxlength="120"></div><div class="inline"><div class="field"><label>Kind</label><select name="kind"><option value="player_character">Player character</option><option value="npc">NPC</option></select></div><div class="field"><label>Player owner</label><select name="owner"><option value="">Unassigned</option>'+owners.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name||("Player "+String(m.user_id).slice(0,8)))+'</option>').join("")+'</select></div></div><div class="inline"><div class="field"><label>Ancestry</label><input name="ancestry"></div><div class="field"><label>Class</label><input name="character_class"></div><div class="field"><label>Level</label><input name="level" type="number" min="1" max="20" value="1"></div></div><div class="field"><label>Short biography</label><textarea name="short_bio"></textarea></div><button class="btn">Add character</button></form></details></section>':"";
+ return '<section class="hero"><div class="eyebrow">Campaign cast · '+rows.length+' records</div><h1>Characters & sheets</h1><p>Character sheets are attached to the same people records used by the campaign wiki and NPC database.</p></section>'+(!sheetsAvailable?notice("Sheet storage setup is pending. The character-sheet migration is in the campaign GitHub repository."):"")+cards+create;
 }
 function cleanLocationTitle(p){return String(p?.title||"").replace(/^(?:Location:|Map node:)\s*/i,"");}
 function locationLevel(place,locations){
@@ -236,8 +279,9 @@ function render() {
  else if(tab==="overview") content=renderOverview();
  else if(tab==="world") content=renderWorld();
  else if(tab==="sessions") content=renderSessions();
+ else if(tab==="play") content=renderPlay();
  else if(tab==="tools") content=renderTools();
- else if(tab==="characters") content=renderCharacters();
+ else if(tab==="characters") content=selectedCharacterId?renderCharacterSheet(characters.find(c=>c.id===selectedCharacterId)||characters[0]):renderCharacters();
  else if(tab==="maps") content=renderMaps();
  else if(tab==="members") content=renderMembers();
  else content=renderGM();
@@ -251,6 +295,8 @@ function bindForms(){
  const mapFilter=document.getElementById("map-filter");if(mapFilter)mapFilter.addEventListener("submit",e=>{e.preventDefault();mapQuery=String(new FormData(mapFilter).get("query")||"");render();});
  const passwordForm=document.getElementById("password-form");if(passwordForm)passwordForm.addEventListener("submit",setPassword);
  const generatorForm=document.getElementById("generator-form");if(generatorForm)generatorForm.addEventListener("submit",generateTool);
+ const sheetForm=document.getElementById("character-sheet-form");if(sheetForm)sheetForm.addEventListener("submit",saveCharacterSheet);
+ const createCharacterForm=document.getElementById("create-character-form");if(createCharacterForm)createCharacterForm.addEventListener("submit",createCharacter);
  const saveGenerated=document.getElementById("save-generated");if(saveGenerated)saveGenerated.addEventListener("click",saveGeneratedTool);
  const pageForm=document.getElementById("create-page");
  if(pageForm) pageForm.addEventListener("submit",createPage);
@@ -375,16 +421,17 @@ async function loadCampaigns(){
  if(campaign) await loadCampaignData();
 }
 async function selectCampaign(id){
- campaign=campaigns.find(c=>c.id===id)||null;tab="overview";flash="";await loadCampaignData();render();
+ campaign=campaigns.find(c=>c.id===id)||null;selectedCharacterId=null;tab="overview";flash="";await loadCampaignData();render();
 }
 async function loadCampaignData(){
- if(!campaign){myMembership=null;members=[];pages=[];sessions=[];characters=[];maps=[];return;}
+ if(!campaign){myMembership=null;members=[];pages=[];sessions=[];characters=[];characterSheets=[];sheetsAvailable=false;maps=[];return;}
  const id=campaign.id;
  const results=await Promise.all([
   supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
   supabase.from("world_pages").select("id,title,slug,page_type,summary,body_markdown,visibility,source_url,parent_id,canon_status,created_by,updated_at").eq("campaign_id",id).order("updated_at",{ascending:false}),
   supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(10),
-  supabase.from("characters").select("id,name,kind,ancestry,character_class,level,short_bio,world_page_id,visibility").eq("campaign_id",id).order("name"),
+  supabase.from("characters").select("id,name,kind,ancestry,character_class,level,short_bio,world_page_id,visibility,owner_user_id,sheet_url").eq("campaign_id",id).order("name"),
+  supabase.from("character_sheets").select("character_id,campaign_id,sheet_data,updated_at").eq("campaign_id",id),
   supabase.from("campaign_maps").select("id,title,visibility,created_at").eq("campaign_id",id).order("sort_order")
  ]);
  myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
@@ -393,7 +440,8 @@ async function loadCampaignData(){
  sessions=results[2].data||[];
  characters=results[3].data||[];
  maps=results[4].data||[];
- const firstError=results.find(r=>r.error)?.error;
+ const sheetResult=results[5];sheetsAvailable=!sheetResult.error;characterSheets=sheetResult.data||[];
+ const firstError=results.slice(0,5).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
 }
 async function createCampaign(e){
@@ -423,6 +471,28 @@ async function inviteMember(e){
  button.disabled=false;button.textContent="Invite member";
  if(error){say("Could not invite member: "+error.message+". Confirm the campaign-access function is deployed.","error");return;}
  await loadCampaignData();say(data?.message||"Invitation sent. The player must sign in with this email address.","success");
+}
+async function createCharacter(e){
+ e.preventDefault();if(!isGM())return;
+ const f=new FormData(e.currentTarget),kind=String(f.get("kind")||"player_character"),name=String(f.get("name")||"").trim();
+ const {error}=await supabase.from("characters").insert({campaign_id:campaign.id,owner_user_id:kind==="player_character"?(String(f.get("owner")||"")||null):null,world_page_id:null,name,kind,ancestry:String(f.get("ancestry")||"").trim()||null,character_class:String(f.get("character_class")||"").trim()||null,level:Number(f.get("level")||1),short_bio:String(f.get("short_bio")||"").trim(),sheet_url:null,visibility:kind==="player_character"?"members":"gm",created_by:user.id});
+ if(error){say("Could not add character: "+error.message,"error");return;}
+ selectedCharacterId=null;await loadCampaignData();tab="characters";say("Character added. Open the sheet to fill in its stats and equipment.","success");
+}
+async function assignCharacter(characterId,ownerId){
+ if(!isGM())return;
+ const {error}=await supabase.from("characters").update({owner_user_id:ownerId}).eq("campaign_id",campaign.id).eq("id",characterId);
+ if(error){say("Could not assign that character: "+error.message,"error");return;}
+ await loadCampaignData();say(ownerId?"Character assigned to a player.":"Character unassigned.","success");
+}
+async function saveCharacterSheet(e){
+ e.preventDefault();const f=new FormData(e.currentTarget),characterId=String(f.get("character_id")||"");
+ const character=characters.find(c=>c.id===characterId);if(!character||(!isGM()&&character.owner_user_id!==user.id)||!sheetsAvailable)return;
+ const num=name=>Number(f.get(name)||0),lines=name=>String(f.get(name)||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const sheet_data={ability_scores:{str:num("ability_str"),dex:num("ability_dex"),con:num("ability_con"),int:num("ability_int"),wis:num("ability_wis"),cha:num("ability_cha")},armor_class:num("armor_class"),hit_points:{current:num("hp_current"),maximum:num("hp_maximum"),temporary:num("hp_temporary")},speed:num("speed"),proficiency_bonus:num("proficiency_bonus"),saving_throws:lines("saving_throws"),skills:lines("skills"),features:lines("features"),inventory:lines("inventory"),spells:lines("spells"),currency:{cp:num("currency_cp"),sp:num("currency_sp"),ep:num("currency_ep"),gp:num("currency_gp"),pp:num("currency_pp")},notes:String(f.get("notes")||"").trim()};
+ const {error}=await supabase.from("character_sheets").upsert({character_id:characterId,campaign_id:campaign.id,sheet_data,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"character_id"});
+ if(error){say("Could not save this character sheet: "+error.message,"error");return;}
+ await loadCampaignData();selectedCharacterId=characterId;tab="characters";say("Character sheet saved and linked to the campaign.","success");
 }
 async function removeMember(id){
  if(!isGM())return;
