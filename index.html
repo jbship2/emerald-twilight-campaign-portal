@@ -157,7 +157,7 @@ function renderCharacters(){
  const rows=characters.slice().sort((a,b)=>a.name.localeCompare(b.name));
  return '<section class="hero"><div class="eyebrow">Cast · '+rows.length+' records</div><h1>Characters</h1><p>Open a character to jump to their full campaign record when one is linked.</p></section><div class="list">'+(rows.length?rows.map(c=>{const p=pages.find(x=>x.id===c.world_page_id);return '<article class="item row"><div><h3>'+(p?'<button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(c.name)+'</button>':esc(c.name))+'</h3><span class="muted small">'+esc([c.kind,c.ancestry,c.character_class,c.level?("Level "+c.level):""].filter(Boolean).join(" · "))+'</span>'+(c.short_bio?'<p>'+esc(c.short_bio)+'</p>':"")+'</div>'+(p?'<button class="btn secondary" data-page-open="'+esc(p.id)+'">Open record →</button>':badge(c.visibility||"gm"))+'</article>';}).join(""):'<div class="empty">No characters are visible yet.</div>')+'</div>';
 }
-function cleanLocationTitle(p){return String(p?.title||"").replace(/^(?:Location:|Map node:)\\s*/i,"");}
+function cleanLocationTitle(p){return String(p?.title||"").replace(/^(?:Location:|Map node:)\s*/i,"");}
 function locationLevel(place,locations){
  const name=cleanLocationTitle(place).toLowerCase().normalize("NFKD").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const summary=String(place?.summary||"").toLowerCase();
@@ -166,18 +166,18 @@ function locationLevel(place,locations){
  if(name==="toril")return "World";
  if(name==="faerun"||name==="kara tur"||name==="maztica"||name==="zakhara")return "Continent";
  if(name==="sword coast")return "Region";
- if(/\\b(ward|district)\\b/.test(name))return "Ward";
- if(/\\b(street|alley|lane|avenue|road|way|bridge)\\b/.test(name))return "Street / route";
- if(/\\b(manor|villa|tower|temple|tavern|inn|hideout|keep|castle|palace|mansion|house|shop|bank|hall|ruins|cave|cavern|fort|shrine|sanctum|archive|stables?|glasshouse|market|dungeon)\\b/.test(name))return "Building / site";
+ if(/\b(ward|district)\b/.test(name))return "Ward";
+ if(/\b(street|alley|lane|avenue|road|way|bridge)\b/.test(name))return "Street / route";
+ if(/\b(manor|villa|tower|temple|tavern|inn|hideout|keep|castle|palace|mansion|house|shop|bank|hall|ruins|cave|cavern|fort|shrine|sanctum|archive|stables?|glasshouse|market|dungeon)\b/.test(name))return "Building / site";
  const children=locations.filter(x=>x.parent_id===place?.id);
- if(children.some(x=>/\\b(ward|district)\\b/i.test(cleanLocationTitle(x))))return "City";
- if(/\\b(city|metropolis)\\b/.test(summary))return "City";
- if(/\\b(town|village|hamlet|settlement)\\b/.test(summary))return "Settlement";
- if(/\\b(continent)\\b/.test(summary))return "Continent";
+ if(children.some(x=>/\b(ward|district)\b/i.test(cleanLocationTitle(x))))return "City";
+ if(/\b(city|metropolis)\b/.test(summary))return "City";
+ if(/\b(town|village|hamlet|settlement)\b/.test(summary))return "Settlement";
+ if(/\b(continent)\b/.test(summary))return "Continent";
  if(name.includes("sword coast north"))return "Area";
- if(/\\b(region|coast|kingdom|realm|dalelands)\\b/.test(name+" "+summary))return "Region";
- if(/\\b(forest|woods|wilderness|valley|mountain|mountains|river|lake|island|isles|frontier|moor|desert|sea|marsh|swamp|wilds)\\b/.test(name))return "Area";
- if(/\\b(area|wilderness|forest|valley|mountains|frontier)\\b/.test(summary))return "Area";
+ if(/\b(region|coast|kingdom|realm|dalelands)\b/.test(name+" "+summary))return "Region";
+ if(/\b(forest|woods|wilderness|valley|mountain|mountains|river|lake|island|isles|frontier|moor|desert|sea|marsh|swamp|wilds)\b/.test(name))return "Area";
+ if(/\b(area|wilderness|forest|valley|mountains|frontier)\b/.test(summary))return "Area";
  return "Location";
 }
 function renderMaps(){
