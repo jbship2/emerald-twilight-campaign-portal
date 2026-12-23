@@ -394,7 +394,7 @@ for update to authenticated
 using (app_private.current_campaign_role(campaign_id) = 'gm' or (owner_user_id = (select auth.uid()) and app_private.can_contribute_to_campaign(campaign_id)))
 with check (app_private.current_campaign_role(campaign_id) = 'gm' or (owner_user_id = (select auth.uid()) and app_private.can_contribute_to_campaign(campaign_id)));
 
-create policy character_sheets_read_owner_or_visible on public.character_sheets
+create policy character_sheets_read_owner_or_gm on public.character_sheets
 for select to authenticated
 using (
   exists (
@@ -404,7 +404,6 @@ using (
       and (
         c.owner_user_id = (select auth.uid())
         or app_private.current_campaign_role(c.campaign_id) = 'gm'
-        or app_private.can_view_campaign_record(c.campaign_id, c.visibility)
       )
   )
 );
