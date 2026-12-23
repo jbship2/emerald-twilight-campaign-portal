@@ -160,7 +160,7 @@ function renderCharacters(){
 }
 function cleanLocationTitle(p){return String(p?.title||"").replace(/^(?:Location:|Map node:)\s*/i,"");}
 function locationLevel(place,locations){
- const name=cleanLocationTitle(place).toLowerCase().normalize("NFKD").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const name=cleanLocationTitle(place).toLowerCase().normalize("NFKD").replace(/\p{M}/gu,"").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const summary=String(place?.summary||"").toLowerCase();
  if(/^map node:/i.test(String(place?.title||"")))return "Map pin";
  if(name==="material plane")return "Plane";
