@@ -441,7 +441,7 @@ async function loadCampaignData(){
  characters=results[3].data||[];
  maps=results[5].data||[];
  const sheetResult=results[4];sheetsAvailable=!sheetResult.error;characterSheets=sheetResult.data||[];
- const firstError=results.slice(0,5).find(r=>r.error)?.error;
+ const firstError=results.slice(0,4).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
 }
 async function createCampaign(e){
