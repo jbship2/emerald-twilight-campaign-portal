@@ -120,8 +120,10 @@ function relatedRecords(p){
 }
 function renderPageDetail(p){
  const parent=pages.find(x=>x.id===p.parent_id),related=relatedRecords(p);
+ const displayedTitle=p.page_type==="location"?cleanLocationTitle(p):p.title;
+ const displayedType=p.page_type==="location"?locationLevel(p,pages):p.page_type;
  const locationPath=[];if(p.page_type==="location"){let cursor=parent;const used=new Set([p.id]);while(cursor&&cursor.page_type==="location"&&!used.has(cursor.id)){locationPath.unshift(cursor);used.add(cursor.id);cursor=pages.find(x=>x.id===cursor.parent_id);}}
- return '<section class="hero"><button class="btn secondary" data-back-page>← Back to '+(returnTab==="maps"?"Places":"library")+'</button>'+(locationPath.length?'<div class="place-breadcrumbs">'+locationPath.map(x=>'<button type="button" class="record-link" data-map-open="'+esc(x.id)+'">'+esc(x.title)+'</button>').join('<span class="muted">›</span>')+'<span class="muted">›</span><span class="record-link" aria-current="location">'+esc(p.title)+'</span></div>':'')+'<div class="eyebrow">'+esc(p.page_type||"Campaign record")+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.summary||"")+'</p><div class="row">'+badge(p.visibility||"gm")+(parent?'<button type="button" class="record-link" data-page-open="'+esc(parent.id)+'">↑ '+esc(parent.title)+'</button>':"")+'</div></section><article class="page-content">'+recordBody(p.body_markdown)+'</article>'+(related.length?'<section class="section"><h2>Connected records</h2><div class="record-links">'+related.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(p.source_url&&isGM()?'<p><a href="'+esc(p.source_url)+'" target="_blank" rel="noreferrer">Open original Notion record ↗</a></p>':"");
+ return '<section class="hero"><button class="btn secondary" data-back-page>← Back to '+(returnTab==="maps"?"Places":"library")+'</button>'+(locationPath.length?'<div class="place-breadcrumbs">'+locationPath.map(x=>'<button type="button" class="record-link" data-map-open="'+esc(x.id)+'">'+esc(x.title)+'</button>').join('<span class="muted">›</span>')+'<span class="muted">›</span><span class="record-link" aria-current="location">'+esc(p.title)+'</span></div>':'')+'<div class="eyebrow">'+esc(displayedType||"Campaign record")+'</div><h1>'+esc(displayedTitle)+'</h1><p>'+esc(p.summary||"")+'</p><div class="row">'+badge(p.visibility||"gm")+(parent?'<button type="button" class="record-link" data-page-open="'+esc(parent.id)+'">↑ '+esc(parent.title)+'</button>':"")+'</div></section><article class="page-content">'+recordBody(p.body_markdown)+'</article>'+(related.length?'<section class="section"><h2>Connected records</h2><div class="record-links">'+related.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(p.source_url&&isGM()?'<p><a href="'+esc(p.source_url)+'" target="_blank" rel="noreferrer">Open original Notion record ↗</a></p>':"");
 }
 function myRole(){return campaign && campaign.owner_id===user?.id ? "GM" : (myMembership?.role || "Player");}
 function isGM(){return !!(campaign && (campaign.owner_id===user?.id || myMembership?.role==="gm") );}
@@ -155,35 +157,66 @@ function renderCharacters(){
  const rows=characters.slice().sort((a,b)=>a.name.localeCompare(b.name));
  return '<section class="hero"><div class="eyebrow">Cast · '+rows.length+' records</div><h1>Characters</h1><p>Open a character to jump to their full campaign record when one is linked.</p></section><div class="list">'+(rows.length?rows.map(c=>{const p=pages.find(x=>x.id===c.world_page_id);return '<article class="item row"><div><h3>'+(p?'<button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(c.name)+'</button>':esc(c.name))+'</h3><span class="muted small">'+esc([c.kind,c.ancestry,c.character_class,c.level?("Level "+c.level):""].filter(Boolean).join(" · "))+'</span>'+(c.short_bio?'<p>'+esc(c.short_bio)+'</p>':"")+'</div>'+(p?'<button class="btn secondary" data-page-open="'+esc(p.id)+'">Open record →</button>':badge(c.visibility||"gm"))+'</article>';}).join(""):'<div class="empty">No characters are visible yet.</div>')+'</div>';
 }
+function cleanLocationTitle(p){return String(p?.title||"").replace(/^(?:Location:|Map node:)\\s*/i,"");}
+function locationLevel(place,locations){
+ const name=cleanLocationTitle(place).toLowerCase().normalize("NFKD").replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const summary=String(place?.summary||"").toLowerCase();
+ if(/^map node:/.test(String(place?.title||"")))return "Map pin";
+ if(name==="material plane")return "Plane";
+ if(name==="toril")return "World";
+ if(name==="faerun"||name==="kara tur"||name==="maztica"||name==="zakhara")return "Continent";
+ if(name==="sword coast")return "Region";
+ if(/\\b(ward|district)\\b/.test(name))return "Ward";
+ if(/\\b(street|alley|lane|avenue|road|way|bridge)\\b/.test(name))return "Street / route";
+ if(/\\b(manor|villa|tower|temple|tavern|inn|hideout|keep|castle|palace|mansion|house|shop|bank|hall|ruins|cave|cavern|fort|shrine|sanctum|archive|stables?|glasshouse|market|dungeon)\\b/.test(name))return "Building / site";
+ const children=locations.filter(x=>x.parent_id===place?.id);
+ if(children.some(x=>/\\b(ward|district)\\b/i.test(cleanLocationTitle(x))))return "City";
+ if(/\\b(city|metropolis)\\b/.test(summary))return "City";
+ if(/\\b(town|village|hamlet|settlement)\\b/.test(summary))return "Settlement";
+ if(/\\b(continent)\\b/.test(summary))return "Continent";
+ if(name.includes("sword coast north"))return "Area";
+ if(/\\b(region|coast|kingdom|realm|dalelands)\\b/.test(name+" "+summary))return "Region";
+ if(/\\b(forest|woods|wilderness|valley|mountain|mountains|river|lake|island|isles|frontier|moor|desert|sea|marsh|swamp|wilds)\\b/.test(name))return "Area";
+ if(/\\b(area|wilderness|forest|valley|mountains|frontier)\\b/.test(summary))return "Area";
+ return "Location";
+}
 function renderMaps(){
- const locations=pages.filter(p=>p.page_type==="location").sort((a,b)=>a.title.localeCompare(b.title));
+ const locations=pages.filter(p=>p.page_type==="location").sort((a,b)=>cleanLocationTitle(a).localeCompare(cleanLocationTitle(b)));
  if(selectedPage){const p=pages.find(x=>x.id===selectedPage);if(p&&p.page_type==="location")return renderPageDetail(p);}
  const locationIds=new Set(locations.map(p=>p.id));
- const focused=locations.find(p=>p.id===mapFocusId)||null;
+ const toril=locations.find(p=>cleanLocationTitle(p).toLowerCase()==="toril");
+ const focused=locations.find(p=>p.id===mapFocusId)||toril||null;
  const q=mapQuery.trim().toLowerCase();
- const matches=locations.filter(p=>!q||[p.title,p.summary,p.body_markdown].join(" ").toLowerCase().includes(q));
+ const matches=locations.filter(p=>!q||[cleanLocationTitle(p),p.summary,p.body_markdown].join(" ").toLowerCase().includes(q));
  function pathFor(place){
   const path=[],seen=new Set();let current=place;
   while(current&&locationIds.has(current.id)&&!seen.has(current.id)){
    path.unshift(current);seen.add(current.id);current=locations.find(x=>x.id===current.parent_id)||null;
   }
-  return path;
+  return path.filter(x=>locationLevel(x,locations)!=="Plane");
  }
  function kidsOf(place){return locations.filter(p=>place?p.parent_id===place.id:!p.parent_id||!locationIds.has(p.parent_id));}
  let content="";
  if(q){
-  content=matches.length?'<div class="list">'+matches.map(p=>'<article class="item place-result"><div><button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(p.title)+'</button><div class="small muted">'+pathFor(p).map(x=>esc(x.title)).join(" › ")+'</div>'+(p.summary?'<p>'+esc(p.summary)+'</p>':"")+'</div><button type="button" class="btn secondary" '+(pathFor(p).length>1?'data-map-open="'+esc(pathFor(p).at(-2).id)+'"':'data-map-root')+'>Browse here</button></article>').join("")+'</div>':'<div class="empty">No locations matched that search.</div>';
+  content=matches.length?'<div class="list">'+matches.map(p=>{
+   const path=pathFor(p),parent=path.length>1?path[path.length-2]:null;
+   const browse=parent?'<button type="button" class="btn secondary" data-map-open="'+esc(parent.id)+'">Browse parent</button>':'<button type="button" class="btn secondary" data-map-root>Browse top level</button>';
+   return '<article class="item place-result"><div><div class="world-title"><button class="wiki-open" data-page-open="'+esc(p.id)+'">'+esc(cleanLocationTitle(p))+'</button>'+badge(locationLevel(p,locations))+'</div><div class="small muted">'+path.map(x=>esc(locationLevel(x,locations)+" — "+cleanLocationTitle(x))).join(" › ")+'</div>'+(p.summary?'<p>'+esc(p.summary)+'</p>':"")+'</div><div class="right">'+browse+'<button type="button" class="btn" data-page-open="'+esc(p.id)+'">Open details</button></div></article>';
+  }).join("")+'</div>':'<div class="empty">No locations matched that search.</div>';
  }else{
-  const children=kidsOf(focused),path=focused?pathFor(focused):[];
-  const crumbs='<div class="place-breadcrumbs"><button type="button" class="record-link" data-map-root>Top level</button>'+path.map((p,i)=>'<span class="muted">›</span><button type="button" class="record-link" data-map-open="'+esc(p.id)+'" '+(i===path.length-1?'aria-current="location"':'')+'>'+esc(p.title)+'</button>').join("")+'</div>';
+  const children=locations.filter(p=>focused?p.parent_id===focused.id:!p.parent_id||!locationIds.has(p.parent_id));
+  const path=focused?pathFor(focused):[];
+  const crumbs='<div class="place-breadcrumbs">'+path.map((p,i)=>'<span class="muted">›</span><button type="button" class="record-link" data-map-open="'+esc(p.id)+'" aria-current="'+(i===path.length-1?'location':'false')+'">'+esc(locationLevel(p,locations)+" — "+cleanLocationTitle(p))+'</button>').join("")+'</div>';
   const cards=children.length?'<div class="place-drill-grid">'+children.map(p=>{
    const count=locations.filter(x=>x.parent_id===p.id).length;
-   return '<article class="card place-card"><div><span class="eyebrow">'+(count?'Contains '+count+' place'+(count===1?'':'s'):'Place record')+'</span><h3>'+esc(p.title)+'</h3>'+(p.summary?'<p class="muted">'+esc(p.summary)+'</p>':'')+'</div><div class="right">'+(count?'<button type="button" class="btn" data-map-open="'+esc(p.id)+'">Explore inside →</button>':'')+'<button type="button" class="btn secondary" data-page-open="'+esc(p.id)+'">Open details</button></div></article>';
+   return '<article class="card place-card"><div class="world-title"><h3>'+esc(cleanLocationTitle(p))+'</h3>'+badge(locationLevel(p,locations))+'</div>'+(p.summary?'<p class="muted">'+esc(p.summary)+'</p>':'')+'<div class="small muted">'+count+' child place'+(count===1?'':'s')+'</div><div class="right">'+(count?'<button type="button" class="btn" data-map-open="'+esc(p.id)+'">Drill down →</button>':'')+'<button type="button" class="btn secondary" data-page-open="'+esc(p.id)+'">Open details</button></div></article>';
   }).join("")+'</div>':'<div class="empty">'+(focused?'No child places are linked here yet. Open the record to see its notes and connected entries.':'No top-level places are available.')+'</div>';
   const parent=focused?locations.find(p=>p.id===focused.parent_id):null;
-  content=(focused?'<div class="row place-up"><button type="button" class="btn secondary" '+(parent?'data-map-open="'+esc(parent.id)+'"':'data-map-root')+'>← Up one level</button><span class="muted small">One level at a time</span></div>':'')+crumbs+cards;
+  const upParent=parent&&locationLevel(parent,locations)!=="Plane"?parent:null;
+  content=(focused?'<div class="row place-up"><button type="button" class="btn secondary" '+(upParent?'data-map-open="'+esc(upParent.id)+'"':'data-map-root')+'>← Up one level</button><span class="muted small">Showing '+esc(locationLevel(focused,locations))+' children</span></div>':'')+crumbs+cards;
  }
- return '<section class="hero"><div class="eyebrow">Places & maps · '+locations.length+' places you can access</div><h1>Explore by location</h1><p>Start at a top-level place, then move inward through its linked children. Breadcrumbs show the parent path from your Notion hierarchy; open details for notes, people, and related records.</p><form id="map-filter" class="wiki-tools"><input name="query" type="search" placeholder="Search all places…" value="'+esc(mapQuery)+'"><span class="muted">'+(q?matches.length:kidsOf(focused).length)+' places here</span><button class="btn" type="submit">Search</button>'+(q?'<button class="btn secondary" type="button" data-clear-map-search>Clear</button>':'')+'</form></section><section class="section">'+content+'</section>';
+ return '<section class="hero"><div class="eyebrow">Places & maps · '+locations.length+' location records</div><h1>Explore by hierarchy</h1><p>Follow labeled places from the world down through regions, cities, wards, and individual sites. Each label uses the Notion parent path plus place names and descriptions.</p><form id="map-filter" class="wiki-tools"><input name="query" type="search" placeholder="Search all places…" value="'+esc(mapQuery)+'"><span class="muted">'+(q?matches.length:childrenCount())+' places '+(q?'found':'at this level')+'</span><button class="btn" type="submit">Search</button>'+(q?'<button class="btn secondary" type="button" data-clear-map-search>Clear</button>':'')+'</form></section><section class="section">'+content+'</section>';
+ function childrenCount(){return locations.filter(p=>focused?p.parent_id===focused.id:!p.parent_id||!locationIds.has(p.parent_id)).length;}
 }
 function listRows(items,title,sub,tag,empty){if(!items.length)return '<div class="empty">'+esc(empty)+'</div>';return '<div class="list">'+items.map(i=>'<article class="item row"><div><h3>'+esc(i[title])+'</h3><span class="muted small">'+esc(i[sub] || "")+'</span></div>'+badge(i[tag] || "")+'</article>').join("")+'</div>';}
 
