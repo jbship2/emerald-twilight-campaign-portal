@@ -167,15 +167,15 @@ function locationLevel(place,locations){
  if(name==="toril")return "World";
  if(name==="faerun"||name==="kara tur"||name==="maztica"||name==="zakhara")return "Continent";
  if(name==="sword coast")return "Region";
+ if(name==="sword coast north")return "Area";
  if(/\b(ward|district)\b/.test(name))return "Ward";
- if(/\b(street|alley|lane|avenue|road|way|bridge)\b/.test(name))return "Street / route";
+ if(/\b(street|alley|lane|avenue|road|way|bridge)\b/.test(name+" "+summary))return "Street / route";
  if(/\b(manor|villa|tower|temple|tavern|inn|hideout|keep|castle|palace|mansion|house|shop|bank|hall|ruins|cave|cavern|fort|shrine|sanctum|archive|stables?|glasshouse|market|dungeon)\b/.test(name))return "Building / site";
  const children=locations.filter(x=>x.parent_id===place?.id);
  if(children.some(x=>/\b(ward|district)\b/i.test(cleanLocationTitle(x))))return "City";
  if(/\b(city|metropolis)\b/.test(summary))return "City";
  if(/\b(town|village|hamlet|settlement)\b/.test(summary))return "Settlement";
  if(/\b(continent)\b/.test(summary))return "Continent";
- if(name.includes("sword coast north"))return "Area";
  if(/\b(region|coast|kingdom|realm|dalelands)\b/.test(name+" "+summary))return "Region";
  if(/\b(forest|woods|wilderness|valley|mountain|mountains|river|lake|island|isles|frontier|moor|desert|sea|marsh|swamp|wilds)\b/.test(name))return "Area";
  if(/\b(area|wilderness|forest|valley|mountains|frontier)\b/.test(summary))return "Area";
