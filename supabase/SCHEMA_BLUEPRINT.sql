@@ -126,6 +126,29 @@ create table public.characters (
 );
 create index characters_campaign_kind_idx on public.characters(campaign_id, kind);
 
+create table public.character_sheets (
+  character_id uuid primary key references public.characters(id) on delete cascade,
+  campaign_id uuid not null references public.campaigns(id) on delete cascade,
+  sheet_data jsonb not null default jsonb_build_object(
+    'ability_scores', jsonb_build_object('str', 10, 'dex', 10, 'con', 10, 'int', 10, 'wis', 10, 'cha', 10),
+    'armor_class', 10,
+    'hit_points', jsonb_build_object('current', 1, 'maximum', 1, 'temporary', 0),
+    'speed', 30,
+    'proficiency_bonus', 2,
+    'saving_throws', '[]'::jsonb,
+    'skills', '[]'::jsonb,
+    'features', '[]'::jsonb,
+    'inventory', '[]'::jsonb,
+    'spells', '[]'::jsonb,
+    'currency', jsonb_build_object('cp', 0, 'sp', 0, 'ep', 0, 'gp', 0, 'pp', 0),
+    'notes', ''
+  ),
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  constraint character_sheets_data_is_object check (jsonb_typeof(sheet_data) = 'object')
+);
+create index character_sheets_campaign_idx on public.character_sheets(campaign_id);
+
 create table public.campaign_maps (
   id uuid primary key default gen_random_uuid(),
   campaign_id uuid not null references public.campaigns(id) on delete cascade,
@@ -278,6 +301,7 @@ alter table public.adventure_logs enable row level security;
 alter table public.calendar_events enable row level security;
 alter table public.event_responses enable row level security;
 alter table public.characters enable row level security;
+alter table public.character_sheets enable row level security;
 alter table public.campaign_maps enable row level security;
 alter table public.map_markers enable row level security;
 alter table public.forum_threads enable row level security;
@@ -361,13 +385,61 @@ with check (
 );
 
 create policy characters_read_by_visibility on public.characters
-for select to anon, authenticated using (app_private.can_view_campaign_record(campaign_id, visibility));
+for select to anon, authenticated
+using (app_private.can_view_campaign_record(campaign_id, visibility) or owner_user_id = (select auth.uid()));
 create policy characters_create_gm on public.characters
 for insert to authenticated with check (app_private.current_campaign_role(campaign_id) = 'gm' and created_by = (select auth.uid()));
 create policy characters_edit_gm_or_owner on public.characters
 for update to authenticated
 using (app_private.current_campaign_role(campaign_id) = 'gm' or (owner_user_id = (select auth.uid()) and app_private.can_contribute_to_campaign(campaign_id)))
 with check (app_private.current_campaign_role(campaign_id) = 'gm' or (owner_user_id = (select auth.uid()) and app_private.can_contribute_to_campaign(campaign_id)));
+
+create policy character_sheets_read_owner_or_visible on public.character_sheets
+for select to authenticated
+using (
+  exists (
+    select 1 from public.characters c
+    where c.id = character_sheets.character_id
+      and c.campaign_id = character_sheets.campaign_id
+      and (
+        c.owner_user_id = (select auth.uid())
+        or app_private.current_campaign_role(c.campaign_id) = 'gm'
+        or app_private.can_view_campaign_record(c.campaign_id, c.visibility)
+      )
+  )
+);
+create policy character_sheets_insert_owner_or_gm on public.character_sheets
+for insert to authenticated
+with check (
+  updated_by = (select auth.uid())
+  and exists (
+    select 1 from public.characters c
+    where c.id = character_sheets.character_id
+      and c.campaign_id = character_sheets.campaign_id
+      and (c.owner_user_id = (select auth.uid()) or app_private.current_campaign_role(c.campaign_id) = 'gm')
+  )
+);
+create policy character_sheets_update_owner_or_gm on public.character_sheets
+for update to authenticated
+using (
+  exists (
+    select 1 from public.characters c
+    where c.id = character_sheets.character_id
+      and c.campaign_id = character_sheets.campaign_id
+      and (c.owner_user_id = (select auth.uid()) or app_private.current_campaign_role(c.campaign_id) = 'gm')
+  )
+)
+with check (
+  updated_by = (select auth.uid())
+  and exists (
+    select 1 from public.characters c
+    where c.id = character_sheets.character_id
+      and c.campaign_id = character_sheets.campaign_id
+      and (c.owner_user_id = (select auth.uid()) or app_private.current_campaign_role(c.campaign_id) = 'gm')
+  )
+);
+create policy character_sheets_delete_gm on public.character_sheets
+for delete to authenticated using (app_private.current_campaign_role(campaign_id) = 'gm');
 
 create policy maps_read_by_visibility on public.campaign_maps
 for select to anon, authenticated using (app_private.can_view_campaign_record(campaign_id, visibility));
@@ -457,6 +529,7 @@ grant select on public.campaigns, public.world_pages, public.sessions,
   public.adventure_logs, public.calendar_events, public.characters,
   public.campaign_maps, public.map_markers, public.forum_threads,
   public.forum_posts, public.campaign_assets to anon, authenticated;
+grant select, insert, update, delete on public.character_sheets to authenticated;
 grant insert, update, delete on public.campaigns, public.campaign_memberships,
   public.world_pages, public.sessions, public.adventure_logs,
   public.calendar_events, public.event_responses, public.characters,
