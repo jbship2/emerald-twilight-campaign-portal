@@ -11,6 +11,7 @@ A single home for a tabletop campaign: sign-in, invited members, world pages, se
 - World pages with Draft, GM, Members, and Public visibility
 - Supabase row-level security enforces page visibility in the database
 - Read-only session, character, and map lists scoped to campaign access
+- Standard-array player character builder and quick NPC stat block generator; GMs can save generated sheets into the campaign cast
 - Public, campaign-neutral preview; no campaign notes or Notion export are included
 
 The database schema is in `supabase/SCHEMA_BLUEPRINT.sql`. The secure `campaign-access` Edge Function source is in `supabase/functions/campaign-access/index.ts`.
@@ -38,7 +39,7 @@ Campaigns are private by default. A GM can invite a specific email and remove me
 
 ## Still to build
 
-This is the first connected foundation, not yet a complete replacement for Notion or a full virtual tabletop. Session editing and RSVP, character editing, interactive map markers, generators, forums, asset uploads, Notion import, and deeper campaign data management are future modules. The session, character, and map areas currently show data only.
+This is the first connected foundation, not yet a complete replacement for Notion or a full virtual tabletop. Session editing and RSVP, character advancement and combat automation, interactive map markers, forums, asset uploads, Notion import, and deeper campaign data management are future modules. The session, character, and map areas currently show data only.
 
 ## Privacy
 
