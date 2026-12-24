@@ -44,6 +44,7 @@ let worldType = "all";
 let mapQuery = "";
 let mapFocusId = null;
 let toolType = "npc";
+let toolLevel = 1;
 let toolContext = "";
 let generatedResult = null;
 let flash = "";
@@ -188,10 +189,10 @@ function renderCharacterSheet(character){
 }
 function renderSessions(){return '<section class="hero"><div class="eyebrow">Prep, calendar & journal</div><h1>Sessions</h1><p>Keep your session plans and recaps close to the people, places, and quests they touch.</p></section>'+listRows(sessions,"title","scheduled_at","status","No visible sessions yet. Add session planning and linked journals in a future update.");}
 function renderTools(){
- const types=[["npc","NPC spark"],["rumor","Rumor"],["quest","Quest seed"],["tavern","Tavern"],["loot","Small find"]];
+ const types=[["character","Player character"],["npc_stats","NPC stat block"],["npc","NPC concept"],["rumor","Rumor"],["quest","Quest seed"],["tavern","Tavern"],["loot","Small find"]];
  const typeOptions=types.map(([v,l])=>'<option value="'+v+'" '+(toolType===v?"selected":"")+'>'+l+'</option>').join("");
- const result=generatedResult?'<article class="item generator-result"><div class="row"><div><div class="eyebrow">New inspiration</div><h2>'+esc(generatedResult.title)+'</h2></div><span class="badge">Ready to use</span></div><div class="page-content">'+recordBody(generatedResult.body)+'</div>'+(isGM()?'<button class="btn" id="save-generated">Save to campaign library</button>':'<p class="small muted">Ask the GM to save this idea to the shared campaign.</p>')+'</article>':'<div class="empty">Choose a tool and generate a starting point. Tweak anything to fit the campaign.</div>';
- return '<section class="hero"><div class="eyebrow">GM & player toolkit</div><h1>Quick tools</h1><p>Fast, campaign-friendly inspiration for the moments when you need a name, lead, or detail right now. Generated ideas stay private until the GM saves and reveals them.</p></section><div class="cards"><article class="card"><span class="eyebrow">Create on demand</span><h3>Five quick generators</h3><p class="muted">NPCs, rumors, quests, taverns, and small finds.</p></article><article class="card"><span class="eyebrow">Keep good ideas</span><h3>Save into the world</h3><p class="muted">GM saves become searchable library records.</p></article><article class="card"><span class="eyebrow">Use safely</span><h3>Private by default</h3><p class="muted">Saved inspiration starts GM-only; reveal it when the story does.</p></article></div><section class="section"><h2>Inspiration generator</h2><form id="generator-form" class="item"><div class="inline"><div class="field"><label for="generator-type">What do you need?</label><select id="generator-type" name="type">'+typeOptions+'</select></div><div class="field"><label for="generator-context">Campaign context (optional)</label><input id="generator-context" name="context" maxlength="100" placeholder="A port city, the old observatory…" value="'+esc(toolContext)+'"></div><button class="btn" type="submit" style="align-self:end;margin-bottom:10px">Generate</button></div></form><div class="section">'+result+'</div></section>';
+ const result=generatedResult?'<article class="item generator-result"><div class="row"><div><div class="eyebrow">'+(generatedResult.kind==="player_character"?"New player character":generatedResult.kind==="npc"?"New NPC stat block":"New inspiration")+'</div><h2>'+esc(generatedResult.title)+'</h2></div><span class="badge">Ready to review</span></div><div class="page-content">'+recordBody(generatedResult.body)+'</div>'+(generatedResult.kind?(isGM()?'<button class="btn" id="save-generated-character">'+(generatedResult.kind==="npc"?"Save NPC to campaign":"Save character to campaign")+'</button>':'<p class="small muted">This is a preview. Ask the GM to save it to the campaign.</p>'):(isGM()?'<button class="btn" id="save-generated">Save to campaign library</button>':'<p class="small muted">Ask the GM to save this idea to the shared campaign.</p>'))+'</article>':'<div class="empty">Choose a tool and generate a starting point. You can revise it before the GM saves it.</div>';
+ return '<section class="hero"><div class="eyebrow">GM & player toolkit</div><h1>Quick tools</h1><p>Build a player character, draft a table-ready NPC stat block, or generate campaign inspiration. Generated results are previews until saved.</p></section><div class="cards"><article class="card"><span class="eyebrow">Character builder</span><h3>Player character</h3><p class="muted">Standard array, class-based ability priorities, level, hit points, and starting hooks.</p></article><article class="card"><span class="eyebrow">NPC builder</span><h3>Quick stat block</h3><p class="muted">Generate a role, challenge rating, defenses, abilities, saves, and a simple action.</p></article><article class="card"><span class="eyebrow">Campaign inspiration</span><h3>NPCs, rumors & quests</h3><p class="muted">Save GM ideas to the world library when they fit the story.</p></article></div><section class="section"><h2>Generator</h2><form id="generator-form" class="item"><div class="inline"><div class="field"><label for="generator-type">What do you need?</label><select id="generator-type" name="type">'+typeOptions+'</select></div><div class="field"><label for="generator-level">Character level / NPC CR</label><input id="generator-level" name="level" type="number" min="0" max="20" value="'+esc(toolLevel)+'"></div><div class="field"><label for="generator-context">Campaign context (optional)</label><input id="generator-context" name="context" maxlength="100" placeholder="A port city, the old observatory…" value="'+esc(toolContext)+'"></div><button class="btn" type="submit" style="align-self:end;margin-bottom:10px">Generate</button></div><p class="small muted">Character ability scores use the standard array. NPC stat blocks are quick drafts; adjust them to your table and encounter.</p></form><div class="section">'+result+'</div></section>';
 }
 function renderCharacters(){
  const rows=characters.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -298,6 +299,7 @@ function bindForms(){
  const sheetForm=document.getElementById("character-sheet-form");if(sheetForm)sheetForm.addEventListener("submit",saveCharacterSheet);
  const createCharacterForm=document.getElementById("create-character-form");if(createCharacterForm)createCharacterForm.addEventListener("submit",createCharacter);
  const saveGenerated=document.getElementById("save-generated");if(saveGenerated)saveGenerated.addEventListener("click",saveGeneratedTool);
+ const saveGeneratedCharacterButton=document.getElementById("save-generated-character");if(saveGeneratedCharacterButton)saveGeneratedCharacterButton.addEventListener("click",saveGeneratedCharacter);
  const pageForm=document.getElementById("create-page");
  if(pageForm) pageForm.addEventListener("submit",createPage);
  const inviteForm=document.getElementById("invite-form");
@@ -307,8 +309,40 @@ function bindForms(){
  document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeMember(b.dataset.remove)));
 }
 const pick=(values)=>values[Math.floor(Math.random()*values.length)];
+function abilityMod(score){return Math.floor((Number(score||10)-10)/2);}
+function buildPlayerCharacter(level){
+ const classNames=["Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
+ const priorities={Barbarian:["str","con","dex","wis","cha","int"],Bard:["cha","dex","con","wis","int","str"],Cleric:["wis","con","str","cha","dex","int"],Druid:["wis","con","dex","int","cha","str"],Fighter:["str","con","dex","wis","cha","int"],Monk:["dex","wis","con","str","int","cha"],Paladin:["str","cha","con","wis","dex","int"],Ranger:["dex","wis","con","str","int","cha"],Rogue:["dex","int","con","wis","cha","str"],Sorcerer:["cha","con","dex","wis","int","str"],Warlock:["cha","con","dex","wis","int","str"],Wizard:["int","con","dex","wis","cha","str"]};
+ const saves={Barbarian:["Strength","Constitution"],Bard:["Dexterity","Charisma"],Cleric:["Wisdom","Charisma"],Druid:["Intelligence","Wisdom"],Fighter:["Strength","Constitution"],Monk:["Strength","Dexterity"],Paladin:["Wisdom","Charisma"],Ranger:["Strength","Dexterity"],Rogue:["Dexterity","Intelligence"],Sorcerer:["Constitution","Charisma"],Warlock:["Wisdom","Charisma"],Wizard:["Intelligence","Wisdom"]};
+ const skills={Barbarian:["Athletics","Survival","Intimidation"],Bard:["Persuasion","Performance","Deception"],Cleric:["Insight","Medicine","Religion"],Druid:["Nature","Animal Handling","Survival"],Fighter:["Athletics","Perception","Intimidation"],Monk:["Acrobatics","Insight","Stealth"],Paladin:["Religion","Persuasion","Athletics"],Ranger:["Perception","Survival","Stealth"],Rogue:["Stealth","Investigation","Sleight of Hand"],Sorcerer:["Arcana","Deception","Persuasion"],Warlock:["Arcana","Deception","Intimidation"],Wizard:["Arcana","History","Investigation"]};
+ const names=["Arielle Voss","Bren Alder","Celyn Marr","Dara Fenwick","Eryn Sol","Fennic Vale","Ilyra Thorne","Kellan Reed","Mira Ashfall","Neris Wren","Orin Bell","Tamsin Grey"];
+ const ancestries=["Human","Elf","Dwarf","Halfling","Gnome","Tiefling","Dragonborn","Half-Elf","Half-Orc"];
+ const backgrounds=["artisan","guard","guide","scholar","sailor","urchin","acolyte","entertainer"];
+ const className=pick(classNames),ancestry=pick(ancestries),background=pick(backgrounds),name=pick(names);
+ const scores={},array=[15,14,13,12,10,8];priorities[className].forEach((key,index)=>scores[key]=array[index]);
+ const levelValue=Math.max(1,Math.min(20,Number(level)||1)),con=abilityMod(scores.con),hitDie=className==="Barbarian"?12:["Fighter","Paladin","Ranger"].includes(className)?10:["Bard","Cleric","Druid","Monk","Rogue","Warlock"].includes(className)?8:6;
+ const hp=Math.max(1,hitDie+con+(levelValue-1)*(Math.floor(hitDie/2)+1+con));
+ const proficiency=2+Math.floor((levelValue-1)/4),dex=abilityMod(scores.dex),wis=abilityMod(scores.wis);
+ const armorClass=10+dex+(["Barbarian"].includes(className)?abilityMod(scores.con):["Monk"].includes(className)?wis:0);
+ const scoreLine=["str","dex","con","int","wis","cha"].map(k=>k.toUpperCase()+" "+scores[k]+" ("+(abilityMod(scores[k])>=0?"+":"")+abilityMod(scores[k])+")").join(" · ");
+ const chosenSkills=skills[className].slice(0,2),title=name;
+ const sheetData={ability_scores:scores,armor_class:armorClass,hit_points:{current:hp,maximum:hp,temporary:0},speed:30,proficiency_bonus:proficiency,saving_throws:saves[className].map(x=>x+" +"+(proficiency+abilityMod(scores[x.toLowerCase().slice(0,3)]||10))),skills:chosenSkills,features:["Background: "+background,"Character hook: "+pick(["owes a quiet favor to someone in town","keeps a promise made to a missing friend","is searching for a record erased from local history","has a family tie to a place the party may visit","is trying to repair a mistake made before the adventure"])],inventory:["Choose the class's starting equipment or starting gold with the GM."],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:"Generated with standard-array ability scores. Review proficiencies, equipment, class features, and any table-specific rules before play."};
+ return {kind:"player_character",title,name,ancestry,className,level:levelValue,summary:ancestry+" "+className+" · level "+levelValue, sheetData,body:"**Ancestry:** "+ancestry+"\n\n**Class & level:** "+className+" "+levelValue+"\n\n**Background:** "+background+"\n\n**Ability scores:** "+scoreLine+"\n\n**Hit points:** "+hp+" · **Armor class:** "+armorClass+" · **Speed:** 30 ft · **Proficiency:** +"+proficiency+"\n\n**Saving throws:** "+saves[className].join(", ")+"\n\n**Suggested skills:** "+chosenSkills.join(", ")+"\n\n**Character hook:** "+sheetData.features[1]+"\n\n**Starting equipment:** Choose the class's starting equipment or starting gold with the GM."};
+}
+function buildNpcStatBlock(cr,context){
+ const role=pick([{name:"Veteran guard",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Perception",attack:"Heavy weapon strike"},{name:"Roadside scout",key:"dex",secondary:"wis",save:["Dexterity","Wisdom"],skill:"Survival",attack:"Quick blade"},{name:"Hedge arcanist",key:"int",secondary:"dex",save:["Intelligence","Dexterity"],skill:"Arcana",attack:"Arcane bolt"},{name:"Dockside bruiser",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Athletics",attack:"Driving blow"},{name:"Court fixer",key:"cha",secondary:"dex",save:["Charisma","Dexterity"],skill:"Deception",attack:"Dagger"}]);
+ const names=["Rusk Vane","Letha Crow","Dorin Pike","Sera Flint","Veyra Moss","Harlan Quill","Tovin Rell","Maelis Thorn"];
+ const n=Math.max(0,Math.min(20,Number(cr)||0)),proficiency=2+Math.floor(Math.max(0,n-1)/4),primary=Math.min(24,14+Math.floor(n/3)),secondary=Math.min(22,12+Math.floor(n/5));
+ const scores={str:10,dex:10,con:10,int:10,wis:10,cha:10};scores[role.key]=primary;scores[role.secondary]=secondary;
+ const hp=Math.max(4,8+n*17),armorClass=Math.min(22,12+Math.floor(n/3)),attackBonus=proficiency+abilityMod(primary),damage=Math.max(2,3+n*3),dc=8+proficiency+abilityMod(primary),name=pick(names)+(context?" ("+context+")":"");
+ const scoreLine=["str","dex","con","int","wis","cha"].map(k=>k.toUpperCase()+" "+scores[k]+" ("+(abilityMod(scores[k])>=0?"+":"")+abilityMod(scores[k])+")").join(" · ");
+ const sheetData={ability_scores:scores,armor_class:armorClass,hit_points:{current:hp,maximum:hp,temporary:0},speed:30,proficiency_bonus:proficiency,saving_throws:role.save.map(x=>x+" +"+(proficiency+abilityMod(scores[x.toLowerCase().slice(0,3)]))),skills:[role.skill+" +"+(proficiency+abilityMod(scores[role.skill==="Arcana"?"int":role.skill==="Deception"?"cha":role.skill==="Survival"?"wis":role.skill==="Perception"?"wis":"str"]))],features:["Role: "+role.name,"Trait: "+pick(["Keeps a precise mental count of favors owed.","Will protect a companion before pursuing a target.","Knows a local route others overlook.","Hides uncertainty behind practiced confidence."]),"Action: "+role.attack+" — +"+attackBonus+" to hit; on a hit, "+damage+" damage.","Save DC "+dc+" for a relevant ability or class feature."],inventory:[],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:"Quick draft for table use. Adjust defenses, damage, actions, and challenge rating to match the encounter."};
+ return {kind:"npc",title:name,name,role:role.name,cr:n,summary:role.name+" · CR "+n, sheetData,body:"**Role:** "+role.name+"\n\n**Challenge rating:** "+n+" · **Proficiency bonus:** +"+proficiency+"\n\n**Armor class:** "+armorClass+" · **Hit points:** "+hp+" · **Speed:** 30 ft\n\n**Ability scores:** "+scoreLine+"\n\n**Saving throws:** "+role.save.join(", ")+"\n\n**Skill:** "+role.skill+"\n\n**Trait:** "+sheetData.features[1]+"\n\n**Action — "+role.attack+":** +"+attackBonus+" to hit; "+damage+" damage on a hit.\n\n**Save DC:** "+dc+" for a relevant ability or class feature.\n\n**Context:** "+(context||"Add a faction, location, or campaign connection before use.")};
+}
 function generateTool(e){
- e.preventDefault();const f=new FormData(e.currentTarget);toolType=String(f.get("type")||"npc");toolContext=String(f.get("context")||"").trim();
+ e.preventDefault();const f=new FormData(e.currentTarget);toolType=String(f.get("type")||"npc");toolContext=String(f.get("context")||"").trim();toolLevel=Math.max(0,Math.min(20,Number(f.get("level")||1)));
+ if(toolType==="character"){generatedResult=buildPlayerCharacter(Math.max(1,toolLevel));render();return;}
+ if(toolType==="npc_stats"){generatedResult=buildNpcStatBlock(toolLevel,toolContext);render();return;}
  const where=toolContext?(" around "+toolContext):"";
  let title="",body="",pageType="article";
  if(toolType==="npc"){
@@ -342,6 +376,16 @@ async function saveGeneratedTool(){
  const {error}=await supabase.from("world_pages").insert(row);
  if(error){say("Could not save this idea: "+error.message,"error");return;}
  await loadCampaignData();generatedResult=null;worldQuery="";worldType="all";tab="world";say("Saved to the campaign library as GM-only. You can reveal it when ready.","success");
+}
+async function saveGeneratedCharacter(){
+ if(!generatedResult||!generatedResult.kind||!isGM())return;
+ const isNpc=generatedResult.kind==="npc",kind=isNpc?"npc":"player_character";
+ const {data,error}=await supabase.from("characters").insert({campaign_id:campaign.id,owner_user_id:null,world_page_id:null,name:generatedResult.name,kind,ancestry:isNpc?null:generatedResult.ancestry,character_class:isNpc?generatedResult.role:generatedResult.className,level:isNpc?null:generatedResult.level,short_bio:generatedResult.summary,sheet_url:null,visibility:isNpc?"gm":"members",created_by:user.id}).select("id").single();
+ if(error){say("Could not save the generated "+(isNpc?"NPC":"character")+": "+error.message,"error");return;}
+ const {error:sheetError}=await supabase.from("character_sheets").upsert({character_id:data.id,campaign_id:campaign.id,sheet_data:generatedResult.sheetData,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"character_id"});
+ await loadCampaignData();generatedResult=null;tab="characters";selectedCharacterId=sheetError?null:data.id;
+ if(sheetError){say("Character record saved, but its sheet needs attention: "+sheetError.message,"error");return;}
+ say(isNpc?"NPC stat block saved to the GM-only cast.":"Character saved to the campaign. Assign it to a player from the Characters section.","success");
 }
 async function sendLink(e){
  e.preventDefault();
