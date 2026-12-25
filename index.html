@@ -329,15 +329,49 @@ function buildPlayerCharacter(level){
  const sheetData={ability_scores:scores,armor_class:armorClass,hit_points:{current:hp,maximum:hp,temporary:0},speed:30,proficiency_bonus:proficiency,saving_throws:saves[className].map(x=>x+" +"+(proficiency+abilityMod(scores[x.toLowerCase().slice(0,3)]||10))),skills:chosenSkills,features:["Background: "+background,"Character hook: "+pick(["owes a quiet favor to someone in town","keeps a promise made to a missing friend","is searching for a record erased from local history","has a family tie to a place the party may visit","is trying to repair a mistake made before the adventure"])],inventory:["Choose the class's starting equipment or starting gold with the GM."],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:"Generated with standard-array ability scores. Review proficiencies, equipment, class features, and any table-specific rules before play."};
  return {kind:"player_character",title,name,ancestry,className,level:levelValue,summary:ancestry+" "+className+" · level "+levelValue, sheetData,body:"**Ancestry:** "+ancestry+"\n\n**Class & level:** "+className+" "+levelValue+"\n\n**Background:** "+background+"\n\n**Ability scores:** "+scoreLine+"\n\n**Hit points:** "+hp+" · **Armor class:** "+armorClass+" · **Speed:** 30 ft · **Proficiency:** +"+proficiency+"\n\n**Saving throws:** "+saves[className].join(", ")+"\n\n**Suggested skills:** "+chosenSkills.join(", ")+"\n\n**Character hook:** "+sheetData.features[1]+"\n\n**Starting equipment:** Choose the class's starting equipment or starting gold with the GM."};
 }
-function buildNpcStatBlock(cr,context){
- const role=pick([{name:"Veteran guard",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Perception",attack:"Heavy weapon strike"},{name:"Roadside scout",key:"dex",secondary:"wis",save:["Dexterity","Wisdom"],skill:"Survival",attack:"Quick blade"},{name:"Hedge arcanist",key:"int",secondary:"dex",save:["Intelligence","Dexterity"],skill:"Arcana",attack:"Arcane bolt"},{name:"Dockside bruiser",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Athletics",attack:"Driving blow"},{name:"Court fixer",key:"cha",secondary:"dex",save:["Charisma","Dexterity"],skill:"Deception",attack:"Dagger"}]);
+function buildNpcStatBlock(cr,context,preferredRole){
+ const roleOptions=[{name:"Veteran guard",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Perception",attack:"Heavy weapon strike"},{name:"Roadside scout",key:"dex",secondary:"wis",save:["Dexterity","Wisdom"],skill:"Survival",attack:"Quick blade"},{name:"Hedge arcanist",key:"int",secondary:"dex",save:["Intelligence","Dexterity"],skill:"Arcana",attack:"Arcane bolt"},{name:"Dockside bruiser",key:"str",secondary:"con",save:["Strength","Constitution"],skill:"Athletics",attack:"Driving blow"},{name:"Court fixer",key:"cha",secondary:"dex",save:["Charisma","Dexterity"],skill:"Deception",attack:"Dagger"}];
+ const role=roleOptions.find(x=>x.name===preferredRole)||pick(roleOptions);
  const names=["Rusk Vane","Letha Crow","Dorin Pike","Sera Flint","Veyra Moss","Harlan Quill","Tovin Rell","Maelis Thorn"];
  const n=Math.max(0,Math.min(20,Number(cr)||0)),proficiency=2+Math.floor(Math.max(0,n-1)/4),primary=Math.min(24,14+Math.floor(n/3)),secondary=Math.min(22,12+Math.floor(n/5));
  const scores={str:10,dex:10,con:10,int:10,wis:10,cha:10};scores[role.key]=primary;scores[role.secondary]=secondary;
  const hp=Math.max(4,8+n*17),armorClass=Math.min(22,12+Math.floor(n/3)),attackBonus=proficiency+abilityMod(primary),damage=Math.max(2,3+n*3),dc=8+proficiency+abilityMod(primary),name=pick(names)+(context?" ("+context+")":"");
  const scoreLine=["str","dex","con","int","wis","cha"].map(k=>k.toUpperCase()+" "+scores[k]+" ("+(abilityMod(scores[k])>=0?"+":"")+abilityMod(scores[k])+")").join(" · ");
- const sheetData={ability_scores:scores,armor_class:armorClass,hit_points:{current:hp,maximum:hp,temporary:0},speed:30,proficiency_bonus:proficiency,saving_throws:role.save.map(x=>x+" +"+(proficiency+abilityMod(scores[x.toLowerCase().slice(0,3)]))),skills:[role.skill+" +"+(proficiency+abilityMod(scores[role.skill==="Arcana"?"int":role.skill==="Deception"?"cha":role.skill==="Survival"?"wis":role.skill==="Perception"?"wis":"str"]))],features:["Role: "+role.name,"Trait: "+pick(["Keeps a precise mental count of favors owed.","Will protect a companion before pursuing a target.","Knows a local route others overlook.","Hides uncertainty behind practiced confidence."]),"Action: "+role.attack+" — +"+attackBonus+" to hit; on a hit, "+damage+" damage.","Save DC "+dc+" for a relevant ability or class feature."],inventory:[],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:"Quick draft for table use. Adjust defenses, damage, actions, and challenge rating to match the encounter."};
+ const sheetData={challenge_rating:n,ability_scores:scores,armor_class:armorClass,hit_points:{current:hp,maximum:hp,temporary:0},speed:30,proficiency_bonus:proficiency,saving_throws:role.save.map(x=>x+" +"+(proficiency+abilityMod(scores[x.toLowerCase().slice(0,3)]))),skills:[role.skill+" +"+(proficiency+abilityMod(scores[role.skill==="Arcana"?"int":role.skill==="Deception"?"cha":role.skill==="Survival"?"wis":role.skill==="Perception"?"wis":"str"]))],features:["Role: "+role.name,"Trait: "+pick(["Keeps a precise mental count of favors owed.","Will protect a companion before pursuing a target.","Knows a local route others overlook.","Hides uncertainty behind practiced confidence."]),"Action: "+role.attack+" — +"+attackBonus+" to hit; on a hit, "+damage+" damage.","Save DC "+dc+" for a relevant ability or class feature."],inventory:[],spells:[],currency:{cp:0,sp:0,ep:0,gp:0,pp:0},notes:"Quick draft for table use. Adjust defenses, damage, actions, and challenge rating to match the encounter."};
  return {kind:"npc",title:name,name,role:role.name,cr:n,summary:role.name+" · CR "+n, sheetData,body:"**Role:** "+role.name+"\n\n**Challenge rating:** "+n+" · **Proficiency bonus:** +"+proficiency+"\n\n**Armor class:** "+armorClass+" · **Hit points:** "+hp+" · **Speed:** 30 ft\n\n**Ability scores:** "+scoreLine+"\n\n**Saving throws:** "+role.save.join(", ")+"\n\n**Skill:** "+role.skill+"\n\n**Trait:** "+sheetData.features[1]+"\n\n**Action — "+role.attack+":** +"+attackBonus+" to hit; "+damage+" damage on a hit.\n\n**Save DC:** "+dc+" for a relevant ability or class feature.\n\n**Context:** "+(context||"Add a faction, location, or campaign connection before use.")};
+}
+function roleForExistingNpc(character){
+ const text=[character?.character_class,character?.short_bio,character?.name].join(" ").toLowerCase();
+ if(/wizard|mage|arcan|sorcer|spell|warlock|cleric/.test(text))return "Hedge arcanist";
+ if(/scout|ranger|rogue|sneak|tracker|spy/.test(text))return "Roadside scout";
+ if(/brute|mercenary|brawler|barbarian|enforcer/.test(text))return "Dockside bruiser";
+ if(/guard|fighter|knight|soldier|warrior|captain/.test(text))return "Veteran guard";
+ return "Court fixer";
+}
+function npcSheetForCharacter(character,cr){
+ const block=buildNpcStatBlock(cr,[character.short_bio,character.ancestry].filter(Boolean).join(" · "),roleForExistingNpc(character));
+ const sheetData={...block.sheetData,challenge_rating:cr,features:[...(block.sheetData.features||[])]};
+ sheetData.features[0]="Role: "+(character.character_class||block.role);
+ sheetData.notes="Generated draft for "+character.name+". Existing NPC details were kept; review challenge rating, defenses, actions, skills, and campaign connections before play.";
+ return sheetData;
+}
+async function generateNpcSheetForCharacter(characterId,cr){
+ if(!isGM()||!sheetsAvailable)return;
+ const character=characters.find(c=>c.id===characterId);
+ if(!character||character.kind!=="npc"||characterSheets.some(s=>s.character_id===characterId)){say("This NPC already has a stat block, or it is no longer available.","error");return;}
+ const sheet_data=npcSheetForCharacter(character,cr);
+ const {error}=await supabase.from("character_sheets").insert({character_id:character.id,campaign_id:campaign.id,sheet_data,updated_by:user.id});
+ if(error){say("Could not generate this NPC stat block: "+error.message,"error");return;}
+ await loadCampaignData();selectedCharacterId=character.id;tab="characters";say("NPC stat block generated. Review and edit it before play.","success");
+}
+async function generateMissingNpcStatBlocks(){
+ if(!isGM()||!sheetsAvailable)return;
+ const missing=characters.filter(c=>c.kind==="npc"&&!characterSheets.some(s=>s.character_id===c.id));
+ if(!missing.length){say("Every NPC already has a stat block.","success");return;}
+ const rows=missing.map(c=>({character_id:c.id,campaign_id:campaign.id,sheet_data:npcSheetForCharacter(c,Math.max(1,Math.min(20,Number(c.level)||1))),updated_by:user.id}));
+ const {error}=await supabase.from("character_sheets").insert(rows);
+ if(error){say("Could not generate the missing NPC stat blocks: "+error.message,"error");return;}
+ await loadCampaignData();say("Generated editable stat blocks for "+rows.length+" NPCs. Existing sheets were left unchanged.","success");
 }
 function generateTool(e){
  e.preventDefault();const f=new FormData(e.currentTarget);toolType=String(f.get("type")||"npc");toolContext=String(f.get("context")||"").trim();toolLevel=Math.max(0,Math.min(20,Number(f.get("level")||1)));
