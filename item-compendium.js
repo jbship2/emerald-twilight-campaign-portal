@@ -44,7 +44,7 @@ async function load(){
  ]);
  if(ir.error||cr.error){say("The item catalog migration is not available yet, or access failed. "+(ir.error?.message||cr.error?.message),"error");return;}
  items=ir.data||[];categories=cr.data||[];inventory=vr.data||[];reviewRows=sr.error?[]:(sr.data||[]);setComponents=setr.data||[];recipes=rr.data||[];recipeMaterials=mr.data||[];recipeRequirements=qr.data||[];characters=chr.data||[];worldPages=pr.data||[];
- $("#app").hidden=false;$("#gm-tools").classList.toggle("hidden",!isGM());
+ $("#app").hidden=false;$("#gm-tools").classList.toggle("hidden",!isGM());$("#gm-review").classList.toggle("hidden",!isGM());
  document.querySelectorAll("select.categories").forEach(s=>s.innerHTML=optRows(categories,true));
  const categoryFilter=$("#filters [name=category]");categoryFilter.innerHTML='<option value="all">Any category</option>'+categories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
  $("#inventory-character").innerHTML=characters.filter(x=>isGM()||x.owner_user_id===user.id).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")||'<option value="">No character available</option>';
