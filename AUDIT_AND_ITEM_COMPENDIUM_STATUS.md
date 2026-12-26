@@ -122,3 +122,14 @@ These are extraction line counts, not verified item totals. The connector flatte
 - The review found two client defects and fixed them on this branch: editing a catalog item now preserves its selected category, and GM inventory item choices now include GM-only items.
 - Browser testing of the PR UI is blocked because the GitHub Pages item URL returns 404. The current draft branch is not deployed. No browser CRUD test or end-to-end app sign-in test has been completed; the DB exercise verifies backend policies and constraints only.
 - Recipe creation is available, but recipe editing/deletion is still not implemented. Workbook import, with source sheet boundaries and provenance reconciliation, also remains outstanding.
+
+
+## Item workflow completion pass (2026-12-26)
+
+- Extended the draft item UI with set-component editing and removal; crafting recipe create/edit/delete controls; repeatable recipe material and requirement rows; and inventory quantity/equipped updates and removal.
+- GMs can assign GM-only catalog items to inventories. Editing an item preserves its category.
+- JSON imports now reject files without an item array and normalize string or array tags before rendering. Invalid array rows are staged as JSON objects rather than violating the staging table's object constraint.
+- Rechecked JavaScript parsing and duplicate HTML IDs: parse passed and no duplicate IDs were found.
+- Rechecked live data after the create-path probe; the schema still has 84 categories and zero item, set, recipe, inventory, or staging rows.
+- A later rollback-only update/delete probe reached a connector confirmation timeout and was not retried. Those UI edit/delete paths are therefore implemented but not database-verified. Browser testing remains blocked by the public item page returning 404 while the PR branch is not deployed.
+- Supabase security advisor reported the existing project-level warning that leaked-password protection is disabled. Performance advisor also reported unindexed foreign keys and multiple permissive RLS policies; many findings predate this schema and no advisor changes were applied.
