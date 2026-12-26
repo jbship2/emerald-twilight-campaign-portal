@@ -90,3 +90,11 @@ These are extraction line counts, not verified item totals. The connector flatte
 - Development branch creation was rejected because the organization's current plan supports branching only on Pro or above.
 - The Supabase connector quoted a separate development project at $0/month, but project creation was rejected because the organization owner has reached the two active free-project limit. No existing project was paused or deleted.
 - Production remains unchanged. Schema migrations, data imports, and GM/player RLS tests are still blocked until a safe development target is available.
+
+## Custom-schema rollout (2026-12-26)
+
+- After the campaign owner confirmed the intended project and requested separate schemas in the existing project, the five item-compendium migrations were applied to `item_compendium`. The existing `public` tables and campaign records were not altered.
+- Nine item-compendium tables now exist, all with RLS enabled. The 84 seeded category rows are the only rows in the new schema; item, inventory, set, recipe, and staging tables contain no records.
+- The Supabase Data API exposed-schema setting now includes `item_compendium`, `public`, and `graphql_public`. The compendium client code selects `item_compendium` for its item tables.
+- A rollback SQL file is included at `supabase/rollbacks/item_compendium_schema_rollback.sql`. It is only safe before item data is imported; remove `item_compendium` from the Data API exposed schemas before running it.
+- Runtime RLS and existing-app integration remain unverified. The database shows one campaign membership, in invited status, and no active player membership to use for an authenticated player-session test. No workbook records have been imported; the extraction limitations listed above remain.
