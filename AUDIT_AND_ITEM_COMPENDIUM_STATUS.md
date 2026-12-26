@@ -113,3 +113,12 @@ These are extraction line counts, not verified item totals. The connector flatte
 - Under the authenticated player claim, RLS returned exactly the member-visible row and hid the GM-only row. The campaign owner read both rows in a separate rollback-only probe.
 - The transaction rolled back. Follow-up verification shows the original membership is still invited and the item table contains zero probe rows.
 - This verifies database policy behavior with simulated JWT claims. It does not replace an end-to-end login/browser test for a real active player session.
+
+
+## Application integration check (2026-12-26)
+
+- Compared the item client’s table and column references with the deployed `item_compendium` schema. All nine queried table shapes match the client’s current selects and writes for item catalog, categories, set components, recipe/material/requirement, inventory, and import staging.
+- Ran a rollback-only database exercise using the campaign owner’s authenticated claim. Catalog creation, set component creation, crafting recipe/material/requirement creation, character/NPC/shop/location inventory creation, and staging-row creation all succeeded. The exercise rolled back; no probe rows were retained.
+- The review found two client defects and fixed them on this branch: editing a catalog item now preserves its selected category, and GM inventory item choices now include GM-only items.
+- Browser testing of the PR UI is blocked because the GitHub Pages item URL returns 404. The current draft branch is not deployed. No browser CRUD test or end-to-end app sign-in test has been completed; the DB exercise verifies backend policies and constraints only.
+- Recipe creation is available, but recipe editing/deletion is still not implemented. Workbook import, with source sheet boundaries and provenance reconciliation, also remains outstanding.
