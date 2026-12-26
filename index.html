@@ -103,10 +103,10 @@ function renderCampaignChooser() {
 }
 function renderDashboardFocus(){
  const upcoming=sessions.filter(s=>s.status==="planned"&&s.scheduled_at&&new Date(s.scheduled_at)>=new Date()).slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at))[0];
- const recent=sessions.filter(s=>s.status==="completed").slice().sort((a,b)=>new Date(b.scheduled_at||0)-new Date(a.scheduled_at||0))[0];
+ const recent=sessions.filter(s=>s.status==="played").slice().sort((a,b)=>new Date(b.scheduled_at||0)-new Date(a.scheduled_at||0))[0];
  const playerCharacters=characters.filter(c=>c.kind==="player_character");
  const readySheets=playerCharacters.filter(c=>characterSheets.some(s=>s.character_id===c.id)).length;
- return '<section class="section"><h2>At a glance</h2><div class="cards"><article class="card"><span class="eyebrow">Next session</span><h3>'+esc(upcoming?.title||"Nothing scheduled")+'</h3><p class="muted">'+(upcoming?esc(dateText(upcoming.scheduled_at)):"Add a date in Sessions to keep everyone on track.")+'</p><button class="btn secondary" data-tab="sessions">Open sessions</button></article><article class="card"><span class="eyebrow">Character sheets</span><h3>'+readySheets+' of '+playerCharacters.length+' ready</h3><p class="muted">'+(playerCharacters.length-readySheets)+' player sheet'+(playerCharacters.length-readySheets===1?"":"s")+' need attention</p><button class="btn secondary" data-tab="characters">Review sheets</button></article><article class="card"><span class="eyebrow">Last recap</span><h3>'+esc(recent?.title||"No completed session yet")+'</h3><p class="muted">'+(recent?esc(dateText(recent.scheduled_at)):"Session notes will show here after the first recap.")+'</p><button class="btn secondary" data-tab="sessions">Open journal</button></article></div></section>';
+ return '<section class="section"><h2>At a glance</h2><div class="cards"><article class="card"><span class="eyebrow">Next session</span><h3>'+esc(upcoming?.title||"Nothing scheduled")+'</h3><p class="muted">'+(upcoming?esc(dateText(upcoming.scheduled_at)):"Add a date in Sessions to keep everyone on track.")+'</p><button class="btn secondary" data-tab="sessions">Open sessions</button></article><article class="card"><span class="eyebrow">Character sheets</span><h3>'+readySheets+' of '+playerCharacters.length+' ready</h3><p class="muted">'+(playerCharacters.length-readySheets)+' player sheet'+(playerCharacters.length-readySheets===1?"":"s")+' need attention</p><button class="btn secondary" data-tab="characters">Review sheets</button></article><article class="card"><span class="eyebrow">Last session played</span><h3>'+esc(recent?.title||"No completed session yet")+'</h3><p class="muted">'+(recent?esc(dateText(recent.scheduled_at)):"Mark a session as played to keep the dashboard current.")+'</p><button class="btn secondary" data-tab="sessions">Open journal</button></article></div></section>';
 }
 function renderOverview() {
  if(!campaign) return renderCampaignChooser();
@@ -203,7 +203,13 @@ function renderCharacterSheet(character){
  const npcGenerate=isGM()&&character.kind==="npc"&&!row?'<section class="section item"><h2>No stat block yet</h2><p class="muted">Generate an editable NPC draft while keeping this NPC’s name and existing details.</p><div class="inline"><div class="field"><label for="npc-generation-cr">Challenge rating</label><select id="npc-generation-cr">'+Array.from({length:21},(_,i)=>'<option value="'+i+'" '+(i===Math.max(0,Math.min(20,Number(character.level)||1))?"selected":"")+'>'+i+'</option>').join("")+'</select></div><button type="button" class="btn" data-generate-npc-sheet="'+esc(character.id)+'">Generate stat block</button></div></section>':"";
  return '<section class="hero"><button class="btn secondary" type="button" data-character-back>← Back to characters</button><div class="eyebrow">'+esc(character.kind==="player_character"?"Player character":"NPC sheet")+'</div><h1>'+esc(character.name)+'</h1><p>'+esc([character.ancestry,character.character_class,character.level?("Level "+character.level):""].filter(Boolean).join(" · "))+'</p></section>'+detailEditor+npcGenerate+(!sheetsAvailable?notice("Character sheet storage is not connected yet. Your campaign data is safe; sheet changes can be saved after the database update is applied."):"")+'<div class="cards"><article class="stat"><strong>'+Number(data.hit_points.current||0)+' / '+Number(data.hit_points.maximum||0)+'</strong><span>Hit points'+(Number(data.hit_points.temporary||0)?' · '+Number(data.hit_points.temporary)+' temporary':'')+'</span></article>'+crCard+'<article class="stat"><strong>'+Number(data.armor_class||10)+'</strong><span>Armor class</span></article><article class="stat"><strong>'+Number(data.speed||30)+'</strong><span>Speed</span></article><article class="stat"><strong>+'+Number(data.proficiency_bonus||0)+'</strong><span>Proficiency bonus</span></article></div><section class="section"><h2>Ability scores</h2>'+scoreCards+'</section>'+inventoryPanel+(canWrite?'<form id="character-sheet-form" class="section item"><input type="hidden" name="character_id" value="'+esc(character.id)+'"><h2>Update character sheet</h2><div class="cards">'+(character.kind==="npc"?input("challenge_rating","Challenge rating (CR)",data.challenge_rating,0,20):"")+abilities.map(([key,label])=>input("ability_"+key,label,data.ability_scores[key],1,30)).join("")+input("armor_class","Armor class",data.armor_class,0,99)+input("hp_current","Current hit points",data.hit_points.current,0,9999)+input("hp_maximum","Maximum hit points",data.hit_points.maximum,0,9999)+input("hp_temporary","Temporary hit points",data.hit_points.temporary,0,9999)+input("speed","Speed",data.speed,0,999)+input("proficiency_bonus","Proficiency bonus",data.proficiency_bonus,0,20)+'</div><div class="cards">'+input("currency_cp","Copper pieces",data.currency.cp,0,999999)+input("currency_sp","Silver pieces",data.currency.sp,0,999999)+input("currency_ep","Electrum pieces",data.currency.ep,0,999999)+input("currency_gp","Gold pieces",data.currency.gp,0,999999)+input("currency_pp","Platinum pieces",data.currency.pp,0,999999)+'</div>'+list("saving_throws","Saving throw proficiencies",data.saving_throws)+list("skills","Skill proficiencies",data.skills)+list("features","Features and traits / actions",data.features)+list("inventory","Inventory",data.inventory)+list("spells","Spells",data.spells)+list("notes","Shared sheet notes",data.notes)+'<button class="btn">Save character sheet</button></form>':(!canEdit?'<p class="muted">Only the character’s player and the GM can edit this sheet.</p>':""));
 }
-function renderSessions(){return '<section class="hero"><div class="eyebrow">Prep, calendar & journal</div><h1>Sessions</h1><p>Keep your session plans and recaps close to the people, places, and quests they touch.</p></section>'+listRows(sessions,"title","scheduled_at","status","No visible sessions yet. Add session planning and linked journals in a future update.");}
+function renderSessions(){
+ const ordered=sessions.slice().sort((a,b)=>new Date(a.scheduled_at||"9999-12-31")-new Date(b.scheduled_at||"9999-12-31"));
+ const statusControl=s=>isGM()?'<select data-session-status="'+esc(s.id)+'" aria-label="Status for '+esc(s.title)+'"><option value="planned" '+(s.status==="planned"?"selected":"")+'>Planned</option><option value="played" '+(s.status==="played"?"selected":"")+'>Played</option><option value="cancelled" '+(s.status==="cancelled"?"selected":"")+'>Cancelled</option></select>':badge(s.status);
+ const rows=ordered.length?'<div class="list">'+ordered.map(s=>'<article class="item row"><div><span class="eyebrow">'+(s.session_number?'Session '+Number(s.session_number):'Campaign session')+'</span><h3>'+esc(s.title)+'</h3><span class="small muted">'+esc(dateText(s.scheduled_at))+' · '+esc(s.visibility)+'</span></div>'+statusControl(s)+'</article>').join("")+'</div>':'<div class="empty">No sessions are visible yet.</div>';
+ const form=isGM()?'<section class="section"><details open><summary>Schedule a session</summary><form id="create-session-form" class="item"><div class="inline"><div class="field"><label>Session title</label><input name="title" maxlength="140" required placeholder="Chapter 1 — The first clue"></div><div class="field"><label>Session number (optional)</label><input name="session_number" type="number" min="1" step="1"></div><div class="field"><label>Date and time</label><input name="scheduled_at" type="datetime-local"></div><div class="field"><label>Visibility</label><select name="visibility"><option value="members">Campaign members</option><option value="gm">GM only</option></select></div></div><button class="btn" type="submit">Schedule session</button></form></details></section>':"";
+ return '<section class="hero"><div class="eyebrow">Prep & calendar</div><h1>Sessions</h1><p>Schedule upcoming sessions and keep the table aligned. The GM can mark sessions as played or cancelled.</p></section>'+form+'<section class="section"><h2>Campaign sessions</h2>'+rows+'</section>';
+}
 function renderTools(){
  const types=[["character","Player character"],["npc_stats","NPC stat block"],["npc","NPC concept"],["rumor","Rumor"],["quest","Quest seed"],["tavern","Tavern"],["loot","Small find"]];
  const typeOptions=types.map(([v,l])=>'<option value="'+v+'" '+(toolType===v?"selected":"")+'>'+l+'</option>').join("");
@@ -312,6 +318,8 @@ function render() {
  bindForms();
 }
 function bindForms(){
+ const sessionForm=document.getElementById("create-session-form");if(sessionForm)sessionForm.addEventListener("submit",createSession);
+ document.querySelectorAll("[data-session-status]").forEach(select=>select.addEventListener("change",()=>changeSessionStatus(select.dataset.sessionStatus,select.value)));
  const inventoryForm=document.getElementById("character-inventory-form");if(inventoryForm)inventoryForm.addEventListener("submit",addCharacterInventory);
  document.querySelectorAll("[data-inventory-remove]").forEach(button=>button.addEventListener("click",()=>removeCharacterInventory(button.dataset.inventoryRemove)));
  const createForm=document.getElementById("create-campaign");
@@ -672,6 +680,24 @@ async function saveCharacterDetails(e){
  const {error}=await supabase.from("characters").update({name,ancestry:String(f.get("ancestry")||"").trim()||null,character_class:String(f.get("character_class")||"").trim()||null,level,short_bio:String(f.get("short_bio")||"").trim()}).eq("campaign_id",campaign.id).eq("id",characterId);
  if(error){say("Could not update character details: "+error.message,"error");return;}
  await loadCampaignData();selectedCharacterId=characterId;tab="characters";say("Character details updated.","success");
+}
+async function createSession(e){
+ e.preventDefault();if(!isGM())return;
+ const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),rawDate=String(f.get("scheduled_at")||"");
+ if(!title){say("Add a session title first.","error");return;}
+ const date=rawDate?new Date(rawDate):null;
+ if(date&&Number.isNaN(date.getTime())){say("That session date is not valid.","error");return;}
+ const rawNumber=String(f.get("session_number")||"").trim(),sessionNumber=rawNumber?Math.max(1,Math.floor(Number(rawNumber))):null;
+ if(rawNumber&&(!Number.isFinite(sessionNumber)||sessionNumber<1)){say("Session number must be a positive whole number.","error");return;}
+ const {error}=await supabase.from("sessions").insert({campaign_id:campaign.id,session_number:sessionNumber,title,scheduled_at:date?date.toISOString():null,status:"planned",visibility:String(f.get("visibility")||"members"),created_by:user.id});
+ if(error){say("Could not schedule that session: "+error.message,"error");return;}
+ await loadCampaignData();tab="sessions";say("Session scheduled for campaign members with the selected visibility.","success");
+}
+async function changeSessionStatus(sessionId,status){
+ if(!isGM()||!["planned","played","cancelled"].includes(status))return;
+ const {error}=await supabase.from("sessions").update({status}).eq("campaign_id",campaign.id).eq("id",sessionId);
+ if(error){say("Could not update session status: "+error.message,"error");return;}
+ await loadCampaignData();tab="sessions";say("Session status updated.","success");
 }
 async function addCharacterInventory(e){
  e.preventDefault();
