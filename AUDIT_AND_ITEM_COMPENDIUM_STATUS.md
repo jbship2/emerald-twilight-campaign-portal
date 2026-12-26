@@ -98,3 +98,10 @@ These are extraction line counts, not verified item totals. The connector flatte
 - The Supabase Data API exposed-schema setting now includes `item_compendium`, `public`, and `graphql_public`. The compendium client code selects `item_compendium` for its item tables.
 - A rollback SQL file is included at `supabase/rollbacks/item_compendium_schema_rollback.sql`. It is only safe before item data is imported; remove `item_compendium` from the Data API exposed schemas before running it.
 - Runtime RLS and existing-app integration remain unverified. The database shows one campaign membership, in invited status, and no active player membership to use for an authenticated player-session test. No workbook records have been imported; the extraction limitations listed above remain.
+
+## RLS probe follow-up (2026-12-26)
+
+- A rollback-only GM insert probe first exposed a trigger-function bug: a shared trigger function resolved fields that do not exist on the table that fired it. The probe transaction rolled back without creating a row.
+- Added and applied `item_compendium_trigger_record_fix`, which checks the trigger table before accessing table-specific fields.
+- Repeated rollback-only probes then showed the campaign owner can insert a compendium item, while the invited player is denied by RLS. Both probes rolled back; the compendium item table remains empty. The GM sees the 84 seeded categories and the invited player sees none.
+- No active player membership exists, so an active-player session test and end-to-end application test remain outstanding.
