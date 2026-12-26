@@ -1,4 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.112.3";
+if(!document.getElementById("filters")){
+ const inject=()=>{const nav=document.querySelector('nav[aria-label="Campaign navigation"]');if(!nav||nav.querySelector('[data-open-compendium]'))return;const world=nav.querySelector('[data-tab="world"]');if(!world)return;const b=document.createElement("button");b.type="button";b.dataset.openCompendium="";b.textContent="◇ Item compendium";b.style.cssText="border:0;background:transparent;text-align:left;color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer";b.addEventListener("click",()=>{const active=localStorage.getItem("campaign-portal-active-campaign");location.href="item-compendium.html"+(active?"?campaign="+encodeURIComponent(active):"");});world.insertAdjacentElement("afterend",b);};
+ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});inject();
+}else{
 const DEFAULT_URL="https://kirqikufejgffprpzxdc.supabase.co";
 const DEFAULT_KEY="sb_publishable_Wk6eYBtkMLSKcP-ZWRUCug_4Gz-os3r";
 const url=localStorage.getItem("campaign-portal-project-url")||DEFAULT_URL;
@@ -71,3 +75,5 @@ async function exportFile(){const payload={format:"emerald-twilight-item-catalog
 $("#filters").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);filters={q:String(f.get("q")||""),type:String(f.get("type")||"all"),category:String(f.get("category")||"all"),rarity:String(f.get("rarity")||"all"),craftable:String(f.get("craftable")||"all"),sort:String(f.get("sort")||"name"),archived:f.get("archived")==="on",min_cost:f.get("min_cost")?Number(f.get("min_cost")):null,max_cost:f.get("max_cost")?Number(f.get("max_cost")):null,min_weight:f.get("min_weight")?Number(f.get("min_weight")):null,max_weight:f.get("max_weight")?Number(f.get("max_weight")):null};renderItems();});
 $("#item-form").addEventListener("submit",saveItem);$("#category-form").addEventListener("submit",saveCategory);$("#inventory-form").addEventListener("submit",addInventory);$("#export").addEventListener("click",exportFile);$("#import-file").addEventListener("change",async e=>{await importFile(e.target.files?.[0]);e.target.value="";});
 start();
+
+}
