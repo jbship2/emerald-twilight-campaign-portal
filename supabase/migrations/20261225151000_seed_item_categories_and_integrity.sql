@@ -20,7 +20,7 @@ begin
   on conflict (campaign_id,slug) do nothing;
 
   insert into item_compendium.item_categories(campaign_id,parent_id,name,slug,sort_order)
-  select target_campaign_id,p.id,c.name,p.slug||'-'||c.slug,c.sort_order
+  select target_campaign_id,p.id,c.name,p.slug||'-'||trim(both '-' from regexp_replace(lower(c.name),'[^a-z0-9]+','-','g')),c.sort_order
   from (values
     ('weapons','Simple melee',10),('weapons','Simple ranged',20),('weapons','Martial melee',30),('weapons','Martial ranged',40),('weapons','Ammunition',50),('weapons','Firearms',60),('weapons','Exotic and custom weapons',70),
     ('armor','Light armor',10),('armor','Medium armor',20),('armor','Heavy armor',30),('armor','Shields',40),('armor','Special and magical armor',50),
