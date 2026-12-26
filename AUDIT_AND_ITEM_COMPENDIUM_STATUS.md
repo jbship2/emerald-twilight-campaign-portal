@@ -74,3 +74,12 @@ These are extraction line counts, not verified item totals. The connector flatte
 3. Normalize every workbook row, keep conflicting versions in staging, compare duplicates across all sheets, and reconcile the staged set with the Notion Item Database.
 4. Finish set-component and crafting-recipe forms, shop/NPC/location inventory views, and GM review/approval controls in the interface.
 5. Run integration and permission tests against a safe development database, then open a deployment review only after those checks pass.
+
+## Follow-up connector, source, and UI review (2026-12-26)
+
+- The Supabase connector works through the account link named `DnD`. It lists project `kirqikufejgffprpzxdc` as `jbship2's Project` under organization `emerald-twilight-campaign-portal` (`zsaozxzhkhfqwcnusrsv`). The separate account link named `Primary` lists `jbship2's Org` but does not list this project. The requested org identity therefore remains unresolved.
+- Read-only inspection found 14 public tables, all with RLS enabled. The deployed project contains 1 campaign, 387 world pages, 73 characters, and 73 character sheets. Its migration listing is empty. None of the item-compendium tables in this PR exist in the deployed public schema. The five PR migrations remain unapplied.
+- No backup was created and no development branch/project was created. No database mutation or deployment was attempted. Schema and GM/player RLS tests remain blocked until the project/org mapping and safe development target are confirmed.
+- The OneDrive folder `DnD/Database` contains 21 files. A local read-only text extraction artifact, `item_source_extraction.json`, preserves each file name, source item ID, source URL, size, and extracted text where available. Five files did not yield text (including one connector error); workbook text is flattened and does not reliably preserve worksheet names. This is not a verified sheet-by-sheet import.
+- The Notion Item Database currently returns one row, “Orb of the Dreaming Dark,” marked Archived and explicitly documented as an outside-campaign example. It is not campaign canon and was not imported.
+- The draft branch UI now includes item-set component entry, crafting recipe entry with one material and one requirement per save, character/NPC/shop/location inventory selection and removal, and GM controls to approve or mark staged import rows reviewed. These edits have not been browser- or database-tested. The PR remains a draft, and the existing campaign app behavior has not been verified against the deployed project.
