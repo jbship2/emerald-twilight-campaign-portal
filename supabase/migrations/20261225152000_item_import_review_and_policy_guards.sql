@@ -39,14 +39,14 @@ declare item_campaign uuid; related_campaign uuid;
 begin
   if tg_table_name='item_categories' then
     if new.parent_id is not null then
-    select campaign_id into related_campaign from item_compendium.item_categories where id=new.parent_id;
-    if related_campaign is distinct from new.campaign_id then raise exception 'Category parent must belong to the same campaign'; end if;
+      select campaign_id into related_campaign from item_compendium.item_categories where id=new.parent_id;
+      if related_campaign is distinct from new.campaign_id then raise exception 'Category parent must belong to the same campaign'; end if;
+    end if;
   elsif tg_table_name='campaign_items' then
     if new.category_id is not null then
-    select campaign_id into related_campaign from item_compendium.item_categories where id=new.category_id;
-    if related_campaign is distinct from new.campaign_id then raise exception 'Item category must belong to the same campaign'; end if;
-      end if;
-      end if;
+      select campaign_id into related_campaign from item_compendium.item_categories where id=new.category_id;
+      if related_campaign is distinct from new.campaign_id then raise exception 'Item category must belong to the same campaign'; end if;
+    end if;
   elsif tg_table_name='item_set_components' then
     select campaign_id into item_campaign from item_compendium.campaign_items where id=new.set_item_id;
     select campaign_id into related_campaign from item_compendium.campaign_items where id=new.component_item_id;
