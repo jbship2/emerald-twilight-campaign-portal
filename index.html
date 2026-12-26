@@ -279,8 +279,11 @@ function renderMembers(){return isGM()?'<section class="hero"><div class="eyebro
 function renderGM(){return isGM()?'<section class="hero"><div class="eyebrow">GM workshop</div><h1>Reveal & manage</h1><p>Write information before players discover it, then change visibility when the story makes it known. Supabase enforces these permissions at the database level.</p></section><section class="cards"><div class="card"><span class="eyebrow">World pages</span><h3>GM → Members</h3><p class="muted">Reveal a location or NPC to your players.</p></div><div class="card"><span class="eyebrow">Access</span><h3>Invite or remove</h3><p class="muted">Grant access to a specific login email.</p></div><div class="card"><span class="eyebrow">Security</span><h3>Private by default</h3><p class="muted">Private campaigns and GM notes stay protected by row-level rules.</p></div></section><section class="section"><h2>Manage page visibility</h2>'+pageList(pages,true)+ '</section><section class="section"><details><summary>Set a GM password for email-free sign-in</summary><p class="muted">Set it once while signed in. Future sign-ins can use your email and password without sending an email link.</p><form id="password-form"><div class="field"><label for="new-password">New password</label><input id="new-password" name="password" type="password" autocomplete="new-password" minlength="12" required></div><div class="field"><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div><button class="btn">Save password</button></form></details></section><section class="section"><h2>Notion campaign data</h2><p class="muted">Load the campaign records you’ve already built in Notion. The player guide will be shared with members; GM notes stay private.</p><a class="btn" href="campaign-import.html">Import campaign data</a></section>'+invitePanel():'<section class="hero"><div class="eyebrow">GM workshop</div><h1>GM controls are hidden</h1><p>This login does not have GM access to this campaign.</p></section>';}
 
 function render() {
- if(!supabase || !getKey()) return renderAuth();
- if(!user) return renderAuth();
+ if(!supabase || !getKey() || !session || !user) return renderAuth();
+ if(campaign && !isGM() && (!myMembership || myMembership.status!=="active")){
+  renderShell('<section class="hero"><div class="eyebrow">Campaign access</div><h1>Access not granted</h1><p>This account is authenticated, but it is not an active member of this private campaign. Ask the campaign GM to invite this email address.</p></section>');
+  return;
+ }
  let content="";
  if(!campaign) content=renderOverview();
  else if(tab==="overview") content=renderOverview();
@@ -439,7 +442,7 @@ async function sendLink(e){
  button.disabled=true;
  button.textContent="Sending link…";
  try{
-  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:authRedirectUrl(),shouldCreateUser:false}});
   if(error) throw error;
   flash="Check your email for the sign-in link. Use the invited address for private campaigns.";
   flashKind="success";
@@ -485,12 +488,80 @@ function saveConfig(e){
  if(!url.startsWith("https://")||!key){say("Enter a valid Supabase URL and publishable key.","error");return;}
  connect(key,url); start();
 }
+function authRedirectUrl(){
+ const url=new URL(location.href);
+ url.search="";
+ url.hash="";
+ url.searchParams.set("auth_callback","1");
+ return url.toString();
+}
+async function completeAuthCallback(){
+ const url=new URL(location.href);
+ const code=url.searchParams.get("code");
+ const tokenHash=url.searchParams.get("token_hash");
+ const type=url.searchParams.get("type");
+ const accessToken=url.hash.match(/(?:^#|&)access_token=([^&]+)/)?.[1];
+ const refreshToken=url.hash.match(/(?:^#|&)refresh_token=([^&]+)/)?.[1];
+ const authError=url.searchParams.get("error_description")||url.hash.match(/(?:^#|&)error_description=([^&]+)/)?.[1];
+ if(authError){
+  flash=decodeURIComponent(authError.replace(/\+/g," "));
+  flashKind="error";
+  history.replaceState({},document.title,location.pathname);
+  return;
+ }
+ try{
+  if(code){
+   const {error}=await supabase.auth.exchangeCodeForSession(code);
+   if(error)throw error;
+  }else if(tokenHash && type){
+   const allowed=["email","signup","invite","magiclink","recovery","email_change"];
+   if(!allowed.includes(type))throw new Error("This sign-in link has an unsupported verification type.");
+   const {error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type});
+   if(error)throw error;
+  }else if(accessToken && refreshToken){
+   const {error}=await supabase.auth.setSession({
+    access_token:decodeURIComponent(accessToken),
+    refresh_token:decodeURIComponent(refreshToken)
+   });
+   if(error)throw error;
+  }else if(url.searchParams.get("auth_callback")==="1"){
+   throw new Error("The sign-in link did not include a verification code. Request a new link and open it in this browser.");
+  }
+  if(code||tokenHash||accessToken||url.searchParams.has("auth_callback")){
+   history.replaceState({},document.title,location.pathname);
+  }
+ }catch(error){
+  flash="Sign-in link could not be verified: "+(error instanceof Error?error.message:"The link may have expired.");
+  flashKind="error";
+  history.replaceState({},document.title,location.pathname);
+ }
+}
 async function start(){
  if(!getKey()){renderAuth();return;}
  connect(getKey(),getUrl());
- const {data}=await supabase.auth.getSession(); session=data.session; user=session?.user||null;
- supabase.auth.onAuthStateChange((_event,next)=>{session=next;user=next?.user||null;setTimeout(async()=>{if(user) await acceptInvites();await loadCampaigns();render();},0);});
- if(user) await acceptInvites();
+ await completeAuthCallback();
+ const {data,error}=await supabase.auth.getSession();
+ if(error){
+  flash="Could not validate the current sign-in session: "+error.message;
+  flashKind="error";
+ }
+ session=data.session;
+ user=session?.user||null;
+ supabase.auth.onAuthStateChange((event,next)=>{
+  session=next;
+  user=next?.user||null;
+  setTimeout(async()=>{
+   if(!user){
+    campaigns=[];campaign=null;myMembership=null;members=[];pages=[];sessions=[];characters=[];characterSheets=[];maps=[];
+    selectedPage=null;selectedCharacterId=null;tab="overview";
+   }else if(event==="SIGNED_IN"){
+    await acceptInvites();
+   }
+   await loadCampaigns();
+   render();
+  },0);
+ });
+ if(user)await acceptInvites();
  await loadCampaigns();
  render();
 }
