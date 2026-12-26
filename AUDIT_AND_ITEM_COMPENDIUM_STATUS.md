@@ -83,3 +83,10 @@ These are extraction line counts, not verified item totals. The connector flatte
 - The OneDrive folder `DnD/Database` contains 21 files. A local read-only text extraction artifact, `item_source_extraction.json`, preserves each file name, source item ID, source URL, size, and extracted text where available. Five files did not yield text (including one connector error); workbook text is flattened and does not reliably preserve worksheet names. This is not a verified sheet-by-sheet import.
 - The Notion Item Database currently returns one row, “Orb of the Dreaming Dark,” marked Archived and explicitly documented as an outside-campaign example. It is not campaign canon and was not imported.
 - The draft branch UI now includes item-set component entry, crafting recipe entry with one material and one requirement per save, character/NPC/shop/location inventory selection and removal, and GM controls to approve or mark staged import rows reviewed. These edits have not been browser- or database-tested. The PR remains a draft, and the existing campaign app behavior has not been verified against the deployed project.
+
+## Development target follow-up (2026-12-26)
+
+- The project owner confirmed that `kirqikufejgffprpzxdc` under organization `emerald-twilight-campaign-portal` is the intended project. The earlier org-name mismatch is resolved.
+- Development branch creation was rejected because the organization's current plan supports branching only on Pro or above.
+- The Supabase connector quoted a separate development project at $0/month, but project creation was rejected because the organization owner has reached the two active free-project limit. No existing project was paused or deleted.
+- Production remains unchanged. Schema migrations, data imports, and GM/player RLS tests are still blocked until a safe development target is available.
