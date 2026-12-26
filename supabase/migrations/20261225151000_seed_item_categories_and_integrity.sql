@@ -3,7 +3,7 @@ create or replace function app_private.seed_campaign_item_categories(target_camp
 returns void language plpgsql security definer set search_path=''
 as $$
 begin
-  insert into public.item_categories(campaign_id,name,slug,sort_order)
+  insert into item_compendium.item_categories(campaign_id,name,slug,sort_order)
   values
     (target_campaign_id,'Weapons','weapons',10),
     (target_campaign_id,'Armor','armor',20),
@@ -19,7 +19,7 @@ begin
     (target_campaign_id,'Custom Campaign Items','custom-campaign-items',120)
   on conflict (campaign_id,slug) do nothing;
 
-  insert into public.item_categories(campaign_id,parent_id,name,slug,sort_order)
+  insert into item_compendium.item_categories(campaign_id,parent_id,name,slug,sort_order)
   select target_campaign_id,p.id,c.name,p.slug||'-'||c.slug,c.sort_order
   from (values
     ('weapons','Simple melee',10),('weapons','Simple ranged',20),('weapons','Martial melee',30),('weapons','Martial ranged',40),('weapons','Ammunition',50),('weapons','Firearms',60),('weapons','Exotic and custom weapons',70),
@@ -35,7 +35,7 @@ begin
     ('services','Transportation',10),('services','Lodging',20),('services','Hirelings',30),('services','Professional services',40),('services','Training',50),('services','Crafting services',60),
     ('custom-campaign-items','Campaign inventions',10),('custom-campaign-items','Unique equipment',20),('custom-campaign-items','Special artifacts',30),('custom-campaign-items','Custom magic items',40),('custom-campaign-items','Story objects',50)
   ) as c(parent_slug,name,sort_order)
-  join public.item_categories p on p.campaign_id=target_campaign_id and p.slug=c.parent_slug
+  join item_compendium.item_categories p on p.campaign_id=target_campaign_id and p.slug=c.parent_slug
   on conflict (campaign_id,slug) do nothing;
 end;
 $$;
@@ -44,20 +44,17 @@ revoke all on function app_private.seed_campaign_item_categories(uuid) from publ
 create or replace function app_private.seed_new_campaign_item_categories()
 returns trigger language plpgsql security definer set search_path=''
 as $$ begin perform app_private.seed_campaign_item_categories(new.id); return new; end $$;
-drop trigger if exists campaigns_seed_item_categories on public.campaigns;
-create trigger campaigns_seed_item_categories after insert on public.campaigns
-for each row execute function app_private.seed_new_campaign_item_categories();
 
 select app_private.seed_campaign_item_categories(id) from public.campaigns;
 
 -- GM edits may change updated_by without changing original created_by.
-drop policy if exists campaign_items_manage_gm on public.campaign_items;
-create policy campaign_items_insert_gm on public.campaign_items for insert to authenticated
+drop policy if exists campaign_items_manage_gm on item_compendium.campaign_items;
+create policy campaign_items_insert_gm on item_compendium.campaign_items for insert to authenticated
 with check (app_private.current_campaign_role(campaign_id) = 'gm' and created_by = (select auth.uid()));
-create policy campaign_items_update_gm on public.campaign_items for update to authenticated
+create policy campaign_items_update_gm on item_compendium.campaign_items for update to authenticated
 using (app_private.current_campaign_role(campaign_id) = 'gm')
 with check (app_private.current_campaign_role(campaign_id) = 'gm');
-create policy campaign_items_delete_gm on public.campaign_items for delete to authenticated
+create policy campaign_items_delete_gm on item_compendium.campaign_items for delete to authenticated
 using (app_private.current_campaign_role(campaign_id) = 'gm');
 
 create or replace function app_private.enforce_campaign_item_relationships()
@@ -66,24 +63,24 @@ as $$
 declare item_campaign uuid; related_campaign uuid;
 begin
   if tg_table_name='item_categories' and new.parent_id is not null then
-    select campaign_id into related_campaign from public.item_categories where id=new.parent_id;
+    select campaign_id into related_campaign from item_compendium.item_categories where id=new.parent_id;
     if related_campaign is distinct from new.campaign_id then raise exception 'Category parent must belong to the same campaign'; end if;
   elsif tg_table_name='item_set_components' then
-    select campaign_id into item_campaign from public.campaign_items where id=new.set_item_id;
-    select campaign_id into related_campaign from public.campaign_items where id=new.component_item_id;
+    select campaign_id into item_campaign from item_compendium.campaign_items where id=new.set_item_id;
+    select campaign_id into related_campaign from item_compendium.campaign_items where id=new.component_item_id;
     if item_campaign is distinct from new.campaign_id or related_campaign is distinct from new.campaign_id then raise exception 'Set items must belong to the same campaign'; end if;
   elsif tg_table_name='item_crafting_recipes' then
-    select campaign_id into item_campaign from public.campaign_items where id=new.finished_item_id;
+    select campaign_id into item_campaign from item_compendium.campaign_items where id=new.finished_item_id;
     if item_campaign is distinct from new.campaign_id then raise exception 'Recipe item must belong to the same campaign'; end if;
   elsif tg_table_name='item_recipe_materials' then
-    select campaign_id into item_campaign from public.item_crafting_recipes where id=new.recipe_id;
-    select campaign_id into related_campaign from public.campaign_items where id=new.material_item_id;
+    select campaign_id into item_campaign from item_compendium.item_crafting_recipes where id=new.recipe_id;
+    select campaign_id into related_campaign from item_compendium.campaign_items where id=new.material_item_id;
     if item_campaign is distinct from new.campaign_id or related_campaign is distinct from new.campaign_id then raise exception 'Recipe references must belong to the same campaign'; end if;
   elsif tg_table_name='item_recipe_requirements' then
-    select campaign_id into item_campaign from public.item_crafting_recipes where id=new.recipe_id;
+    select campaign_id into item_campaign from item_compendium.item_crafting_recipes where id=new.recipe_id;
     if item_campaign is distinct from new.campaign_id then raise exception 'Recipe requirements must belong to the same campaign'; end if;
   elsif tg_table_name='campaign_item_inventory' then
-    select campaign_id into item_campaign from public.campaign_items where id=new.item_id;
+    select campaign_id into item_campaign from item_compendium.campaign_items where id=new.item_id;
     if item_campaign is distinct from new.campaign_id then raise exception 'Inventory item must belong to the same campaign'; end if;
     if new.character_id is not null then
       select campaign_id into related_campaign from public.characters where id=new.character_id;
@@ -94,16 +91,16 @@ begin
       if related_campaign is distinct from new.campaign_id then raise exception 'Inventory holder must belong to the same campaign'; end if;
     end if;
   elsif tg_table_name='campaign_item_links' then
-    select campaign_id into item_campaign from public.campaign_items where id=new.item_id;
+    select campaign_id into item_campaign from item_compendium.campaign_items where id=new.item_id;
     select campaign_id into related_campaign from public.world_pages where id=new.world_page_id;
     if item_campaign is distinct from new.campaign_id or related_campaign is distinct from new.campaign_id then raise exception 'Item links must remain within one campaign'; end if;
   end if;
   return new;
 end $$;
-create trigger item_categories_campaign_guard before insert or update on public.item_categories for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger item_set_components_campaign_guard before insert or update on public.item_set_components for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger item_crafting_recipes_campaign_guard before insert or update on public.item_crafting_recipes for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger item_recipe_materials_campaign_guard before insert or update on public.item_recipe_materials for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger item_recipe_requirements_campaign_guard before insert or update on public.item_recipe_requirements for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger campaign_item_inventory_campaign_guard before insert or update on public.campaign_item_inventory for each row execute function app_private.enforce_campaign_item_relationships();
-create trigger campaign_item_links_campaign_guard before insert or update on public.campaign_item_links for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger item_categories_campaign_guard before insert or update on item_compendium.item_categories for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger item_set_components_campaign_guard before insert or update on item_compendium.item_set_components for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger item_crafting_recipes_campaign_guard before insert or update on item_compendium.item_crafting_recipes for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger item_recipe_materials_campaign_guard before insert or update on item_compendium.item_recipe_materials for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger item_recipe_requirements_campaign_guard before insert or update on item_compendium.item_recipe_requirements for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger campaign_item_inventory_campaign_guard before insert or update on item_compendium.campaign_item_inventory for each row execute function app_private.enforce_campaign_item_relationships();
+create trigger campaign_item_links_campaign_guard before insert or update on item_compendium.campaign_item_links for each row execute function app_private.enforce_campaign_item_relationships();
