@@ -105,3 +105,11 @@ These are extraction line counts, not verified item totals. The connector flatte
 - Added and applied `item_compendium_trigger_record_fix`, which checks the trigger table before accessing table-specific fields.
 - Repeated rollback-only probes then showed the campaign owner can insert a compendium item, while the invited player is denied by RLS. Both probes rolled back; the compendium item table remains empty. The GM sees the 84 seeded categories and the invited player sees none.
 - No active player membership exists, so an active-player session test and end-to-end application test remain outstanding.
+
+
+## Active-player RLS simulation (2026-12-26)
+
+- Ran a single transaction-only simulation against the existing invited player account. Within the transaction, membership was temporarily activated and two synthetic item rows were inserted as the campaign owner: one with GM visibility and one with member visibility.
+- Under the authenticated player claim, RLS returned exactly the member-visible row and hid the GM-only row. The campaign owner read both rows in a separate rollback-only probe.
+- The transaction rolled back. Follow-up verification shows the original membership is still invited and the item table contains zero probe rows.
+- This verifies database policy behavior with simulated JWT claims. It does not replace an end-to-end login/browser test for a real active player session.
