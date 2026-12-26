@@ -293,6 +293,7 @@ function render() {
  else if(tab==="members") content=renderMembers();
  else content=renderGM();
  renderShell(content);
+ if(campaign)localStorage.setItem("campaign-portal-active-campaign",campaign.id);
  bindForms();
 }
 function bindForms(){
@@ -599,5 +600,6 @@ async function removeMember(id){
 
 (async()=>{if(getKey())await start();else renderAuth();})();
 </script>
+<script type="module" src="item-compendium.js"></script>
 </body>
 </html>
