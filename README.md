@@ -39,7 +39,7 @@ Campaigns are private by default. A GM can invite a specific email and remove me
 
 ## Campaign story engine
 
-The Story Engine adds GM-managed quest and story-arc tracking, ordered objectives, and faction influence scores linked to campaign faction pages. Quest visibility and objective reads follow campaign visibility policies. GM-only quest secrets and faction agendas are stored in separate tables with GM-only row-level security policies; they are not returned by player-facing queries. The database migrations are `20261227220409_campaign_story_engine.sql` and `20261227220450_protect_campaign_story_gm_notes.sql`.
+The Story Engine adds GM-managed quest and story-arc tracking, ordered objectives, and faction influence scores linked to campaign faction pages. Quest visibility and objective reads follow campaign visibility policies. GM-only quest secrets and faction agendas are stored in separate tables with GM-only row-level security policies; they are not returned by player-facing queries. The database migrations are `20261227220409_campaign_story_engine.sql` and `20261227220450_protect_campaign_story_gm_notes.sql`, and `20261227220500_reduce_story_rls_policy_overlap.sql`.
 
 ## Still to build
 
