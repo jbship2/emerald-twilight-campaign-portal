@@ -2,6 +2,7 @@ create table public.campaign_world_events (
  id uuid primary key default gen_random_uuid(), campaign_id uuid not null references public.campaigns(id) on delete cascade,
  title text not null, event_type text not null default 'regional' check(event_type in ('regional','faction','political','environmental','mysterious','travel','crisis','encounter')),
  region_name text not null default '', terrain text not null default '', location_page_id uuid,
+ visibility public.content_visibility not null default 'gm',
  starts_at timestamptz, ends_at timestamptz, status text not null default 'planned' check(status in ('planned','active','resolved','cancelled')),
  severity integer not null default 2 check(severity between 1 and 5),
  encounter_difficulty text not null default 'moderate' check(encounter_difficulty in ('trivial','easy','moderate','hard','deadly')),
