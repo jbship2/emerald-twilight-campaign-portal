@@ -1,0 +1,2 @@
+drop index if exists public.calendar_events_world_event_unique;
+create unique index calendar_events_world_event_unique on public.calendar_events(world_event_id);
