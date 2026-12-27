@@ -32,6 +32,12 @@ let members = [];
 let pages = [];
 let pageRevisions = [];
 let sessions = [];
+let sessionPreparations = [];
+let sessionJournals = [];
+let sessionGmNotes = [];
+let sessionPreparationLinks = [];
+let sessionOutcomes = [];
+let selectedSessionId = null;
 let characters = [];
 let characterSheets = [];
 let sheetsAvailable = false;
@@ -274,10 +280,25 @@ function renderTimeline(){
 }
 function renderSessions(){
  const ordered=sessions.slice().sort((a,b)=>new Date(a.scheduled_at||"9999-12-31")-new Date(b.scheduled_at||"9999-12-31"));
- const statusControl=s=>isGM()?'<select data-session-status="'+esc(s.id)+'" aria-label="Status for '+esc(s.title)+'"><option value="planned" '+(s.status==="planned"?"selected":"")+'>Planned</option><option value="played" '+(s.status==="played"?"selected":"")+'>Played</option><option value="cancelled" '+(s.status==="cancelled"?"selected":"")+'>Cancelled</option></select>':badge(s.status);
- const rows=ordered.length?'<div class="list">'+ordered.map(s=>'<article class="item row"><div><span class="eyebrow">'+(s.session_number?'Session '+Number(s.session_number):'Campaign session')+'</span><h3>'+esc(s.title)+'</h3><span class="small muted">'+esc(dateText(s.scheduled_at))+' · '+esc(s.visibility)+'</span>'+(pages.some(p=>p.id===s.location_page_id)?'<button type="button" class="record-link" data-page-open="'+esc(s.location_page_id)+'">Related: '+esc(pages.find(p=>p.id===s.location_page_id).title)+' →</button>':"")+'</div>'+statusControl(s)+'</article>').join("")+'</div>':'<div class="empty">No sessions are visible yet.</div>';
+ const statusControl=s=>isGM()?'<select data-session-status="'+esc(s.id)+'" aria-label="Status for '+esc(s.title)+'"><option value="planned" '+(s.status==="planned"?"selected":"")+' >Planned</option><option value="played" '+(s.status==="played"?"selected":"")+' >Played</option><option value="cancelled" '+(s.status==="cancelled"?"selected":"")+' >Cancelled</option></select>':badge(s.status);
+ const rows=ordered.length?'<div class="list">'+ordered.map(s=>'<article class="item"><div class="row"><div><span class="eyebrow">'+(s.session_number?'Session '+Number(s.session_number):'Campaign session')+'</span><h3>'+esc(s.title)+'</h3><span class="small muted">'+esc(dateText(s.scheduled_at))+' · '+esc(s.visibility)+'</span>'+(pages.some(p=>p.id===s.location_page_id)?'<button type="button" class="record-link" data-page-open="'+esc(s.location_page_id)+'">Related: '+esc(pages.find(p=>p.id===s.location_page_id).title)+' →</button>':"")+'</div>'+statusControl(s)+'</div><button type="button" class="record-link" data-session-open="'+esc(s.id)+'">'+(selectedSessionId===s.id?'Workspace open':'Open session workspace →')+'</button></article>').join("")+'</div>':'<div class="empty">No sessions are visible yet.</div>';
  const form=isGM()?'<section class="section"><details><summary>Schedule a session</summary><form id="create-session-form" class="item"><div class="inline"><div class="field"><label>Session title</label><input name="title" maxlength="140" required placeholder="Chapter 1 — The first clue"></div><div class="field"><label>Session number (optional)</label><input name="session_number" type="number" min="1" step="1"></div><div class="field"><label>Date and time</label><input name="scheduled_at" type="datetime-local"></div><div class="field"><label>Related location / story arc (optional)</label><select name="location_page_id"><option value="">No linked record</option>'+pages.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.page_type)+'</option>').join("")+'</select></div><div class="field"><label>Visibility</label><select name="visibility"><option value="members">Campaign members</option><option value="gm">GM only</option></select></div></div><button class="btn" type="submit">Schedule session</button></form></details></section>':"";
- return '<section class="hero"><div class="eyebrow">Prep & calendar</div><h1>Sessions</h1><p>Schedule upcoming sessions and keep the table aligned. The GM can mark sessions as played or cancelled.</p></section>'+form+'<section class="section"><h2>Campaign sessions</h2>'+rows+'</section>';
+ const workspace=selectedSessionId?renderSessionWorkspace(sessions.find(x=>x.id===selectedSessionId)): "";
+ return '<section class="hero"><div class="eyebrow">Session operations</div><h1>Sessions</h1><p>Prepare, run, and document each session. GM preparation and private notes are separated from player-facing summaries.</p></section>'+form+'<section class="section"><h2>Campaign sessions</h2>'+rows+'</section>'+workspace;
+}
+function renderSessionWorkspace(session){
+ if(!session)return '<section class="section"><div class="empty">That session is no longer available.</div></section>';
+ const journal=sessionJournals.find(x=>x.session_id===session.id),prep=sessionPreparations.find(x=>x.session_id===session.id),privateNotes=sessionGmNotes.find(x=>x.session_id===session.id);
+ const lines=value=>esc((value||[]).join("\n"));
+ const related=sessionPreparationLinks.filter(x=>x.session_id===session.id);
+ const relatedRows=related.map(x=>{const page=pages.find(p=>p.id===x.world_page_id);return page?'<article class="item row"><div><strong>'+esc(page.title)+'</strong><div class="small muted">'+esc(x.link_kind)+' · '+esc(page.page_type)+'</div></div><button type="button" class="btn secondary" data-session-link-remove="'+esc(x.id)+'">Remove</button></article>':"";}).join("");
+ const linkedOptions=pages.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.page_type)+'</option>').join("");
+ const questOptions=campaignQuests.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(q=>'<option value="'+esc(q.id)+'">'+esc(q.title)+'</option>').join("");
+ const objectiveOptions=questObjectives.map(o=>{const q=campaignQuests.find(x=>x.id===o.quest_id);return '<option value="'+esc(o.id)+'">'+esc(q?.title||"Quest")+' — '+esc(o.title)+'</option>';}).join("");
+ const outcomeRows=sessionOutcomes.filter(x=>x.session_id===session.id).map(x=>{const q=campaignQuests.find(y=>y.id===x.quest_id),o=questObjectives.find(y=>y.id===x.objective_id);return '<article class="item"><strong>'+esc(q?.title||"Quest")+(o?' · '+esc(o.title):"")+'</strong><p>'+esc(x.outcome_text)+'</p><span class="small muted">'+[x.quest_status_after?'Quest → '+x.quest_status_after:'',x.objective_status_after?'Objective → '+x.objective_status_after:''].filter(Boolean).join(' · ')+'</span></article>';}).join("");
+ const prepForm=isGM()?'<section class="section"><h2>Session preparation</h2><form id="session-prep-form" class="item"><div class="field"><label>Strong start</label><textarea name="strong_start" rows="3">'+esc(prep?.strong_start||"")+'</textarea></div><div class="field"><label>Scenes (one per line)</label><textarea name="scenes" rows="4">'+lines(prep?.scenes)+'</textarea></div><div class="field"><label>Secrets & clues (one per line)</label><textarea name="secrets_and_clues" rows="5">'+lines(prep?.secrets_and_clues)+'</textarea></div><div class="field"><label>Fantastic locations (one per line)</label><textarea name="fantastic_locations" rows="3">'+lines(prep?.fantastic_locations)+'</textarea></div><div class="field"><label>NPCs to feature (one per line)</label><textarea name="npcs" rows="3">'+lines(prep?.npcs)+'</textarea></div><div class="field"><label>Monsters & encounters (one per line)</label><textarea name="monsters" rows="3">'+lines(prep?.monsters)+'</textarea></div><div class="field"><label>Treasure & rewards (one per line)</label><textarea name="treasure" rows="3">'+lines(prep?.treasure)+'</textarea></div><div class="field"><label>Scratchpad / live table notes</label><textarea name="scratchpad" rows="5">'+esc(prep?.scratchpad||"")+'</textarea></div><button class="btn">Save preparation</button></form></section><section class="section"><h2>Private GM notes</h2><form id="session-gm-notes-form" class="item"><div class="field"><label>Preparation notes</label><textarea name="prep_notes" rows="3">'+esc(privateNotes?.prep_notes||"")+'</textarea></div><div class="field"><label>GM-only session notes</label><textarea name="gm_notes" rows="5">'+esc(privateNotes?.gm_notes||"")+'</textarea></div><button class="btn">Save GM notes</button></form></section><section class="section"><h2>Wiki references</h2><div class="list">'+(relatedRows||'<p class="small muted">No linked wiki records yet.</p>')+'</div><form id="session-link-form" class="item"><div class="inline"><div class="field"><label>Link type</label><select name="link_kind"><option value="location">Location</option><option value="npc">NPC</option><option value="faction">Faction</option><option value="reference">Other wiki record</option></select></div><div class="field"><label>Campaign wiki record</label><select name="world_page_id" required><option value="">Choose a record</option>'+linkedOptions+'</select></div></div><button class="btn secondary">Add wiki reference</button></form></section><section class="section"><h2>Quest & objective outcomes</h2><form id="session-outcome-form" class="item"><div class="field"><label>Quest / story arc</label><select name="quest_id" required><option value="">Choose a quest</option>'+questOptions+'</select></div><div class="field"><label>Objective (optional)</label><select name="objective_id"><option value="">No specific objective</option>'+objectiveOptions+'</select></div><div class="inline"><div class="field"><label>Update quest status</label><select name="quest_status"><option value="">No change</option><option value="not_started">Not started</option><option value="active">Active</option><option value="blocked">Blocked</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="on_hold">On hold</option></select></div><div class="field"><label>Update objective status</label><select name="objective_status"><option value="">No change</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="skipped">Skipped</option></select></div></div><div class="field"><label>Outcome / consequence</label><textarea name="outcome_text" rows="3" required></textarea></div><button class="btn">Record outcome and apply selected status changes</button></form><div class="list">'+(outcomeRows||'<p class="small muted">No outcomes recorded for this session.</p>')+'</div></section>':'';
+ const summaryForm=isGM()?'<section class="section"><h2>Player-facing session summary</h2><form id="session-journal-form" class="item"><div class="field"><label>Summary visible to campaign members</label><textarea name="player_summary" rows="6">'+esc(journal?.player_summary||"")+'</textarea></div><button class="btn">Save player summary</button></form></section>':'<section class="section"><h2>Session summary</h2>'+(journal?.player_summary?'<div class="page-content">'+recordBody(journal.player_summary)+'</div>':'<p class="small muted">The GM has not published a session summary yet.</p>')+'</section>';
+ return '<section class="section"><div class="row"><div><div class="eyebrow">'+(session.session_number?'Session '+Number(session.session_number):'Campaign session')+' · '+esc(session.status)+'</div><h2>'+esc(session.title)+'</h2><p class="small muted">'+esc(dateText(session.scheduled_at))+'</p></div><button type="button" class="btn secondary" data-session-close>Back to session list</button></div>'+(session.location_page_id&&pages.some(p=>p.id===session.location_page_id)?'<button type="button" class="record-link" data-page-open="'+esc(session.location_page_id)+'">Open linked location / story page →</button>':"")+summaryForm+prepForm+'</section>';
 }
 function renderTools(){
  const types=[["character","Player character"],["npc_stats","NPC stat block"],["npc","NPC concept"],["rumor","Rumor"],["quest","Quest seed"],["tavern","Tavern"],["loot","Small find"]];
@@ -392,6 +413,14 @@ function render() {
 }
 function bindForms(){
  const sessionForm=document.getElementById("create-session-form");if(sessionForm)sessionForm.addEventListener("submit",createSession);
+ const sessionPrepForm=document.getElementById("session-prep-form");if(sessionPrepForm)sessionPrepForm.addEventListener("submit",saveSessionPreparation);
+ const sessionJournalForm=document.getElementById("session-journal-form");if(sessionJournalForm)sessionJournalForm.addEventListener("submit",saveSessionJournal);
+ const sessionGmNotesForm=document.getElementById("session-gm-notes-form");if(sessionGmNotesForm)sessionGmNotesForm.addEventListener("submit",saveSessionGmNotes);
+ const sessionLinkForm=document.getElementById("session-link-form");if(sessionLinkForm)sessionLinkForm.addEventListener("submit",addSessionPreparationLink);
+ const sessionOutcomeForm=document.getElementById("session-outcome-form");if(sessionOutcomeForm)sessionOutcomeForm.addEventListener("submit",applySessionOutcome);
+ document.querySelectorAll("[data-session-open]").forEach(button=>button.addEventListener("click",()=>{selectedSessionId=button.dataset.sessionOpen;tab="sessions";render();}));
+ document.querySelectorAll("[data-session-close]").forEach(button=>button.addEventListener("click",()=>{selectedSessionId=null;render();}));
+ document.querySelectorAll("[data-session-link-remove]").forEach(button=>button.addEventListener("click",()=>removeSessionPreparationLink(button.dataset.sessionLinkRemove)));
  const itemLinkForm=document.getElementById("item-link-form");if(itemLinkForm)itemLinkForm.addEventListener("submit",createItemLink);
  const creatureLinkForm=document.getElementById("creature-link-form");if(creatureLinkForm)creatureLinkForm.addEventListener("submit",createCreatureLink);
  const calendarEventForm=document.getElementById("calendar-event-form");if(calendarEventForm)calendarEventForm.addEventListener("submit",createCalendarEvent);
@@ -706,7 +735,12 @@ async function loadCampaignData(){
   supabase.from("quest_objectives").select("id,campaign_id,quest_id,title,description,status,is_optional,sort_order").eq("campaign_id",id).order("sort_order").order("created_at"),
   supabase.from("faction_influence").select("campaign_id,faction_page_id,influence_score,public_summary,visibility,updated_at").eq("campaign_id",id).order("influence_score",{ascending:false}),
   isGM()?supabase.from("campaign_quest_gm_notes").select("quest_id,gm_notes").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
-  isGM()?supabase.from("faction_influence_gm_notes").select("faction_page_id,gm_notes").eq("campaign_id",id):Promise.resolve({data:[],error:null})
+  isGM()?supabase.from("faction_influence_gm_notes").select("faction_page_id,gm_notes").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
+  isGM()?supabase.from("session_preparations").select("session_id,strong_start,scenes,secrets_and_clues,fantastic_locations,npcs,monsters,treasure,scratchpad").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
+  supabase.from("session_journals").select("session_id,player_summary,updated_at").eq("campaign_id",id),
+  isGM()?supabase.from("session_gm_notes").select("session_id,prep_notes,gm_notes").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
+  isGM()?supabase.from("session_preparation_links").select("id,session_id,world_page_id,link_kind").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
+  isGM()?supabase.from("session_outcomes").select("id,session_id,quest_id,objective_id,outcome_text,quest_status_after,objective_status_after,created_at").eq("campaign_id",id).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null})
  ]);
  myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
  members=results[0].data||[];
@@ -734,6 +768,11 @@ async function loadCampaignData(){
  factionInfluence=results[14].data||[];
  questGmNotes=results[15].data||[];
  factionGmNotes=results[16].data||[];
+ sessionPreparations=results[17].data||[];
+ sessionJournals=results[18].data||[];
+ sessionGmNotes=results[19].data||[];
+ sessionPreparationLinks=results[20].data||[];
+ sessionOutcomes=results[21].data||[];
  const firstError=results.slice(0,4).find(r=>r.error)?.error;
  const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
@@ -825,6 +864,60 @@ async function createCalendarEvent(e){
  const {error}=await supabase.from("calendar_events").insert({campaign_id:campaign.id,title,description:String(f.get("description")||"").trim(),starts_at:date.toISOString(),event_kind:String(f.get("event_kind")||"story"),visibility:String(f.get("visibility")||"gm"),world_page_id:String(f.get("world_page_id")||"")||null,created_by:user.id});
  if(error){say("Could not add timeline event: "+error.message,"error");return;}
  await loadCampaignData();tab="timeline";say("Timeline event added.","success");
+}
+async function saveSessionPreparation(e){
+ e.preventDefault();if(!isGM())return;
+ const sessionId=selectedSessionId;if(!sessions.some(x=>x.id===sessionId))return;
+ const f=new FormData(e.currentTarget),lines=name=>String(f.get(name)||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const row={campaign_id:campaign.id,session_id:sessionId,strong_start:String(f.get("strong_start")||"").trim(),scenes:lines("scenes"),secrets_and_clues:lines("secrets_and_clues"),fantastic_locations:lines("fantastic_locations"),npcs:lines("npcs"),monsters:lines("monsters"),treasure:lines("treasure"),scratchpad:String(f.get("scratchpad")||"").trim(),updated_by:user.id,updated_at:new Date().toISOString()};
+ const {error}=await supabase.from("session_preparations").upsert(row,{onConflict:"session_id"});
+ if(error){say("Could not save session preparation: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=sessionId;tab="sessions";say("Session preparation saved. It remains GM-only.","success");
+}
+async function saveSessionJournal(e){
+ e.preventDefault();if(!isGM())return;
+ const sessionId=selectedSessionId;if(!sessions.some(x=>x.id===sessionId))return;
+ const f=new FormData(e.currentTarget),player_summary=String(f.get("player_summary")||"").trim();
+ const {error}=await supabase.from("session_journals").upsert({campaign_id:campaign.id,session_id:sessionId,player_summary,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"session_id"});
+ if(error){say("Could not save the player summary: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=sessionId;tab="sessions";say("Player-facing session summary saved.","success");
+}
+async function saveSessionGmNotes(e){
+ e.preventDefault();if(!isGM())return;
+ const sessionId=selectedSessionId;if(!sessions.some(x=>x.id===sessionId))return;
+ const f=new FormData(e.currentTarget);
+ const {error}=await supabase.from("session_gm_notes").upsert({campaign_id:campaign.id,session_id:sessionId,prep_notes:String(f.get("prep_notes")||"").trim(),gm_notes:String(f.get("gm_notes")||"").trim(),updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"session_id"});
+ if(error){say("Could not save GM notes: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=sessionId;tab="sessions";say("Private GM notes saved.","success");
+}
+async function addSessionPreparationLink(e){
+ e.preventDefault();if(!isGM())return;
+ const sessionId=selectedSessionId;if(!sessions.some(x=>x.id===sessionId))return;
+ const f=new FormData(e.currentTarget),world_page_id=String(f.get("world_page_id")||""),link_kind=String(f.get("link_kind")||"reference");
+ if(!pages.some(p=>p.id===world_page_id)){say("Choose a visible campaign wiki record.","error");return;}
+ const {error}=await supabase.from("session_preparation_links").insert({campaign_id:campaign.id,session_id:sessionId,world_page_id,link_kind,created_by:user.id});
+ if(error){say("Could not add that wiki reference: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=sessionId;tab="sessions";say("Wiki reference linked to the session.","success");
+}
+async function removeSessionPreparationLink(id){
+ if(!isGM())return;
+ const link=sessionPreparationLinks.find(x=>x.id===id);if(!link)return;
+ const {error}=await supabase.from("session_preparation_links").delete().eq("id",id).eq("campaign_id",campaign.id);
+ if(error){say("Could not remove that wiki reference: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=link.session_id;tab="sessions";say("Wiki reference removed.","success");
+}
+async function applySessionOutcome(e){
+ e.preventDefault();if(!isGM())return;
+ const sessionId=selectedSessionId;if(!sessions.some(x=>x.id===sessionId))return;
+ const f=new FormData(e.currentTarget),questId=String(f.get("quest_id")||""),objectiveId=String(f.get("objective_id")||"")||null;
+ const outcomeText=String(f.get("outcome_text")||"").trim(),questStatus=String(f.get("quest_status")||"")||null,objectiveStatus=String(f.get("objective_status")||"")||null;
+ if(!campaignQuests.some(q=>q.id===questId)){say("Choose a valid campaign quest.","error");return;}
+ if(objectiveId&&!questObjectives.some(o=>o.id===objectiveId&&o.quest_id===questId)){say("Choose an objective belonging to the selected quest.","error");return;}
+ if(!outcomeText){say("Enter the session outcome before saving.","error");return;}
+ if(objectiveStatus&&!objectiveId){say("Choose an objective before changing its status.","error");return;}
+ const {error}=await supabase.rpc("apply_session_outcome",{p_campaign_id:campaign.id,p_session_id:sessionId,p_quest_id:questId,p_objective_id:objectiveId,p_outcome_text:outcomeText,p_quest_status:questStatus,p_objective_status:objectiveStatus});
+ if(error){say("Could not apply the session outcome: "+error.message,"error");return;}
+ await loadCampaignData();selectedSessionId=sessionId;tab="sessions";say("Session outcome recorded and selected quest/objective statuses updated atomically.","success");
 }
 async function createSession(e){
  e.preventDefault();if(!isGM())return;
