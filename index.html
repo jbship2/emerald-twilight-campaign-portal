@@ -662,7 +662,7 @@ async function loadCampaignData(){
  const results=await Promise.all([
   supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
   supabase.from("world_pages").select("id,title,slug,page_type,summary,body_markdown,visibility,source_url,parent_id,canon_status,created_by,updated_at").eq("campaign_id",id).order("updated_at",{ascending:false}),
-  supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(10),
+  supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(500),
   supabase.from("characters").select("id,name,kind,ancestry,character_class,level,short_bio,world_page_id,visibility,owner_user_id,sheet_url").eq("campaign_id",id).order("name"),
   supabase.from("character_sheets").select("character_id,campaign_id,sheet_data,updated_at").eq("campaign_id",id),
   supabase.from("campaign_maps").select("id,title,visibility,created_at").eq("campaign_id",id).order("sort_order"),
