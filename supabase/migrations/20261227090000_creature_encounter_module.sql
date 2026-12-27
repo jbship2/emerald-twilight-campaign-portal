@@ -117,6 +117,7 @@ create table creature_compendium.encounter_creatures (
   public_hp_status text not null default 'unknown'
     check (public_hp_status in ('unknown','unharmed','wounded','bloodied','critical','defeated')),
   public_conditions text not null default '',
+  unique (id,campaign_id),
   foreign key (encounter_id,campaign_id)
     references creature_compendium.encounters(id,campaign_id) on delete cascade,
   foreign key (profile_id,campaign_id)
