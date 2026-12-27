@@ -179,6 +179,7 @@ create trigger creature_quest_links_campaign_guard
 create trigger creature_encounters_campaign_guard
   before insert or update on creature_compendium.encounters
   for each row execute function creature_compendium.validate_campaign_references();
+revoke all on function creature_compendium.validate_campaign_references() from public, anon, authenticated;
 
 alter table creature_compendium.creature_profiles enable row level security;
 alter table creature_compendium.creature_profile_modifications enable row level security;
