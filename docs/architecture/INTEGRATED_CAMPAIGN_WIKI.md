@@ -37,3 +37,26 @@ World-page visibility continues to be enforced by Supabase RLS. The UI does not 
 ## Limits
 
 Static review confirms the UI and existing database policies are aligned. Browser-based GM/player verification is still required. This phase does not change existing page visibility or bulk-publish any imported campaign records.
+
+## Relationship browser and campaign timeline
+
+- The Relationships view reads existing item-to-world-page links from `item_compendium.campaign_item_links` and creature-to-world-page links from `creature_compendium.creature_quest_links`.
+- GMs can create item and creature links from the relationship view. Link rows remain in their existing tables; no new relationship schema was introduced.
+- Item links follow the existing RLS rule: GM access, or access only when both the item and linked world page are visible to the member.
+- Creature-to-quest links remain GM-only under the existing RLS policy. The interface does not expose GM-only relationship rows to players.
+- The Campaign Timeline combines dated sessions with `calendar_events`. GMs can add story, world, deadline, and lore events with GM-only or member visibility.
+- Session history and calendar events are loaded up to 500 rows for chronological display.
+
+## Verification checklist
+
+1. As GM, open Relationships and confirm item and creature selectors populate from visible campaign records.
+2. Create one item link and one creature link, then confirm both appear in the connected-record list.
+3. Open a linked world page and confirm navigation reaches the selected page.
+4. As a player, confirm GM-only creature links and GM-only items/pages are not exposed.
+5. As GM, add one GM-only and one member-visible timeline event.
+6. Confirm the GM sees both events, while a player sees only the member-visible event.
+7. Confirm scheduled sessions appear in chronological order alongside calendar events.
+
+## Current database baseline
+
+At implementation time, the campaign had 1,863 non-archived item records, 20 non-archived creature profiles, and zero item links, creature quest links, or calendar events. Existing records were not modified by this phase.
