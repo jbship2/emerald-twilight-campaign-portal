@@ -37,6 +37,10 @@ The static app is live at `https://jbship2.github.io/emerald-twilight-campaign-p
 
 Campaigns are private by default. A GM can invite a specific email and remove member access. GM-only and draft world pages stay out of player queries because database row-level security filters them; hiding controls in the browser is not the security boundary. Changing a page to **Members** or **Public** reveals it according to the selected level. Removing a player’s membership cuts off their campaign access.
 
+## Campaign story engine
+
+The Story Engine adds GM-managed quest and story-arc tracking, ordered objectives, and faction influence scores linked to campaign faction pages. Quest visibility and objective reads follow campaign visibility policies. GM-only quest secrets and faction agendas are stored in separate tables with GM-only row-level security policies; they are not returned by player-facing queries. The database migrations are `20261227220409_campaign_story_engine.sql` and `20261227220450_protect_campaign_story_gm_notes.sql`.
+
 ## Still to build
 
 This is the first connected foundation, not yet a complete replacement for Notion or a full virtual tabletop. Session editing and RSVP, character advancement and combat automation, interactive map markers, forums, asset uploads, Notion import, and deeper campaign data management are future modules. The session, character, and map areas currently show data only.
