@@ -40,6 +40,11 @@ let inventoryItems = [];
 let inventoryAvailable = false;
 let selectedCharacterId = null;
 let maps = [];
+let itemLinks = [];
+let creatureQuestLinks = [];
+let itemCatalog = [];
+let creatureProfiles = [];
+let calendarEvents = [];
 let tab = "overview";
 let selectedPage = null;
 let returnTab = "world";
@@ -86,7 +91,7 @@ function renderShell(content) {
  if(campaign){
   navigation+='<div class="nav-label">'+(dm?"Run the campaign":"At the table")+'</div>'+navButton("play","▣",dm?"DM screen":"Player view")+navButton("sessions","◷","Sessions");
   if(dm) navigation+=navButton("tools","⚄","Campaign tools");
-  navigation+='<div class="nav-label">World & encyclopedia</div>'+navButton("world","▤",dm?"Campaign wiki":"Campaign guide")+'<button type="button" data-creature-module>♜ Creatures &amp; encounters</button>'+navButton("characters","♙","People & characters")+navButton("maps","⌖","Places & map");
+  navigation+='<div class="nav-label">World & encyclopedia</div>'+navButton("world","▤",dm?"Campaign wiki":"Campaign guide")+navButton("relationships","↔","Relationships")+navButton("timeline","◷","Campaign timeline")+'<button type="button" data-creature-module>♜ Creatures &amp; encounters</button>'+navButton("characters","♙","People & characters")+navButton("maps","⌖","Places & map");
   if(dm) navigation+='<div class="nav-label">Campaign administration</div>'+navButton("members","♧","Members & access")+'<div class="nav-label">GM workshop</div>'+navButton("gm","✧","Reveal & GM controls");
  }
  root.innerHTML='<div class="layout"><aside><div class="brand">✦ '+brand+'</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="'+(dm?"DM":"Player")+' campaign navigation">'+navigation+'</nav></aside><main><header><div><div class="eyebrow">'+(dm?"DM workspace":"Player experience")+'</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>'+(dm?"DM-only records, notes, and encounter state are protected by database permissions.":"Only campaign information released to members is available in this player portal.")+'</footer></main></div>';
@@ -224,6 +229,25 @@ function renderCharacterSheet(character){
  const npcGenerate=isGM()&&character.kind==="npc"&&!row?'<section class="section item"><h2>No stat block yet</h2><p class="muted">Generate an editable NPC draft while keeping this NPC’s name and existing details.</p><div class="inline"><div class="field"><label for="npc-generation-cr">Challenge rating</label><select id="npc-generation-cr">'+Array.from({length:21},(_,i)=>'<option value="'+i+'" '+(i===Math.max(0,Math.min(20,Number(character.level)||1))?"selected":"")+'>'+i+'</option>').join("")+'</select></div><button type="button" class="btn" data-generate-npc-sheet="'+esc(character.id)+'">Generate stat block</button></div></section>':"";
  return '<section class="hero"><button class="btn secondary" type="button" data-character-back>← Back to characters</button><div class="eyebrow">'+esc(character.kind==="player_character"?"Player character":"NPC sheet")+'</div><h1>'+esc(character.name)+'</h1><p>'+esc([character.ancestry,character.character_class,character.level?("Level "+character.level):""].filter(Boolean).join(" · "))+'</p></section>'+detailEditor+npcGenerate+(!sheetsAvailable?notice("Character sheet storage is not connected yet. Your campaign data is safe; sheet changes can be saved after the database update is applied."):"")+'<div class="cards"><article class="stat"><strong>'+Number(data.hit_points.current||0)+' / '+Number(data.hit_points.maximum||0)+'</strong><span>Hit points'+(Number(data.hit_points.temporary||0)?' · '+Number(data.hit_points.temporary)+' temporary':'')+'</span></article>'+crCard+'<article class="stat"><strong>'+Number(data.armor_class||10)+'</strong><span>Armor class</span></article><article class="stat"><strong>'+Number(data.speed||30)+'</strong><span>Speed</span></article><article class="stat"><strong>+'+Number(data.proficiency_bonus||0)+'</strong><span>Proficiency bonus</span></article></div><section class="section"><h2>Ability scores</h2>'+scoreCards+'</section>'+inventoryPanel+(canWrite?'<details class="section item"><summary>Edit sheet details</summary><form id="character-sheet-form" class="section item"><input type="hidden" name="character_id" value="'+esc(character.id)+'"><h2>Update character sheet</h2><div class="cards">'+(character.kind==="npc"?input("challenge_rating","Challenge rating (CR)",data.challenge_rating,0,20):"")+abilities.map(([key,label])=>input("ability_"+key,label,data.ability_scores[key],1,30)).join("")+input("armor_class","Armor class",data.armor_class,0,99)+input("hp_current","Current hit points",data.hit_points.current,0,9999)+input("hp_maximum","Maximum hit points",data.hit_points.maximum,0,9999)+input("hp_temporary","Temporary hit points",data.hit_points.temporary,0,9999)+input("speed","Speed",data.speed,0,999)+input("proficiency_bonus","Proficiency bonus",data.proficiency_bonus,0,20)+'</div><div class="cards">'+input("currency_cp","Copper pieces",data.currency.cp,0,999999)+input("currency_sp","Silver pieces",data.currency.sp,0,999999)+input("currency_ep","Electrum pieces",data.currency.ep,0,999999)+input("currency_gp","Gold pieces",data.currency.gp,0,999999)+input("currency_pp","Platinum pieces",data.currency.pp,0,999999)+'</div>'+list("saving_throws","Saving throw proficiencies",data.saving_throws)+list("skills","Skill proficiencies",data.skills)+list("features","Features and traits / actions",data.features)+list("inventory","Inventory",data.inventory)+list("spells","Spells",data.spells)+list("notes","Shared sheet notes",data.notes)+'<button class="btn">Save character sheet</button></form></details>':(!canEdit?'<p class="muted">Only the character’s player and the GM can edit this sheet.</p>':""));
 }
+function renderRelationships(){
+ const itemRows=itemLinks.map(link=>{const item=itemCatalog.find(x=>x.id===link.item_id),page=pages.find(x=>x.id===link.world_page_id);return item&&page?{kind:"Item",name:item.name,page,relationship:link.relationship,notes:link.notes}:null;}).filter(Boolean);
+ const creatureRows=creatureQuestLinks.map(link=>{const creature=creatureProfiles.find(x=>x.id===link.creature_id),page=pages.find(x=>x.id===link.world_page_id);return creature&&page?{kind:"Creature",name:creature.name,page,relationship:link.relationship,notes:link.notes}:null;}).filter(Boolean);
+ const rows=[...itemRows,...creatureRows].sort((a,b)=>a.page.title.localeCompare(b.page.title)||a.name.localeCompare(b.name));
+ const options=pages.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.page_type)+'</option>').join("");
+ const itemOptions=itemCatalog.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.item_type)+'</option>').join("");
+ const creatureOptions=creatureProfiles.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · CR '+esc(x.challenge_rating||"—")+'</option>').join("");
+ const forms=isGM()?'<section class="section"><h2>Connect campaign records</h2><div class="cards"><form id="item-link-form" class="item"><h3>Link an item</h3><div class="field"><label>Item</label><select name="item_id" required><option value="">Choose item</option>'+itemOptions+'</select></div><div class="field"><label>World record</label><select name="world_page_id" required><option value="">Choose record</option>'+options+'</select></div><div class="field"><label>Relationship</label><input name="relationship" maxlength="80" value="found at" required></div><div class="field"><label>GM notes</label><textarea name="notes" rows="2"></textarea></div><button class="btn">Create item link</button></form><form id="creature-link-form" class="item"><h3>Link a creature</h3><div class="field"><label>Creature</label><select name="creature_id" required><option value="">Choose creature</option>'+creatureOptions+'</select></div><div class="field"><label>Quest / world record</label><select name="world_page_id" required><option value="">Choose record</option>'+options+'</select></div><div class="field"><label>Relationship</label><input name="relationship" maxlength="80" value="guards" required></div><div class="field"><label>GM notes</label><textarea name="notes" rows="2"></textarea></div><button class="btn">Create creature link</button></form></div></section>':"";
+ const content=rows.length?'<div class="list">'+rows.map(r=>'<article class="item"><div class="eyebrow">'+esc(r.kind)+' connection</div><h3>'+esc(r.name)+' <span class="muted">'+esc(r.relationship)+'</span></h3><button class="record-link" data-page-open="'+esc(r.page.id)+'">'+esc(r.page.title)+' · '+esc(r.page.page_type)+' →</button>'+(r.notes?'<p class="small muted">'+esc(r.notes)+'</p>':"")+'</article>').join("")+'</div>':'<div class="empty">No item or creature connections have been created yet. The GM can add the first links above.</div>';
+ return '<section class="hero"><div class="eyebrow">Campaign graph</div><h1>Relationships</h1><p>Connect items and creatures to locations, quests, factions, NPCs, and other world records. Visibility follows the linked records and database permissions.</p><div class="cards"><div class="stat"><strong>'+itemRows.length+'</strong><span>Item connections</span></div><div class="stat"><strong>'+creatureRows.length+'</strong><span>Creature connections</span></div><div class="stat"><strong>'+rows.length+'</strong><span>Visible connections</span></div></div></section>'+forms+'<section class="section"><h2>Connected records</h2>'+content+'</section>';
+}
+function renderTimeline(){
+ const events=calendarEvents.map(e=>({id:e.id,title:e.title,description:e.description,when:e.starts_at,kind:e.event_kind,visibility:e.visibility,type:"event"}));
+ const sessionRows=sessions.filter(s=>s.scheduled_at).map(s=>({id:s.id,title:s.title,description:"Session "+(s.session_number||""),when:s.scheduled_at,kind:s.status,visibility:s.visibility,type:"session"}));
+ const rows=[...events,...sessionRows].sort((a,b)=>new Date(a.when)-new Date(b.when));
+ const list=rows.length?'<div class="list">'+rows.map(e=>'<article class="item"><div class="row"><span class="eyebrow">'+esc(e.type==="session"?"Session":"Campaign event")+' · '+esc(e.kind)+'</span>'+badge(e.visibility||"members")+'</div><h3>'+esc(e.title)+'</h3><div class="small muted">'+esc(dateText(e.when))+'</div>'+(e.description?'<p>'+esc(e.description)+'</p>':"")+'</article>').join("")+'</div>':'<div class="empty">No dated campaign events or sessions are recorded yet.</div>';
+ const form=isGM()?'<section class="section"><details><summary>Add a campaign event</summary><form id="calendar-event-form" class="item"><div class="field"><label>Event title</label><input name="title" required maxlength="160" placeholder="The first signs of the Echo Forge"></div><div class="field"><label>Date and time</label><input name="starts_at" type="datetime-local" required></div><div class="field"><label>Event type</label><select name="event_kind"><option value="story">Story event</option><option value="world_event">World event</option><option value="deadline">Deadline</option><option value="lore">Historical / lore event</option></select></div><div class="field"><label>Visibility</label><select name="visibility"><option value="gm">GM only</option><option value="members">Campaign members</option></select></div><div class="field"><label>Description</label><textarea name="description" rows="3"></textarea></div><button class="btn">Add timeline event</button></form></details></section>':"";
+ return '<section class="hero"><div class="eyebrow">Chronology · '+rows.length+' dated records</div><h1>Campaign timeline</h1><p>Track in-world events alongside scheduled and completed game sessions. GM-only events remain protected by database visibility rules.</p></section>'+form+'<section class="section"><h2>Chronological record</h2>'+list+'</section>';
+}
 function renderSessions(){
  const ordered=sessions.slice().sort((a,b)=>new Date(a.scheduled_at||"9999-12-31")-new Date(b.scheduled_at||"9999-12-31"));
  const statusControl=s=>isGM()?'<select data-session-status="'+esc(s.id)+'" aria-label="Status for '+esc(s.title)+'"><option value="planned" '+(s.status==="planned"?"selected":"")+'>Planned</option><option value="played" '+(s.status==="played"?"selected":"")+'>Played</option><option value="cancelled" '+(s.status==="cancelled"?"selected":"")+'>Cancelled</option></select>':badge(s.status);
@@ -329,6 +353,8 @@ function render() {
  else if(tab==="overview") content=renderOverview();
  else if(tab==="world") content=renderWorld();
  else if(tab==="sessions") content=renderSessions();
+ else if(tab==="relationships") content=renderRelationships();
+ else if(tab==="timeline") content=renderTimeline();
  else if(tab==="play") content=renderPlay();
  else if(tab==="tools") content=renderTools();
  else if(tab==="characters") content=selectedCharacterId&&characters.some(c=>c.id===selectedCharacterId)?renderCharacterSheet(characters.find(c=>c.id===selectedCharacterId)):renderCharacters();
@@ -341,6 +367,9 @@ function render() {
 }
 function bindForms(){
  const sessionForm=document.getElementById("create-session-form");if(sessionForm)sessionForm.addEventListener("submit",createSession);
+ const itemLinkForm=document.getElementById("item-link-form");if(itemLinkForm)itemLinkForm.addEventListener("submit",createItemLink);
+ const creatureLinkForm=document.getElementById("creature-link-form");if(creatureLinkForm)creatureLinkForm.addEventListener("submit",createCreatureLink);
+ const calendarEventForm=document.getElementById("calendar-event-form");if(calendarEventForm)calendarEventForm.addEventListener("submit",createCalendarEvent);
  document.querySelectorAll("[data-session-status]").forEach(select=>select.addEventListener("change",()=>changeSessionStatus(select.dataset.sessionStatus,select.value)));
  const inventoryForm=document.getElementById("character-inventory-form");if(inventoryForm)inventoryForm.addEventListener("submit",addCharacterInventory);
  document.querySelectorAll("[data-inventory-remove]").forEach(button=>button.addEventListener("click",()=>removeCharacterInventory(button.dataset.inventoryRemove)));
@@ -633,12 +662,16 @@ async function loadCampaignData(){
  const results=await Promise.all([
   supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
   supabase.from("world_pages").select("id,title,slug,page_type,summary,body_markdown,visibility,source_url,parent_id,canon_status,created_by,updated_at").eq("campaign_id",id).order("updated_at",{ascending:false}),
-  supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(10),
+  supabase.from("sessions").select("id,title,session_number,scheduled_at,status,visibility").eq("campaign_id",id).order("scheduled_at",{ascending:false}).limit(500),
   supabase.from("characters").select("id,name,kind,ancestry,character_class,level,short_bio,world_page_id,visibility,owner_user_id,sheet_url").eq("campaign_id",id).order("name"),
   supabase.from("character_sheets").select("character_id,campaign_id,sheet_data,updated_at").eq("campaign_id",id),
   supabase.from("campaign_maps").select("id,title,visibility,created_at").eq("campaign_id",id).order("sort_order"),
   supabase.schema("item_compendium").from("campaign_item_inventory").select("id,campaign_id,item_id,holder_kind,character_id,quantity,equipped,notes,item:campaign_items(name,item_type,rarity)").eq("campaign_id",id).eq("holder_kind","character"),
-  supabase.schema("item_compendium").from("campaign_items").select("id,name,item_type,rarity").eq("campaign_id",id).eq("archived",false).eq("review_status","approved").order("name").limit(500)
+  supabase.schema("item_compendium").from("campaign_items").select("id,name,item_type,rarity,visibility").eq("campaign_id",id).eq("archived",false).order("name").limit(2000),
+  supabase.schema("item_compendium").from("campaign_item_links").select("item_id,world_page_id,relationship,notes").eq("campaign_id",id),
+  supabase.schema("creature_compendium").from("creature_profiles").select("id,name,creature_type,challenge_rating,visibility").eq("campaign_id",id).eq("archived",false).order("name").limit(500),
+  supabase.schema("creature_compendium").from("creature_quest_links").select("id,creature_id,world_page_id,relationship,notes").eq("campaign_id",id),
+  supabase.from("calendar_events").select("id,title,description,starts_at,ends_at,event_kind,visibility").eq("campaign_id",id).order("starts_at",{ascending:true}).limit(500)
  ]);
  myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
  members=results[0].data||[];
@@ -656,8 +689,15 @@ async function loadCampaignData(){
  inventoryAvailable=!inventoryResult.error;
  characterInventory=inventoryResult.data||[];
  inventoryItems=inventoryItemResult.data||[];
+ itemCatalog=results[7].data||[];
+ itemLinks=results[8].data||[];
+ creatureProfiles=results[9].data||[];
+ creatureQuestLinks=results[10].data||[];
+ calendarEvents=results[11].data||[];
  const firstError=results.slice(0,4).find(r=>r.error)?.error;
+ const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
+ else if(optionalError){flash="Some relationship or timeline data could not load: "+optionalError.message;flashKind="error";}
 }
 async function createCampaign(e){
  e.preventDefault();const form=new FormData(e.currentTarget);
@@ -724,6 +764,27 @@ async function saveCharacterDetails(e){
  const {error}=await supabase.from("characters").update({name,ancestry:String(f.get("ancestry")||"").trim()||null,character_class:String(f.get("character_class")||"").trim()||null,level,short_bio:String(f.get("short_bio")||"").trim()}).eq("campaign_id",campaign.id).eq("id",characterId);
  if(error){say("Could not update character details: "+error.message,"error");return;}
  await loadCampaignData();selectedCharacterId=characterId;tab="characters";say("Character details updated.","success");
+}
+async function createItemLink(e){
+ e.preventDefault();if(!isGM())return;const f=new FormData(e.currentTarget),itemId=String(f.get("item_id")||""),pageId=String(f.get("world_page_id")||"");
+ if(!itemCatalog.some(x=>x.id===itemId)||!pages.some(x=>x.id===pageId)){say("Choose a valid item and world record.","error");return;}
+ const {error}=await supabase.schema("item_compendium").from("campaign_item_links").insert({campaign_id:campaign.id,item_id:itemId,world_page_id:pageId,relationship:String(f.get("relationship")||"related to").trim(),notes:String(f.get("notes")||"").trim()});
+ if(error){say("Could not create item connection: "+error.message,"error");return;}
+ await loadCampaignData();tab="relationships";say("Item connection created.","success");
+}
+async function createCreatureLink(e){
+ e.preventDefault();if(!isGM())return;const f=new FormData(e.currentTarget),creatureId=String(f.get("creature_id")||""),pageId=String(f.get("world_page_id")||"");
+ if(!creatureProfiles.some(x=>x.id===creatureId)||!pages.some(x=>x.id===pageId)){say("Choose a valid creature and world record.","error");return;}
+ const {error}=await supabase.schema("creature_compendium").from("creature_quest_links").insert({campaign_id:campaign.id,creature_id:creatureId,world_page_id:pageId,relationship:String(f.get("relationship")||"related to").trim(),notes:String(f.get("notes")||"").trim(),created_by:user.id});
+ if(error){say("Could not create creature connection: "+error.message,"error");return;}
+ await loadCampaignData();tab="relationships";say("Creature connection created.","success");
+}
+async function createCalendarEvent(e){
+ e.preventDefault();if(!isGM())return;const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),raw=String(f.get("starts_at")||""),date=new Date(raw);
+ if(!title||!raw||Number.isNaN(date.getTime())){say("Enter an event title and valid date.","error");return;}
+ const {error}=await supabase.from("calendar_events").insert({campaign_id:campaign.id,title,description:String(f.get("description")||"").trim(),starts_at:date.toISOString(),event_kind:String(f.get("event_kind")||"story"),visibility:String(f.get("visibility")||"gm"),created_by:user.id});
+ if(error){say("Could not add timeline event: "+error.message,"error");return;}
+ await loadCampaignData();tab="timeline";say("Timeline event added.","success");
 }
 async function createSession(e){
  e.preventDefault();if(!isGM())return;
