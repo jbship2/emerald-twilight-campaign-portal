@@ -37,6 +37,8 @@ let sessionJournals = [];
 let sessionGmNotes = [];
 let sessionPreparationLinks = [];
 let sessionOutcomes = [];
+let campaignInformation = [];
+let informationGmNotes = [];
 let selectedSessionId = null;
 let characters = [];
 let characterSheets = [];
@@ -102,7 +104,7 @@ function renderShell(content) {
  if(campaign){
   navigation+='<div class="nav-label">'+(dm?"Run the campaign":"At the table")+'</div>'+navButton("play","▣",dm?"DM screen":"Player view")+navButton("sessions","◷","Sessions");
   if(dm) navigation+=navButton("tools","⚄","Campaign tools");
-  navigation+='<div class="nav-label">World & encyclopedia</div>'+navButton("world","▤",dm?"Campaign wiki":"Campaign guide")+navButton("relationships","↔","Relationships")+navButton("story","✧","Story engine")+navButton("timeline","◷","Campaign timeline")+'<button type="button" data-creature-module>♜ Creatures &amp; encounters</button>'+navButton("characters","♙","People & characters")+navButton("maps","⌖","Places & map");
+  navigation+='<div class="nav-label">World & encyclopedia</div>'+navButton("world","▤",dm?"Campaign wiki":"Campaign guide")+navButton("relationships","↔","Relationships")+navButton("intel","◉","Rumors & intel")+navButton("story","✧","Story engine")+navButton("timeline","◷","Campaign timeline")+'<button type="button" data-creature-module>♜ Creatures &amp; encounters</button>'+navButton("characters","♙","People & characters")+navButton("maps","⌖","Places & map");
   if(dm) navigation+='<div class="nav-label">Campaign administration</div>'+navButton("members","♧","Members & access")+'<div class="nav-label">GM workshop</div>'+navButton("gm","✧","Reveal & GM controls");
  }
  root.innerHTML='<div class="layout"><aside><div class="brand">✦ '+brand+'</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="'+(dm?"DM":"Player")+' campaign navigation">'+navigation+'</nav></aside><main><header><div><div class="eyebrow">'+(dm?"DM workspace":"Player experience")+'</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>'+(dm?"DM-only records, notes, and encounter state are protected by database permissions.":"Only campaign information released to members is available in this player portal.")+'</footer></main></div>';
@@ -270,6 +272,68 @@ async function createQuestObjective(e){e.preventDefault();if(!isGM())return;cons
 async function updateQuestStatus(id,status){if(!isGM()||!["not_started","active","blocked","completed","failed","on_hold"].includes(status))return;const {error}=await supabase.from("campaign_quests").update({status,updated_at:new Date().toISOString()}).eq("campaign_id",campaign.id).eq("id",id);if(error){say("Could not update quest: "+error.message,"error");return;}await loadCampaignData();tab="story";render();}
 async function updateObjectiveStatus(id,status){if(!isGM()||!["pending","in_progress","completed","failed","skipped"].includes(status))return;const {error}=await supabase.from("quest_objectives").update({status,updated_at:new Date().toISOString()}).eq("campaign_id",campaign.id).eq("id",id);if(error){say("Could not update objective: "+error.message,"error");return;}await loadCampaignData();tab="story";render();}
 async function saveFactionInfluence(e){e.preventDefault();if(!isGM())return;const f=new FormData(e.currentTarget),factionId=String(f.get("faction_page_id")||""),score=Number(f.get("influence_score"));if(!pages.some(p=>p.id===factionId&&p.page_type==="faction")||!Number.isInteger(score)||score< -100||score>100){say("Choose a faction and a score from -100 to 100.","error");return;}const {error}=await supabase.from("faction_influence").upsert({campaign_id:campaign.id,faction_page_id:factionId,influence_score:score,visibility:String(f.get("visibility")||"gm"),public_summary:String(f.get("public_summary")||"").trim(),updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"campaign_id,faction_page_id"});if(error){say("Could not save faction standing: "+error.message,"error");return;}const notes=String(f.get("gm_notes")||"").trim();const noteSave=await supabase.from("faction_influence_gm_notes").upsert({campaign_id:campaign.id,faction_page_id:factionId,gm_notes:notes,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"campaign_id,faction_page_id"});if(noteSave.error){say("Faction standing saved, but GM notes were not saved: "+noteSave.error.message,"error");await loadCampaignData();return;}await loadCampaignData();tab="story";say("Faction standing updated.","success");}
+
+function renderInformationNetwork(){
+ const typeOptions=["Rumor","Lead","Local Knowledge","False Information","Plot Clue","Background"];
+ const reliabilityOptions=["Unknown","Low","Moderate","High","Confirmed"];
+ const availabilityOptions=["Always","Limited","Conditional","Expired"];
+ const canonOptions=["Canonical","Active Development","Draft","Needs Review","Archived"];
+ const knowledgeOptions=["Unknown to Players","Possible Knowledge","Known"];
+ const select=(name,values,value)=>'<select name="'+name+'">'+values.map(v=>'<option value="'+esc(v)+'" '+(value===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
+ const field=(label,name,value,placeholder="")=>'<div class="field"><label>'+label+'</label><input name="'+name+'" value="'+esc(value||"")+'" maxlength="500" placeholder="'+esc(placeholder)+'"></div>';
+ const textArea=(label,name,value,rows=3)=>'<div class="field"><label>'+label+'</label><textarea name="'+name+'" rows="'+rows+'">'+esc(value||"")+'</textarea></div>';
+ const editor=(record=null)=>{
+  const note=record&&informationGmNotes.find(x=>x.information_id===record.id)||{};
+  const id=record?.id||"";
+  return '<form data-information-form class="item information-editor"><input type="hidden" name="information_id" value="'+esc(id)+'"><div class="row"><h3>'+(record?esc(record.title):'Add information')+'</h3>'+(record?badge(note.canon_status||"Draft"):"")+'</div>'+
+   '<div class="field"><label>Rumor / information title</label><input name="title" required maxlength="180" value="'+esc(record?.title||"")+'" placeholder="Caravans are going missing near Alderwash"></div>'+
+   textArea("Player-facing wording (only visible after release)","player_text",record?.player_text||"",3)+
+   '<div class="inline"><div class="field"><label>Type</label>'+select("information_type",typeOptions,record?.information_type||"Rumor")+'</div><div class="field"><label>Reliability</label>'+select("reliability",reliabilityOptions,record?.reliability||"Unknown")+'</div><div class="field"><label>Availability</label>'+select("availability",availabilityOptions,record?.availability||"Always")+'</div></div>'+
+   (isGM()?'<details '+(record?'':'open')+'><summary>GM controls and provenance</summary>'+textArea("GM-only notes","gm_notes",note.gm_notes||"",4)+
+   '<div class="inline">'+field("Source location URL (Notion or reference)","source_location_url",note.source_location_url||"")+
+   field("Source NPC URL (Notion or reference)","source_npc_url",note.source_npc_url||"")+
+   field("Related operation / thread","related_operation",note.related_operation||"")+'</div>'+
+   '<div class="inline"><div class="field"><label>Canon status</label>'+select("canon_status",canonOptions,note.canon_status||"Active Development")+'</div><div class="field"><label>Player knowledge</label>'+select("player_knowledge",knowledgeOptions,note.player_knowledge||"Unknown to Players")+'</div></div>'+
+   '<label class="checkline"><input type="checkbox" name="in_play" '+(note.in_play?'checked':'')+'> Available to be encountered in play</label>'+
+   '<label class="checkline"><input type="checkbox" name="release" '+(record?.released_at?'checked':'')+'> Release to players</label>'+
+   '</details><div class="row"><button class="btn" type="submit">'+(record?'Save information':'Create information')+'</button>'+(record?.released_at?badge("Released"):badge("GM only"))+'</div>':'')+'</form>';
+ };
+ const rows=campaignInformation.length?'<div class="list">'+campaignInformation.map(r=>{
+  const note=informationGmNotes.find(x=>x.information_id===r.id)||{};
+  const related=r.related_location_url?'<a href="'+esc(r.related_location_url)+'" target="_blank" rel="noopener">Related location</a>':"";
+  return isGM()?editor(r):'<article class="item"><div class="row">'+badge(r.information_type)+' '+badge(r.reliability)+'</div><h3>'+esc(r.title)+'</h3>'+(r.player_text?'<p>'+esc(r.player_text)+'</p>':'')+'<div class="small muted">'+esc(r.availability)+(related?' · ':'')+'</div></article>';
+ }).join("")+'</div>':'<div class="empty">'+(isGM()?'No information records yet. Add the first rumor, lead, or clue below.':'No campaign information has been released to players yet.')+'</div>';
+ const gmIntro=isGM()?'<section class="section"><h2>GM information pool</h2><p class="muted">Unreleased entries and provenance stay GM-only. Release only the player-facing wording when the party has a legitimate opportunity to learn it.</p>'+editor()+'</section>':"";
+ const clueRule='<section class="section"><h2>Clue handling</h2><p>Important secrets should have multiple independent discovery paths. Treat rumors as leads, not facts; update reliability only when evidence supports it. A rumor becoming known to players does not automatically confirm its truth.</p></section>';
+ return '<section class="hero"><div class="eyebrow">Information flow · '+campaignInformation.length+' records</div><h1>Rumors & information</h1><p>Track what can be heard, where it comes from, how reliable it is, and what the party actually knows. GM-only notes and unreleased entries are protected separately from player-facing information.</p><div class="cards"><div class="stat"><strong>'+campaignInformation.filter(x=>x.released_at).length+'</strong><span>Released to players</span></div><div class="stat"><strong>'+campaignInformation.filter(x=>!x.released_at).length+'</strong><span>Unreleased / GM-only</span></div><div class="stat"><strong>'+campaignInformation.filter(x=>x.information_type==="Plot Clue"||x.information_type==="Lead").length+'</strong><span>Clues and leads</span></div></div></section>'+gmIntro+clueRule+'<section class="section"><h2>'+(isGM()?'All campaign information':'Known information')+'</h2>'+rows+'</section>';
+}
+async function saveInformation(e){
+ e.preventDefault();if(!isGM())return;
+ const f=new FormData(e.currentTarget),id=String(f.get("information_id")||"");
+ const current=campaignInformation.find(x=>x.id===id);
+ const title=String(f.get("title")||"").trim(),availability=String(f.get("availability")||"Always"),release=f.get("release")==="on";
+ if(!title){say("Enter a title for this information record.","error");return;}
+ if(release&&availability==="Expired"){say("Expired information cannot be released to players.","error");return;}
+ const base={campaign_id:campaign.id,title,player_text:String(f.get("player_text")||"").trim(),information_type:String(f.get("information_type")||"Rumor"),reliability:String(f.get("reliability")||"Unknown"),availability,updated_by:user.id,updated_at:new Date().toISOString(),released_at:null};
+ let informationId=id;
+ if(current){
+  const {error}=await supabase.from("campaign_information").update(base).eq("campaign_id",campaign.id).eq("id",id);
+  if(error){say("Could not update information: "+error.message,"error");return;}
+ }else{
+  const {data,error}=await supabase.from("campaign_information").insert({...base,created_by:user.id}).select("id").single();
+  if(error){say("Could not create information: "+error.message,"error");return;}
+  informationId=data.id;
+ }
+ const privateRow={information_id:informationId,campaign_id:campaign.id,gm_notes:String(f.get("gm_notes")||"").trim(),source_location_url:String(f.get("source_location_url")||"").trim()||null,source_npc_url:String(f.get("source_npc_url")||"").trim()||null,related_operation:String(f.get("related_operation")||"").trim(),canon_status:String(f.get("canon_status")||"Draft"),in_play:f.get("in_play")==="on",player_knowledge:release?"Known":String(f.get("player_knowledge")||"Unknown to Players"),updated_by:user.id,updated_at:new Date().toISOString()};
+ const {error:privateError}=await supabase.from("campaign_information_gm_notes").upsert(privateRow,{onConflict:"information_id"});
+ if(privateError){say("The public-facing record was saved but its private GM details were not: "+privateError.message+". It remains unreleased; reopen and save it again.","error");return;}
+ if(release){
+  const {error}=await supabase.from("campaign_information").update({released_at:current?.released_at||new Date().toISOString(),updated_by:user.id,updated_at:new Date().toISOString()}).eq("campaign_id",campaign.id).eq("id",informationId);
+  if(error){say("Saved the record and GM notes, but release failed: "+error.message,"error");return;}
+ }
+ await loadCampaignData();tab="intel";say(release?"Information saved and released to campaign members.":"Information saved as GM-only.", "success");
+}
+
 function renderTimeline(){
  const events=calendarEvents.map(e=>({id:e.id,title:e.title,description:e.description,when:e.starts_at,kind:e.event_kind,visibility:e.visibility,type:"event",page:pages.find(p=>p.id===e.world_page_id)||null}));
  const sessionRows=sessions.filter(s=>s.scheduled_at).map(s=>({id:s.id,title:s.title,description:"Session "+(s.session_number||""),when:s.scheduled_at,kind:s.status,visibility:s.visibility,type:"session",page:pages.find(p=>p.id===s.location_page_id)||null}));
@@ -399,6 +463,7 @@ function render() {
  else if(tab==="world") content=renderWorld();
  else if(tab==="sessions") content=renderSessions();
  else if(tab==="relationships") content=renderRelationships();
+ else if(tab==="intel") content=renderInformationNetwork();
  else if(tab==="story") content=renderStoryEngine();
  else if(tab==="timeline") content=renderTimeline();
  else if(tab==="play") content=renderPlay();
@@ -427,6 +492,7 @@ function bindForms(){
  const itemLinkForm=document.getElementById("item-link-form");if(itemLinkForm)itemLinkForm.addEventListener("submit",createItemLink);
  const creatureLinkForm=document.getElementById("creature-link-form");if(creatureLinkForm)creatureLinkForm.addEventListener("submit",createCreatureLink);
  const calendarEventForm=document.getElementById("calendar-event-form");if(calendarEventForm)calendarEventForm.addEventListener("submit",createCalendarEvent);
+ document.querySelectorAll("[data-information-form]").forEach(form=>form.addEventListener("submit",saveInformation));
  const questForm=document.getElementById("campaign-quest-form");if(questForm)questForm.addEventListener("submit",createCampaignQuest);
  document.querySelectorAll("[data-objective-form]").forEach(form=>form.addEventListener("submit",createQuestObjective));
  const factionForm=document.getElementById("faction-influence-form");if(factionForm)factionForm.addEventListener("submit",saveFactionInfluence);
@@ -689,7 +755,7 @@ async function start(){
   user=next?.user||null;
   setTimeout(async()=>{
    if(!user){
-    campaigns=[];campaign=null;myMembership=null;members=[];pages=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];selectedSessionId=null;characters=[];characterSheets=[];maps=[];
+    campaigns=[];campaign=null;myMembership=null;members=[];pages=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];campaignInformation=[];informationGmNotes=[];selectedSessionId=null;characters=[];characterSheets=[];maps=[];
     selectedPage=null;selectedCharacterId=null;tab="overview";
    }else if(event==="SIGNED_IN"){
     await acceptInvites();
@@ -743,7 +809,9 @@ async function loadCampaignData(){
   supabase.from("session_journals").select("session_id,player_summary,updated_at").eq("campaign_id",id),
   isGM()?supabase.from("session_gm_notes").select("session_id,prep_notes,gm_notes").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
   isGM()?supabase.from("session_preparation_links").select("id,session_id,world_page_id,link_kind").eq("campaign_id",id):Promise.resolve({data:[],error:null}),
-  isGM()?supabase.from("session_outcomes").select("id,session_id,quest_id,objective_id,outcome_text,quest_status_after,objective_status_after,created_at").eq("campaign_id",id).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null})
+  isGM()?supabase.from("session_outcomes").select("id,session_id,quest_id,objective_id,outcome_text,quest_status_after,objective_status_after,created_at").eq("campaign_id",id).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
+  supabase.from("campaign_information").select("id,campaign_id,source_record_url,title,player_text,information_type,reliability,availability,related_location_url,related_npc_url,released_at,updated_at").eq("campaign_id",id).order("updated_at",{ascending:false}),
+  isGM()?supabase.from("campaign_information_gm_notes").select("information_id,gm_notes,source_location_url,source_npc_url,related_operation,canon_status,in_play,player_knowledge").eq("campaign_id",id):Promise.resolve({data:[],error:null})
  ]);
  myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
  members=results[0].data||[];
@@ -777,6 +845,8 @@ async function loadCampaignData(){
  sessionGmNotes=results[19].data||[];
  sessionPreparationLinks=results[20].data||[];
  sessionOutcomes=results[21].data||[];
+ campaignInformation=results[22].data||[];
+ informationGmNotes=results[23].data||[];
  const firstError=results.slice(0,4).find(r=>r.error)?.error;
  const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
