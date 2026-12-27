@@ -48,3 +48,13 @@ This is the first connected foundation, not yet a complete replacement for Notio
 ## Privacy
 
 This repository is public and contains generic starter content only. Do not commit private campaign exports, player personal details, passwords, Supabase secret keys, or service-role keys. Supabase publishable keys may be used in browser apps only with row-level security enabled and correctly configured.
+
+## Phase 8 — Session Management & Preparation
+
+- GM-only session preparation workspace: strong start, scenes, secrets and clues, fantastic locations, NPCs, monsters/encounters, treasure, and a live scratchpad.
+- GM-only preparation notes and session notes are separated from player-facing session summaries.
+- Session prep links to existing canonical campaign wiki records (locations, NPCs, factions, and other references).
+- GM session outcomes can update quest and objective statuses atomically while recording the outcome.
+- Player-facing summaries follow the parent session's visibility rules; GM prep, private notes, prep links, and outcomes remain GM-only under RLS.
+
+Development references: Notion's **GM Session Preparation Dashboard**, **Session Notes Template**, **Single-Page Lazy DM Prep Template**, and **Campaign Timeline & Pacing**. OneDrive source references are in `DnD/1 campaign/1 Whosincharge`, including `1 C1 Lost Mine of Phandelver/DMnotes` party trackers and encounter sheets. Notion remains campaign canon; OneDrive material is supporting reference.
