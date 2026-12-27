@@ -734,9 +734,6 @@ async function loadCampaignData(){
  factionInfluence=results[14].data||[];
  questGmNotes=results[15].data||[];
  factionGmNotes=results[16].data||[];
- campaignQuests=results[12].data||[];
- questObjectives=results[13].data||[];
- factionInfluence=results[14].data||[];
  const firstError=results.slice(0,4).find(r=>r.error)?.error;
  const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
