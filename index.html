@@ -30,6 +30,7 @@ let campaign = null;
 let myMembership = null;
 let members = [];
 let pages = [];
+let pageRevisions = [];
 let sessions = [];
 let characters = [];
 let characterSheets = [];
@@ -145,13 +146,23 @@ function relatedRecords(p){
  (String(p.body_markdown||"").match(/https?:\/\/app\.notion\.com\/p\/[0-9a-f-]{32,36}(?:\?[^\s)\]]*)?/gi)||[]).forEach(u=>add(pageFromSource(u)));
  return [...found.values()].sort((a,b)=>a.title.localeCompare(b.title));
 }
+function isPageDescendant(candidateId,ancestorId){
+ let cursor=pages.find(x=>x.id===candidateId),seen=new Set();
+ while(cursor?.parent_id&&!seen.has(cursor.id)){if(cursor.parent_id===ancestorId)return true;seen.add(cursor.id);cursor=pages.find(x=>x.id===cursor.parent_id);}
+ return false;
+}
 function renderPageDetail(p){
  const parent=pages.find(x=>x.id===p.parent_id),related=relatedRecords(p).filter(x=>!(x.page_type==="location"&&locationLevel(x,pages)==="Plane"));
- const displayedTitle=p.page_type==="location"?cleanLocationTitle(p):p.title;
- const displayedType=p.page_type==="location"?locationLevel(p,pages):p.page_type;
+ const displayedTitle=p.page_type==="location"?cleanLocationTitle(p):p.title,displayedType=p.page_type==="location"?locationLevel(p,pages):p.page_type;
  const displayParent=parent?.page_type==="location"&&locationLevel(parent,pages)==="Plane"?null:parent;
  const locationPath=[];if(p.page_type==="location"){let cursor=parent;const used=new Set([p.id]);while(cursor&&cursor.page_type==="location"&&!used.has(cursor.id)){locationPath.unshift(cursor);used.add(cursor.id);cursor=pages.find(x=>x.id===cursor.parent_id);}while(locationPath.length&&locationLevel(locationPath[0],pages)==="Plane")locationPath.shift();}
- return '<section class="hero"><button class="btn secondary" data-back-page>← Back to '+(returnTab==="maps"?"Places":"library")+'</button>'+(locationPath.length?'<div class="place-breadcrumbs">'+locationPath.map(x=>'<button type="button" class="record-link" data-map-open="'+esc(x.id)+'">'+esc(locationLevel(x,pages)+' — '+cleanLocationTitle(x))+'</button>').join('<span class="muted">›</span>')+'<span class="muted">›</span><span class="record-link" aria-current="location">'+esc(displayedType+' — '+displayedTitle)+'</span></div>':'')+'<div class="eyebrow">'+esc(displayedType||"Campaign record")+'</div><h1>'+esc(displayedTitle)+'</h1><p>'+esc(p.summary||"")+'</p><div class="row">'+badge(p.visibility||"gm")+(displayParent?'<button type="button" class="record-link" data-map-open="'+esc(displayParent.id)+'">↑ '+esc(locationLevel(displayParent,pages)+' — '+cleanLocationTitle(displayParent))+'</button>':"")+'</div></section><article class="page-content">'+recordBody(p.body_markdown)+'</article>'+(related.length?'<section class="section"><h2>Connected records</h2><div class="record-links">'+related.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(p.source_url&&isGM()?'<p><a href="'+esc(p.source_url)+'" target="_blank" rel="noreferrer">Open original Notion record ↗</a></p>':"");
+ const children=pages.filter(x=>x.parent_id===p.id).sort((a,b)=>a.title.localeCompare(b.title));
+ const linkedCharacters=characters.filter(c=>c.world_page_id===p.id);
+ const parentOptions=pages.filter(x=>x.id!==p.id&&!isPageDescendant(x.id,p.id)).sort((a,b)=>a.title.localeCompare(b.title));
+ const editor=isGM()?'<details class="section"><summary>Edit campaign record · GM</summary><form id="edit-page-form"><input type="hidden" name="page_id" value="'+esc(p.id)+'"><div class="field"><label>Title</label><input name="title" required maxlength="120" value="'+esc(p.title)+'"></div><div class="inline"><div class="field"><label>Page type</label><select name="type">'+["article","location","npc","faction","clue","item","rule"].map(t=>'<option value="'+t+'" '+(p.page_type===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div><div class="field"><label>Visibility</label><select name="visibility">'+visibilityOptions(p.visibility)+'</select></div></div><div class="field"><label>Parent record</label><select name="parent_id"><option value="">No parent</option>'+parentOptions.map(x=>'<option value="'+esc(x.id)+'" '+(p.parent_id===x.id?"selected":"")+'>'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240" value="'+esc(p.summary||"")+'"></div><div class="field"><label>Canon status</label><input name="canon_status" value="'+esc(p.canon_status||"")+'" placeholder="Established, provisional, rumor…"></div><div class="field"><label>Source URL</label><input name="source_url" type="url" value="'+esc(p.source_url||"")+'"></div><div class="field"><label>Page content (Markdown)</label><textarea name="body" rows="16">'+esc(p.body_markdown||"")+'</textarea></div><button class="btn">Save revision</button></form></details>':"";
+ const revisions=pageRevisions.filter(r=>r.page_id===p.id).sort((a,b)=>b.revision_number-a.revision_number);
+ const history=isGM()&&revisions.length?'<section class="section"><details><summary>Revision history ('+revisions.length+')</summary>'+revisions.map(r=>'<article class="item"><strong>Revision '+r.revision_number+'</strong><div class="small muted">'+esc(dateText(r.created_at))+'</div><div>'+esc(r.title)+'</div><details><summary>View saved text</summary><pre style="white-space:pre-wrap">'+esc(r.body_markdown)+'</pre></details></article>').join("")+'</details></section>':"";
+ return '<section class="hero"><button class="btn secondary" data-back-page>← Back to '+(returnTab==="maps"?"Places":"library")+'</button>'+(locationPath.length?'<div class="place-breadcrumbs">'+locationPath.map(x=>'<button type="button" class="record-link" data-map-open="'+esc(x.id)+'">'+esc(locationLevel(x,pages)+' — '+cleanLocationTitle(x))+'</button>').join('<span class="muted">›</span>')+'<span class="muted">›</span><span class="record-link" aria-current="location">'+esc(displayedType+' — '+displayedTitle)+'</span></div>':'')+'<div class="eyebrow">'+esc(displayedType||"Campaign record")+'</div><h1>'+esc(displayedTitle)+'</h1><p>'+esc(p.summary||"")+'</p><div class="row">'+badge(p.visibility||"gm")+(displayParent?'<button type="button" class="record-link" data-map-open="'+esc(displayParent.id)+'">↑ '+esc(locationLevel(displayParent,pages)+' — '+cleanLocationTitle(displayParent))+'</button>':"")+'</div></section><article class="page-content">'+recordBody(p.body_markdown)+'</article>'+editor+(children.length?'<section class="section"><h2>Child records</h2><div class="record-links">'+children.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(related.length?'<section class="section"><h2>Connected records</h2><div class="record-links">'+related.map(x=>'<button class="record-link" data-page-open="'+esc(x.id)+'">'+esc(x.title)+' · '+esc(x.page_type||"page")+'</button>').join("")+'</div></section>':"")+(linkedCharacters.length?'<section class="section"><h2>Linked characters</h2><div class="record-links">'+linkedCharacters.map(c=>'<button class="record-link" data-character-open="'+esc(c.id)+'">'+esc(c.name)+'</button>').join("")+'</div></section>':"")+(p.source_url&&isGM()?'<p><a href="'+esc(p.source_url)+'" target="_blank" rel="noreferrer">Open original source ↗</a></p>':"")+history;
 }
 function myRole(){return campaign && campaign.owner_id===user?.id ? "GM" : (myMembership?.role || "Player");}
 function isGM(){return !!(campaign && (campaign.owner_id===user?.id || myMembership?.role==="gm") );}
@@ -172,7 +183,7 @@ function renderWorld() {
  const showCategories=worldType==="all"&&!q;
  const categoryView='<section class="section"><h2>Browse by section</h2><div class="library-tiles">'+browse+'</div></section><section class="section"><div class="row"><h2>Recently updated</h2><span class="muted">Open a record to see its full notes and links.</span></div>'+pageList(pages.slice(0,6),false)+'</section>';
  const listView='<section class="section"><div class="row"><h2>'+(worldType==="all"?"Search results":((labels[worldType]&&labels[worldType][0])||worldType))+'</h2><button class="btn secondary" type="button" data-world-type="all">All sections</button></div><div class="search-count">'+filtered.length+' records</div>'+pageList(filtered,isGM())+'</section>';
- return '<section class="hero"><div class="eyebrow">Campaign library · '+pages.length+' records you can access</div><h1>Find campaign material</h1><p>Browse by section or search titles, summaries, and full notes. Open any record to follow its connected people, places, and story details.</p>'+controls+'</section>'+(showCategories?categoryView:listView)+(create?'<section class="section"><details><summary>Add a world page</summary><form id="create-page"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Page type</label><select name="type"><option value="article">Reference or service</option><option value="location">Place</option><option value="npc">Person</option><option value="faction">Faction</option><option value="item">Item</option><option value="clue">Clue</option><option value="rule">Rule</option></select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240"></div><div class="field"><label>Notes</label><textarea name="body"></textarea></div><div class="field"><label>Who can see it now?</label><select name="visibility">'+(isGM()?visibilityOptions("gm"):'<option value="draft">Draft — just me and the GM</option><option value="members">Campaign members</option><option value="public">Public</option>')+'</select></div><button class="btn">Save page</button></form></details></section>':"");
+ return '<section class="hero"><div class="eyebrow">Campaign library · '+pages.length+' records you can access</div><h1>Find campaign material</h1><p>Browse by section or search titles, summaries, and full notes. Open any record to follow its connected people, places, and story details.</p>'+controls+'</section>'+(showCategories?categoryView:listView)+(create?'<section class="section"><details><summary>Add a world page</summary><form id="create-page"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Page type</label><select name="type"><option value="article">Reference or service</option><option value="location">Place</option><option value="npc">Person</option><option value="faction">Faction</option><option value="item">Item</option><option value="clue">Clue</option><option value="rule">Rule</option></select></div><div class="field"><label>Parent record (optional)</label><select name="parent_id"><option value="">No parent</option>'+pages.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select></div><div class="field"><label>Short summary</label><input name="summary" maxlength="240"></div><div class="field"><label>Canon status</label><input name="canon_status" placeholder="Established, provisional, rumor…"></div><div class="field"><label>Source URL</label><input name="source_url" type="url"></div><div class="field"><label>Notes</label><textarea name="body"></textarea></div><div class="field"><label>Who can see it now?</label><select name="visibility">'+(isGM()?visibilityOptions("gm"):'<option value="draft">Draft — just me and the GM</option><option value="members">Campaign members</option><option value="public">Public</option>')+'</select></div><button class="btn">Save page</button></form></details></section>':"");
 }
 function renderPlay(){
  const next=sessions.filter(s=>s.status==="planned").slice().sort((a,b)=>String(a.scheduled_at||"").localeCompare(String(b.scheduled_at||"")))[0];
@@ -348,6 +359,7 @@ function bindForms(){
  const saveGeneratedCharacterButton=document.getElementById("save-generated-character");if(saveGeneratedCharacterButton)saveGeneratedCharacterButton.addEventListener("click",saveGeneratedCharacter);
  const pageForm=document.getElementById("create-page");
  if(pageForm) pageForm.addEventListener("submit",createPage);
+ const editPageForm=document.getElementById("edit-page-form");if(editPageForm)editPageForm.addEventListener("submit",editPage);
  const inviteForm=document.getElementById("invite-form");
  if(inviteForm) inviteForm.addEventListener("submit",inviteMember);
  document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>selectCampaign(b.dataset.open)));
@@ -631,6 +643,11 @@ async function loadCampaignData(){
  myMembership=(results[0].data||[]).find(m=>m.user_id===user.id)||null;
  members=results[0].data||[];
  pages=results[1].data||[];
+ pageRevisions=[];
+ if(isGM()){
+  const revisionResult=await supabase.from("world_page_revisions").select("id,page_id,revision_number,title,body_markdown,visibility,edited_by,created_at").eq("campaign_id",id).order("revision_number",{ascending:false}).limit(500);
+  if(!revisionResult.error)pageRevisions=revisionResult.data||[];
+ }
  sessions=results[2].data||[];
  characters=results[3].data||[];
  maps=results[5].data||[];
@@ -651,10 +668,26 @@ async function createCampaign(e){
  campaigns=[data,...campaigns];campaign=data;tab="overview";await loadCampaignData();say("Campaign created. You are its GM.","success");
 }
 async function createPage(e){
- e.preventDefault();const f=new FormData(e.currentTarget);const title=String(f.get("title")).trim();const visibility=String(f.get("visibility"));
- const {error}=await supabase.from("world_pages").insert({campaign_id:campaign.id,title,slug:slugify(title)+"-"+Math.random().toString(36).slice(2,6),page_type:f.get("type"),summary:String(f.get("summary")||"").trim(),body_markdown:String(f.get("body")||""),visibility,created_by:user.id,updated_by:user.id});
+ e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get("title")).trim(),visibility=String(f.get("visibility"));
+ const parentId=String(f.get("parent_id")||"")||null;
+ const {error}=await supabase.from("world_pages").insert({campaign_id:campaign.id,parent_id:parentId,title,slug:slugify(title)+"-"+Math.random().toString(36).slice(2,6),page_type:f.get("type"),summary:String(f.get("summary")||"").trim(),body_markdown:String(f.get("body")||""),visibility,canon_status:String(f.get("canon_status")||"").trim(),source_url:String(f.get("source_url")||"").trim()||null,created_by:user.id,updated_by:user.id});
  if(error){say("Could not save page: "+error.message,"error");return;}
  await loadCampaignData();say("World page saved with "+visibility+" visibility.","success");
+}
+async function editPage(e){
+ e.preventDefault();if(!isGM())return;
+ const f=new FormData(e.currentTarget),id=String(f.get("page_id")||""),current=pages.find(p=>p.id===id);if(!current)return;
+ const title=String(f.get("title")||"").trim(),parentId=String(f.get("parent_id")||"")||null;
+ if(!title){say("A title is required.","error");return;}
+ if(parentId===id||(parentId&&isPageDescendant(parentId,id))){say("That parent would create a circular page hierarchy.","error");return;}
+ const latest=await supabase.from("world_page_revisions").select("revision_number").eq("campaign_id",campaign.id).eq("page_id",id).order("revision_number",{ascending:false}).limit(1);
+ if(latest.error){say("Could not check revision history: "+latest.error.message,"error");return;}
+ const revision=(latest.data?.[0]?.revision_number||0)+1;
+ const snapshot=await supabase.from("world_page_revisions").insert({campaign_id:campaign.id,page_id:id,revision_number:revision,title:current.title,body_markdown:current.body_markdown,visibility:current.visibility,edited_by:user.id});
+ if(snapshot.error){say("Page was not changed because its previous version could not be saved: "+snapshot.error.message,"error");return;}
+ const {error}=await supabase.from("world_pages").update({title,slug:slugify(title)+"-"+id.slice(0,6),parent_id:parentId,page_type:String(f.get("type")),summary:String(f.get("summary")||"").trim(),body_markdown:String(f.get("body")||""),visibility:String(f.get("visibility")),canon_status:String(f.get("canon_status")||"").trim(),source_url:String(f.get("source_url")||"").trim()||null,updated_by:user.id,updated_at:new Date().toISOString()}).eq("campaign_id",campaign.id).eq("id",id);
+ if(error){say("Could not update page: "+error.message,"error");return;}
+ await loadCampaignData();selectedPage=id;say("Page saved. Previous content is preserved as revision "+revision+".","success");
 }
 async function changeVisibility(id,visibility){
  const {error}=await supabase.from("world_pages").update({visibility,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",id);
