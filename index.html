@@ -143,7 +143,7 @@ function recordBody(value){
 function relatedRecords(p){
  const found=new Map(),add=x=>{if(x&&x.id!==p.id)found.set(x.id,x);};
  add(pages.find(x=>x.id===p.parent_id));pages.filter(x=>x.parent_id===p.id).forEach(add);
- (String(p.body_markdown||"").match(/https?:\/\/app\.notion\.com\/p\/[0-9a-f-]{32,36}(?:\?[^\s)\]]*)?/gi)||[].forEach(u=>add(pageFromSource(u)));
+ (String(p.body_markdown||"").match(/https?:\/\/app\.notion\.com\/p\/[0-9a-f-]{32,36}(?:\?[^\s)\]]*)?/gi)||[]).forEach(u=>add(pageFromSource(u)));
  return [...found.values()].sort((a,b)=>a.title.localeCompare(b.title));
 }
 function isPageDescendant(candidateId,ancestorId){
