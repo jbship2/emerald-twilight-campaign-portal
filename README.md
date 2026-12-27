@@ -58,3 +58,15 @@ This repository is public and contains generic starter content only. Do not comm
 - Player-facing summaries follow the parent session's visibility rules; GM prep, private notes, prep links, and outcomes remain GM-only under RLS.
 
 Development references: Notion's **GM Session Preparation Dashboard**, **Session Notes Template**, **Single-Page Lazy DM Prep Template**, and **Campaign Timeline & Pacing**. OneDrive source references are in `DnD/1 campaign/1 Whosincharge`, including `1 C1 Lost Mine of Phandelver/DMnotes` party trackers and encounter sheets. Notion remains campaign canon; OneDrive material is supporting reference.
+
+
+## Phase 9 — Rumor & Information Network
+
+Adds a GM-facing rumor and intelligence workspace for rumors, leads, local knowledge, false information, plot clues, and background information. Each entry tracks player-facing wording, reliability, availability, campaign provenance, operation links, canon status, and player-knowledge state.
+
+- Imports the existing 11 records from the canonical Notion Rumor & Information Database, retaining their Notion source URLs and private GM notes.
+- Keeps GM-only notes, source provenance, operation references, and development status in a separate RLS-protected table.
+- Keeps unreleased information invisible to players. Player access is limited to explicitly released, non-expired entries.
+- Preserves the campaign clue philosophy: rumors are leads, not facts, and major secrets should have multiple independent discovery paths.
+- Notion remains the campaign canon and reference source; the portal stores the operational copy used during play.
+
