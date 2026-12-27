@@ -120,7 +120,7 @@ create table creature_compendium.encounter_creatures (
   foreign key (encounter_id,campaign_id)
     references creature_compendium.encounters(id,campaign_id) on delete cascade,
   foreign key (profile_id,campaign_id)
-    references creature_compendium.creature_profiles(id,campaign_id) on delete set null
+    references creature_compendium.creature_profiles(id,campaign_id) on delete set null (profile_id)
 );
 create index encounter_creatures_order_idx on creature_compendium.encounter_creatures(campaign_id,encounter_id,sort_order,initiative);
 
@@ -191,33 +191,53 @@ alter table creature_compendium.encounter_gm_notes enable row level security;
 create policy creature_profiles_read on creature_compendium.creature_profiles
   for select to authenticated
   using (app_private.can_view_campaign_record(campaign_id,visibility));
-create policy creature_profiles_manage_gm on creature_compendium.creature_profiles
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy creature_profiles_insert_gm on creature_compendium.creature_profiles
+  for insert to authenticated
   with check (app_private.current_campaign_role(campaign_id)='gm' and created_by=(select auth.uid()));
+create policy creature_profiles_update_gm on creature_compendium.creature_profiles
+  for update to authenticated
+  using (app_private.current_campaign_role(campaign_id)='gm')
+  with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy creature_profiles_delete_gm on creature_compendium.creature_profiles
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
 create policy creature_profile_modifications_read on creature_compendium.creature_profile_modifications
   for select to authenticated
   using (app_private.current_campaign_role(campaign_id)='gm');
-create policy creature_profile_modifications_manage_gm on creature_compendium.creature_profile_modifications
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy creature_profile_modifications_insert_gm on creature_compendium.creature_profile_modifications
+  for insert to authenticated
   with check (app_private.current_campaign_role(campaign_id)='gm' and created_by=(select auth.uid()));
+create policy creature_profile_modifications_update_gm on creature_compendium.creature_profile_modifications
+  for update to authenticated
+  using (app_private.current_campaign_role(campaign_id)='gm')
+  with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy creature_profile_modifications_delete_gm on creature_compendium.creature_profile_modifications
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
 create policy creature_quest_links_read_gm on creature_compendium.creature_quest_links
   for select to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
-create policy creature_quest_links_manage_gm on creature_compendium.creature_quest_links
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy creature_quest_links_insert_gm on creature_compendium.creature_quest_links
+  for insert to authenticated
   with check (app_private.current_campaign_role(campaign_id)='gm' and created_by=(select auth.uid()));
+create policy creature_quest_links_update_gm on creature_compendium.creature_quest_links
+  for update to authenticated
+  using (app_private.current_campaign_role(campaign_id)='gm')
+  with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy creature_quest_links_delete_gm on creature_compendium.creature_quest_links
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
 create policy creature_encounters_read on creature_compendium.encounters
   for select to authenticated
   using (app_private.can_view_campaign_record(campaign_id,visibility));
-create policy creature_encounters_manage_gm on creature_compendium.encounters
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy creature_encounters_insert_gm on creature_compendium.encounters
+  for insert to authenticated
   with check (app_private.current_campaign_role(campaign_id)='gm' and created_by=(select auth.uid()));
+create policy creature_encounters_update_gm on creature_compendium.encounters
+  for update to authenticated
+  using (app_private.current_campaign_role(campaign_id)='gm')
+  with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy creature_encounters_delete_gm on creature_compendium.encounters
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
 create policy encounter_creatures_read_roster on creature_compendium.encounter_creatures
   for select to authenticated
@@ -229,19 +249,34 @@ create policy encounter_creatures_read_roster on creature_compendium.encounter_c
         and app_private.can_view_campaign_record(e.campaign_id,e.visibility)
     ))
   );
-create policy encounter_creatures_manage_gm on creature_compendium.encounter_creatures
-  for all to authenticated
+create policy encounter_creatures_insert_gm on creature_compendium.encounter_creatures
+  for insert to authenticated
+  with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_creatures_update_gm on creature_compendium.encounter_creatures
+  for update to authenticated
   using (app_private.current_campaign_role(campaign_id)='gm')
   with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_creatures_delete_gm on creature_compendium.encounter_creatures
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
-create policy encounter_creature_gm_state_gm on creature_compendium.encounter_creature_gm_state
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy encounter_creature_gm_state_read_gm on creature_compendium.encounter_creature_gm_state
+  for select to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_creature_gm_state_insert_gm on creature_compendium.encounter_creature_gm_state
+  for insert to authenticated with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_creature_gm_state_update_gm on creature_compendium.encounter_creature_gm_state
+  for update to authenticated using (app_private.current_campaign_role(campaign_id)='gm')
   with check (app_private.current_campaign_role(campaign_id)='gm');
-create policy encounter_gm_notes_gm on creature_compendium.encounter_gm_notes
-  for all to authenticated
-  using (app_private.current_campaign_role(campaign_id)='gm')
+create policy encounter_creature_gm_state_delete_gm on creature_compendium.encounter_creature_gm_state
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_gm_notes_read_gm on creature_compendium.encounter_gm_notes
+  for select to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_gm_notes_insert_gm on creature_compendium.encounter_gm_notes
+  for insert to authenticated with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_gm_notes_update_gm on creature_compendium.encounter_gm_notes
+  for update to authenticated using (app_private.current_campaign_role(campaign_id)='gm')
   with check (app_private.current_campaign_role(campaign_id)='gm');
+create policy encounter_gm_notes_delete_gm on creature_compendium.encounter_gm_notes
+  for delete to authenticated using (app_private.current_campaign_role(campaign_id)='gm');
 
 grant select,insert,update,delete on all tables in schema creature_compendium to authenticated;
 alter default privileges in schema creature_compendium
