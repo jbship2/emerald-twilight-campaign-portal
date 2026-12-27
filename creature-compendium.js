@@ -47,7 +47,7 @@ function renderEncounters(){
 }
 function render(){
  $("#status").innerHTML=S.msg?'<div class="notice '+(S.kind==="error"?"error":S.kind==="success"?"success":"")+'">'+esc(S.msg)+'</div>':"";
- if(!S.campaign)return;$("#app").classList.remove("hidden");$("#gm-area").classList.toggle("hidden",!gm());$("#gm-only").classList.toggle("hidden",!gm());
+ if(!S.campaign)return;$("#app").classList.remove("hidden");$("#gm-area").classList.toggle("hidden",!gm());$("#quest-panel").classList.toggle("hidden",!gm());$("#encounter-create-area").classList.toggle("hidden",!gm());
  refreshOptions();renderProfiles();
  $("#quest-links").innerHTML=gm()?(S.links.length?S.links.map(l=>'<div class="row-card row">'+esc(S.profiles.find(p=>p.id===l.creature_id)?.name||"Creature")+' · '+esc(S.pages.find(p=>p.id===l.world_page_id)?.title||"Record")+' · '+esc(l.relationship.replaceAll("_"," "))+'<button class="btn danger" data-link-del="'+esc(l.id)+'">Remove</button></div>').join(""):'<p class="muted small">No quest assignments.</p>'):'<p class="muted small">Creature quest assignments are GM-only.</p>';
  renderEncounters();bind();
