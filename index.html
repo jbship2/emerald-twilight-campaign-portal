@@ -464,7 +464,7 @@ function renderMaps(){
 function listRows(items,title,sub,tag,empty){if(!items.length)return '<div class="empty">'+esc(empty)+'</div>';return '<div class="list">'+items.map(i=>'<article class="item row"><div><h3>'+esc(i[title])+'</h3><span class="muted small">'+esc(i[sub] || "")+'</span></div>'+badge(i[tag] || "")+'</article>').join("")+'</div>';}
 
 function invitePanel() {
- const roster=members.length?'<div class="list">'+members.map(m=>'<div class="item access-row"><div><strong>'+esc(m.display_name || "Campaign member")+'</strong><div class="small muted">'+esc(String(m.user_id).slice(0,8))+'…</div></div>'+badge(m.status==="active"?(m.role || "player"):"invited")+(m.user_id===user.id?'<span class="muted small">You</span>':'<button class="btn danger small" data-remove="'+esc(m.user_id)+'">Remove</button>')+'</div>').join("")+'</div>':'<div class="empty">No members yet. You are the campaign GM.</div>';
+ const roster=members.length?'<div class="list">'+members.map(m=>'<div class="item"><div class="access-row"><div><strong>'+esc(m.display_name || "Campaign member")+'</strong><div class="small muted">'+esc(String(m.user_id).slice(0,8))+'…</div></div>'+badge(m.status==="active"?(m.role || "player"):"invited")+(m.user_id===user.id?'<span class="muted small">You</span>':'<button class="btn danger small" data-remove="'+esc(m.user_id)+'">Remove</button>')+'</div>'+(m.user_id===user.id?'':'<details style="margin-top:10px"><summary>Set / reset player password</summary><form class="member-password-form" data-member-password="'+esc(m.user_id)+'"><div class="field"><label>Temporary password (minimum 12 characters)</label><input name="password" type="password" autocomplete="new-password" minlength="12" required></div><div class="field"><label>Confirm password</label><input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div><button class="btn small">Set player password</button><p class="small muted">Give the password to the player privately. They can change it after signing in.</p></form></details>')+'</div>').join("")+'</div>':'<div class="empty">No members yet. You are the campaign GM.</div>';
  return '<section class="section"><div class="row"><h2>Campaign access</h2><span class="badge gm">GM only</span></div><p class="muted">Invite a specific email address. The invitee must use that address to sign in. You can remove access later; content visibility changes immediately.</p><form id="invite-form" class="item"><div class="inline"><div class="field"><label>Email address</label><input name="email" type="email" required placeholder="player@example.com"></div><div class="field"><label>Role</label><select name="role"><option value="player">Player</option><option value="spectator">Spectator</option></select></div><button class="btn" style="align-self:end;margin-bottom:10px">Invite member</button></div></form><h3 style="margin-top:20px">People with campaign access</h3>'+roster+'</section>';
 }
 function renderMembers(){return isGM()?'<section class="hero"><div class="eyebrow">Access & roles</div><h1>Campaign members</h1><p>Only invited logins can see private campaign data. Remove someone here to immediately revoke their campaign access.</p></section>'+invitePanel():'<section class="hero"><div class="eyebrow">Campaign members</div><h1>Your access</h1><p>You are signed in as '+esc(user.email)+'. Your access follows the role set by the GM.</p></section>'+badge(myRole())+'<section class="section"><p class="muted">Ask the GM to change your role or invite another player.</p></section>';}
@@ -542,6 +542,7 @@ function bindForms(){
  document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>selectCampaign(b.dataset.open)));
  document.querySelectorAll("[data-visibility]").forEach(s=>s.addEventListener("change",()=>changeVisibility(s.dataset.visibility,s.value)));
  document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeMember(b.dataset.remove)));
+ document.querySelectorAll("[data-member-password]").forEach(form=>form.addEventListener("submit",setMemberPassword));
 }
 const pick=(values)=>values[Math.floor(Math.random()*values.length)];
 function abilityMod(score){return Math.floor((Number(score||10)-10)/2);}
@@ -907,6 +908,19 @@ async function changeVisibility(id,visibility){
  const {error}=await supabase.from("world_pages").update({visibility,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",id);
  if(error){say("Visibility was not changed: "+error.message,"error");return;}
  await loadCampaignData();say("Visibility updated. Database access rules now apply the new setting.","success");
+}
+async function setMemberPassword(e){
+ e.preventDefault();if(!isGM())return;
+ const targetId=String(e.currentTarget.dataset.memberPassword||"");
+ const form=new FormData(e.currentTarget),password=String(form.get("password")||""),confirmation=String(form.get("confirmPassword")||"");
+ if(!members.some(m=>m.user_id===targetId)||targetId===user.id){say("Choose a valid player account.","error");return;}
+ if(password.length<12){say("Use a password with at least 12 characters.","error");return;}
+ if(password!==confirmation){say("The two passwords do not match.","error");return;}
+ const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="Setting…";
+ const {data,error}=await supabase.functions.invoke("campaign-access",{body:{action:"set_password",campaignId:campaign.id,userId:targetId,password}});
+ button.disabled=false;button.textContent="Set player password";
+ if(error){say("Could not set player password: "+error.message,"error");return;}
+ e.currentTarget.reset();say(data?.message||"Player password updated. Share it with the player privately.","success");
 }
 async function inviteMember(e){
  e.preventDefault();if(!isGM())return;
