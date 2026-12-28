@@ -63,7 +63,7 @@ function validateAbilityScores(){
  if(Object.values(s).some(x=>!Number.isInteger(x)||x<3||x>20))return "Ability scores must be whole numbers from 3 to 20.";
  if(method==="Standard array"&&Object.values(s).sort((a,b)=>a-b).join(",")!=="8,10,12,13,14,15")return "Standard array must use 15, 14, 13, 12, 10, and 8 exactly once.";
  if(method==="Point buy"&&(Object.values(s).some(x=>x<8||x>15)||pointTotal(s)!==27))return "Point buy must spend exactly 27 points, with each score between 8 and 15.";
- const bg=backgroundData[draft.background];if(bg){const chosen=draft.background_abilities||[];const required=draft.background_bonus_mode==="two"?2:3;if(chosen.length!==required||chosen.some(x=>!bg.abilities.includes(x))||new Set(chosen).size!==chosen.length)return "Choose the correct distinct ability increases from your background."}
+ const bg=backgroundData[draft.background],eligible=bg?.abilities||["str","dex","con","int","wis","cha"],chosen=draft.background_abilities||[];const required=draft.background_bonus_mode==="two"?2:3;if(chosen.length!==required||chosen.some(x=>!eligible.includes(x))||new Set(chosen).size!==chosen.length)return "Choose the correct distinct ability increases from your background."
  return "";
 }
 function derivedSummary(){
@@ -101,7 +101,7 @@ function render(){
   '<div class="item"><strong>Final scores after background increases</strong><p>'+abilities.map(([k,l])=>l+' '+finalScores()[k]).join(" · ")+'</p></div>';
  }
  if(step===4){
-  const choices=classSkills(),selected=classProficiencyChoices(),bg=backgroundSkills(),cd=classData[draft.character_class]||{saves:[]};
+  const bg=backgroundSkills(),choices=classSkills().filter(x=>!bg.includes(x)),selected=classProficiencyChoices(),cd=classData[draft.character_class]||{saves:[]};
   body='<p class="muted">Choose '+skillCount()+' class skill proficiencies. Background skills are included automatically where known.</p>'+
   '<p class="small">Background skills: '+(bg.length?esc(bg.join(", ")):"Enter them below if your background provides any.")+'</p>'+
   checkboxes("class_skills",choices,selected)+
@@ -138,7 +138,7 @@ function render(){
 }
 function validateStep(){
  if(step===0&&!String(draft.name||"").trim())return "Enter a character name before continuing.";
- if(step===1){const bg=backgroundData[draft.background];if(bg){const selected=[0,1,2].map(i=>String(draft["background_ability_"+i]||"").split(":")[0]).filter(Boolean);draft.background_abilities=selected;if(draft.background_bonus_mode==="two"&&selected.length!==2)return "Choose two different eligible abilities for the +2 and +1 increases.";if(draft.background_bonus_mode==="three"&&selected.length!==3)return "Choose three eligible abilities for +1 each.";if(new Set(selected).size!==selected.length)return "Choose different abilities for the background increases."}}
+ if(step===1){const bg=backgroundData[draft.background];const selected=[0,1,2].map(i=>String(draft["background_ability_"+i]||"").split(":")[0]).filter(Boolean);draft.background_abilities=selected;const eligible=bg?.abilities||["str","dex","con","int","wis","cha"];if(draft.background_bonus_mode==="two"&&selected.length!==2)return "Choose two different eligible abilities for the +2 and +1 increases.";if(draft.background_bonus_mode==="three"&&selected.length!==3)return "Choose three eligible abilities for +1 each.";if(selected.some(x=>!eligible.includes(x))||new Set(selected).size!==selected.length)return "Choose different eligible abilities for the background increases."}
  if(step===2){if(!draft.character_class)return "Choose a class.";const l=Number(draft.level||1);if(!Number.isInteger(l)||l<1||l>20)return "Character level must be from 1 to 20."}
  if(step===3){const err=validateAbilityScores();if(err)return err}
  if(step===4){const chosen=classProficiencyChoices();if(chosen.length!==skillCount())return "Choose exactly "+skillCount()+" class skill proficiencies.";if(draft.language1&&draft.language1===draft.language2)return "Choose two different additional languages."}
