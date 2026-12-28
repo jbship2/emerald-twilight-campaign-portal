@@ -70,3 +70,13 @@ Adds a GM-facing rumor and intelligence workspace for rumors, leads, local knowl
 - Preserves the campaign clue philosophy: rumors are leads, not facts, and major secrets should have multiple independent discovery paths.
 - Notion remains the campaign canon and reference source; the portal stores the operational copy used during play.
 
+
+## Modular rules compendium
+
+The Rules Compendium provides a versioned, data-driven reference library for the 2014 and 2024 rulesets. It separates content from character-builder logic and supports structured mechanics, prerequisites, source provenance, edition compatibility, and GM-approved campaign additions.
+
+- 5e.tools is used as a research and cross-check reference, not as a source for copying or importing proprietary book datasets.
+- The source registry includes SRD 5.1 and SRD 5.2.1 with CC-BY-4.0 attribution metadata.
+- Global rules entries must be published and marked with the open-content license; campaign entries are protected by campaign membership RLS and are managed by the GM.
+- Player-submitted homebrew remains in the existing approval workflow and appears in the compendium only after GM approval.
+- See `docs/architecture/MODULAR_RULES_COMPENDIUM.md` for the data model, provenance rules, and access controls.
