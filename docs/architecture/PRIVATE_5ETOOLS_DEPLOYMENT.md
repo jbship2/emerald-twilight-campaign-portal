@@ -90,7 +90,7 @@ A phase is not complete until:
 
 ## Current status and limits
 
-- The portal currently has an SRD-only catalog of 2,659 published option records, not every option in every 5e sourcebook.
+- The portal currently has an SRD-only catalog of 2,659 published option records, not every option in every 5e sourcebook. 5etools is the sole external reference for discovering and cross-checking character options; D&D Beyond is not used.
 - The current builder has a guided character-creation and save flow. Full multiclass and complete advancement automation are not yet established by this document.
 - The private 5etools host has not yet been provisioned. The user must choose/provide an environment that can host a private static application and enforce access control before a private deployment URL can be configured.
 - This document defines the implementation boundary and phased work; it does not claim that a private host or additional non-SRD options have already been deployed.
