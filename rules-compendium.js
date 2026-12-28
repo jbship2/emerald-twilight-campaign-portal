@@ -5,10 +5,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const slugify=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120);
 const supabase=createClient(localStorage.getItem("campaign-portal-project-url")||DEFAULT_URL,localStorage.getItem("campaign-portal-publishable-key")||DEFAULT_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 if(!document.getElementById("search")){
- const inject=()=>{const nav=document.querySelector('nav[aria-label$="campaign navigation"]');if(!nav||nav.querySelector("[data-open-rules]"))return;const b=document.createElement("button");b.type="button";b.dataset.openRules="";b.textContent="◇ Rules compendium";b.style.cssText="border:0;background:transparent;text-align:left;color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer";b.addEventListener("click",()=>{const active=localStorage.getItem("campaign-portal-active-campaign");location.href="rules-compendium.html"+(active?"?campaign="+encodeURIComponent(active):"");});const item=nav.querySelector("[data-open-compendium]");if(item)item.insertAdjacentElement("afterend",b);else{const world=nav.querySelector('[data-tab="world"]');if(world)world.insertAdjacentElement("afterend",b);else nav.append(b);}};new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});inject();
+ const inject=()=>{const nav=document.querySelector('nav[aria-label$="campaign navigation"]');if(!nav||nav.querySelector("[data-open-rules]"))return;const make=(attr,label,file)=>{const b=document.createElement("button");b.type="button";b.dataset[attr]="";b.textContent=label;b.style.cssText="border:0;background:transparent;text-align:left;color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer";b.addEventListener("click",()=>{const active=localStorage.getItem("campaign-portal-active-campaign");location.href=file+(active?"?campaign="+encodeURIComponent(active):"");});return b;};const rules=make("openRules","◇ Rules compendium","rules-compendium.html"),homebrew=make("openHomebrew","✧ Campaign homebrew","homebrew.html");const world=nav.querySelector('[data-tab="world"]');if(world){world.insertAdjacentElement("afterend",rules);rules.insertAdjacentElement("afterend",homebrew);}else{nav.append(rules,homebrew);}};new MutationObserver(inject).observe(document.body,{childList:true,subtree:true});inject();
 }else{
  const $=s=>document.querySelector(s);
- let user=null,campaign=null,role="player",entries=[],homebrew=[],mode="rules",selected=null,displayLimit=100;
+ let user=null,campaign=null,role="player",entries=[],selected=null,displayLimit=100;
  const say=(m,k="")=>{const n=$("#status");n.textContent=m;n.className="notice"+(k?" "+k:"");};
  const labelRuleset=v=>v==="both"?"2014 + 2024":v;
  function filtered(){
@@ -28,12 +28,6 @@ if(!document.getElementById("search")){
  }
  function render(){
   const list=$("#entries");
-  if(mode==="homebrew"){
-   $("#result-count").textContent=homebrew.length+" approved homebrew entries";
-   list.innerHTML=homebrew.length?homebrew.map((x,i)=>'<article class="entry"><div class="right"><span class="badge">'+esc(x.category)+'</span><span class="badge">'+esc(x.ruleset)+'</span></div><h3><button class="wiki-open" data-homebrew="'+i+'">'+esc(x.title)+'</button></h3><p>'+esc(x.summary||"")+'</p><div class="muted small">Approved campaign content</div></article>').join(""):'<div class="panel muted">No GM-approved homebrew has been published for this campaign yet. Player proposals remain in the character-builder workshop until approved.</div>';
-   list.querySelectorAll("[data-homebrew]").forEach(b=>b.addEventListener("click",()=>detail(homebrew[Number(b.dataset.homebrew)],true)));
-   return;
-  }
   const rows=filtered(),shown=rows.slice(0,displayLimit);$("#result-count").textContent="Showing "+shown.length+" of "+rows.length+" entries";
   list.innerHTML=rows.length?shown.map((x,i)=>'<article class="entry"><div class="right"><span class="badge">'+esc(x.category)+'</span><span class="badge">'+esc(labelRuleset(x.ruleset_version))+'</span>'+(x.campaign_id?'<span class="badge">Campaign</span>':'<span class="badge">SRD</span>')+'</div><h3><button class="wiki-open" data-entry="'+i+'">'+esc(x.name)+'</button></h3><p>'+esc(x.short_summary||"No summary provided.")+'</p><div class="muted small">'+esc(x.source_reference||x.rules_sources?.source_name||"Campaign reference")+'</div></article>').join(""):'<div class="panel"><h3>No entries found</h3><p class="muted">The modular library is ready, but no SRD entries have been imported yet. Add GM campaign entries here, or populate the open rules catalog from SRD 5.1 / SRD 5.2.1 with required attribution.</p></div>';
   list.querySelectorAll("[data-entry]").forEach(b=>b.addEventListener("click",()=>detail(rows[Number(b.dataset.entry)])));
@@ -42,15 +36,12 @@ if(!document.getElementById("search")){
  async function loadAllRules(){const all=[];let from=0;while(true){const {data,error}=await supabase.from("rules_entries").select("*,rules_sources(source_name,source_url,license_code,attribution_text,is_reference_only)").order("name").order("id").range(from,from+999);if(error)return {data:null,error};all.push(...(data||[]));if((data||[]).length<1000)break;from+=1000;if(from>10000)break;}return {data:all,error:null};}
  async function load(){
   say("Loading rules and approved campaign content…");
-  const [r,h]=await Promise.all([
-   loadAllRules(),
-   supabase.from("campaign_homebrew").select("*").eq("campaign_id",campaign.id).eq("approval_status","approved").order("title").limit(500)
-  ]);
+  const r=await loadAllRules();
   if(r.error){say("Could not load rules library: "+r.error.message,"error");return;}
-  entries=r.data||[];homebrew=h.error?[]:(h.data||[]);displayLimit=100;
+  entries=r.data||[];displayLimit=100;
   $("#add-entry").classList.toggle("hidden",role!=="gm");
   $("#campaign-label").textContent=campaign.title+" · "+(role==="gm"?"GM":"Player")+" · default rules: "+campaign.ruleset_version+(campaign.allow_2014_compatibility?" · 2014 compatibility enabled":"");
-  say("Rules library connected. "+entries.length+" rules entries and "+homebrew.length+" approved homebrew entries available.","success");render();
+  say("Rules library connected. "+entries.length+" rules entries available.","success");render();
  }
  async function start(){
   const {data:{session},error}=await supabase.auth.getSession();
@@ -70,7 +61,6 @@ if(!document.getElementById("search")){
  }
  $("#search").addEventListener("input",()=>{displayLimit=100;render()});$("#ruleset").addEventListener("change",()=>{displayLimit=100;render()});$("#category").addEventListener("change",()=>{displayLimit=100;render()});
  $("#show-open").addEventListener("click",()=>{mode="rules";$("#show-open").classList.remove("secondary");$("#show-homebrew").classList.add("secondary");render();});
- $("#show-homebrew").addEventListener("click",()=>{mode="homebrew";$("#show-homebrew").classList.remove("secondary");$("#show-open").classList.add("secondary");$("#detail").innerHTML='<div class="muted">Select an approved homebrew entry to view it.</div>';render();});
  $("#add-entry").addEventListener("click",()=>{$("#editor").classList.remove("hidden");$("#editor").scrollIntoView({behavior:"smooth"});});
  $("#cancel-entry").addEventListener("click",()=>$("#editor").classList.add("hidden"));
  $("#entry-form").addEventListener("submit",async e=>{
