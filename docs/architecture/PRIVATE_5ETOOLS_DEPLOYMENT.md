@@ -6,7 +6,7 @@ The character builder uses the existing Supabase `rules_entries` catalog. A sepa
 
 ## Implemented data update
 
-The Emerald Twilight campaign has 4,034 campaign-scoped 5etools option-reference records. These records cover backgrounds, classes, feats, species/subraces, subclasses, spells, class/subclass features, and optional features across 2014 and 2024 editions.
+The Emerald Twilight campaign has 4,184 campaign-scoped 5etools option-reference records. These records cover backgrounds, classes, feats, species/subraces, subclasses, spells, class/subclass features, and optional features across 2014 and 2024 editions.
 
 They contain option names, source codes, edition, category, and limited relationships needed for selection. They do not contain full sourcebook entries, descriptive rules text, art, scans, or adventure content. The records are campaign-scoped and published to Emerald Twilight; they are not promoted to the global catalog.
 
