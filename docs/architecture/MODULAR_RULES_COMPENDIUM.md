@@ -47,31 +47,29 @@ This work includes material from the System Reference Document 5.1 (SRD 5.1) and
 
 ## Seeded character-builder catalog
 
-The initial 270-row seed has been superseded by a pinned 5etools v2.42.1 SRD-only catalog. The global Supabase catalog currently exposes **2,659 published option records**:
+The existing global rules catalog contains **2,659 compact option records**. Its source-reference breakdown is PHB (948), XPHB (956), DMG (336), XDMG (353), SRD 5.1 (33), and SRD 5.2.1 (33). The global catalog should not be described as SRD-only; its records store compact metadata rather than full sourcebook entries.
 
-| Category | 2014 / SRD 5.1 | 2024 / SRD 5.2.1 |
-|---|---:|---:|
-| Classes | 12 | 12 |
-| Subclasses | 12 | 12 |
-| Backgrounds | 1 | 4 |
-| Species / subraces | 13 | 9 |
-| Feats | 1 | 17 |
-| Spells | 302 | 322 |
-| Class, subclass, and optional features | 386 | 391 |
-| Weapons | 62 | 63 |
-| Armor and shields | 36 | 31 |
-| Tools | 40 | 38 |
-| Equipment and items | 452 | 443 |
+The Emerald Twilight campaign now contains **4,034 additional campaign-scoped 5etools v2.42.1 option-reference records**, bringing the combined catalog to **6,693 records**.
 
-- The catalog stores compact option names and structured metadata, not full sourcebook descriptions.
-- 5etools `srd` flags identify SRD 5.1 records; `srd52` flags identify SRD 5.2.1 records.
-- Background records include ability choices, origin feats, proficiencies, languages, and starting-equipment metadata.
-- Class and subclass features include class, subclass, and level metadata, allowing the builder to filter features to the selected character and level.
-- Spells, equipment, feats, species, subclasses, and optional features are loaded from Supabase with edition filtering. Spell choices are filtered against the class mappings in the pinned PHB/XPHB spell-source index. Player-visible published global records are readable under RLS.
-- The builder paginates catalog reads so the full catalog is not truncated by the API's per-request row cap.
-- Long dropdowns and multi-selects have in-field search filters. Earned class/subclass features are preselected by class, subclass, and character level. Selected feats, class features, optional features, spells, and equipment are included in the saved character sheet.
+| Campaign option category | 2014 | 2024 | Total |
+|---|---:|---:|---:|
+| Backgrounds | 100 | 70 | 170 |
+| Classes | 6 | 1 | 7 |
+| Feats | 211 | 88 | 299 |
+| Species and subraces | 225 | 21 | 246 |
+| Subclasses | 139 | 70 | 209 |
+| Spells | 1,018 | 620 | 1,638 |
+| Class, subclass, and optional features | 1,147 | 318 | 1,465 |
+| **Total** | **2,846** | **1,188** | **4,034** |
 
-Non-SRD sourcebook content is not bulk-imported. The GM can add campaign-specific records or approve player proposals when appropriate. See [5etools reference and SRD catalog policy](5ETOOLS_REFERENCE.md) for the pinned release, licensing, attribution, and refresh procedure.
+- Campaign records retain their 5etools source identifiers, ruleset edition, category, and compact selection relationships. They do not include full sourcebook descriptions or rules text.
+- Campaign records are scoped to Emerald Twilight rather than added as global rules. The source dataset contains a mixture of source types; source identifiers should be reviewed by the GM before treating an option as legal for play.
+- Species and subrace metadata are distinguished so the builder can offer lineage choices under the matching species.
+- Background metadata already present in the global catalog is used for known SRD backgrounds. Other sourcebook backgrounds remain reference options and require the GM/player to verify their grants in 5etools.
+- Class/subclass features are filtered by class, subclass, edition, and level. Spell options are filtered by class associations from the pinned spell-source mapping.
+- The builder paginates catalog reads and uses in-field search filters for long option lists. Selected feats, class features, optional features, spells, and equipment are persisted in the character sheet.
+
+The import is a selectable metadata catalog, not a complete rules engine. Multiclassing, all sourcebook-specific prerequisites, all species/background grants, and every spell or feature interaction still require additional rule logic or GM verification. See [5etools reference and catalog policy](5ETOOLS_REFERENCE.md) for source boundaries and refresh procedures.
 
 ## 5e.tools reference integration
 
@@ -81,7 +79,7 @@ Audited upstream reference: [5etools-mirror-3/5etools-src v2.42.1](https://githu
 - Each compatible rules entry offers a category-aware “Cross-check in 5e.tools” link. The character builder footer pins its reference links and release notes to the audited release.
 - The release notes include a fix to the spells page's handling of reprinted classes/subclasses. Our own catalog should likewise keep edition, source, class association, and reprint/supersession relationships explicit rather than infer them from display names.
 - v2.42.1 also includes subclass-copy generation support for homebrew classes; this is a useful future design reference for the campaign's GM homebrew workflow.
-- The upstream repository reports MIT licensing for its software. That license does not automatically license every rules-data record included in the repository. Do not copy non-SRD book text, mechanics datasets, art, or adventure content into this portal. Continue to use SRD 5.1 / 5.2.1 for globally reusable rules, and store only original / GM-approved campaign material beyond that.
+- The upstream repository reports MIT licensing for its software. That license does not automatically license every rules-data record included in the repository. The portal stores compact option metadata only and does not copy full non-SRD sourcebook text, detailed proprietary rules entries, art, or adventure content. Campaign-scoped option references retain their source identifiers and require GM review.
 - The 5e.tools source registry record is marked reference-only and pinned to v2.42.1. Update it only after auditing a later release and checking its changelog and data/source boundaries.
 
 The portal intentionally links out to 5e.tools rather than embedding or mirroring its entire application. This keeps our campaign data, player accounts, and GM approvals under our control while giving players a reliable route to the broader reference library.
