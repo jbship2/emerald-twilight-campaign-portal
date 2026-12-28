@@ -87,7 +87,7 @@ The guided character builder now uses the edition-aware SRD catalog for searchab
 
 The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
 
-The builder now reads the existing 5etools v2.42.1 catalog directly. In addition to the 2,659 existing global option records, 4,034 campaign-scoped 5etools option-reference records have been added for Emerald Twilight across 2014 and 2024. These records contain option names and compact source/edition/category/class associations, not full sourcebook entries or rules text.
+The builder now reads the existing 5etools v2.42.1 catalog directly. In addition to the 2,659 existing global option records, 4,184 campaign-scoped 5etools option-reference records have been added for Emerald Twilight across 2014 and 2024. These records contain option names and compact source/edition/category/class associations, not full sourcebook entries or rules text.
 
 ## 5e.tools reference integration
 
@@ -101,6 +101,6 @@ The character builder uses the pinned [5etools v2.42.1 release](https://github.c
 
 ## Current 5etools option coverage
 
-No separate 5etools deployment is required. The current builder reads the existing Supabase `rules_entries` catalog. The database contains 2,659 existing global option records and 4,034 additional campaign-scoped 5etools v2.42.1 reference records for Emerald Twilight (6,693 total). The campaign import includes classes, subclasses, backgrounds, species and subraces, feats, spells, class/subclass features, and optional features. Records retain edition and source identifiers and omit full sourcebook rules text.
+No separate 5etools deployment is required. The current builder reads the existing Supabase `rules_entries` catalog. The database contains 2,659 existing global option records and 4,184 additional campaign-scoped 5etools v2.42.1 reference records for Emerald Twilight (6,843 total). The campaign import includes classes, subclasses, backgrounds, species and subraces, feats, spells, class/subclass features, and optional features. Records retain edition and source identifiers and omit full sourcebook rules text.
 
 The builder now uses catalog-driven class, subclass, species, background, feat, spell, feature, and equipment options. Some non-SRD choices still require the GM to verify their source rules and prerequisites in 5etools; this metadata import does not implement every class, species, feat, spell, or multiclass rule automatically.
