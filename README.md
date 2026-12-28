@@ -94,3 +94,7 @@ The seed catalog is open-SRD-only (2014 and 2024). 5e.tools remains linked as a 
 The Rules Compendium and character builder link to the 5e.tools reference library, pinned to the audited v2.42.1 release (2026-12-25). Category-aware links cover classes/subclasses, feats, spells, backgrounds, species, equipment, creatures, conditions, languages, optional rules, vehicles, hazards, and actions.
 
 The 5e.tools repository's software is MIT-licensed; that does not automatically license all game data in its repository. The portal uses 5e.tools for navigation and cross-checking, not for bulk copying proprietary sourcebook data. Global rules content remains limited to SRD 5.1 / SRD 5.2.1, with other campaign options handled as original GM-approved material.
+
+## 5etools reference and SRD catalog
+
+The character builder uses the pinned [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1) as a reference for data structures, edition flags, prerequisites, class features, subclasses, spells, and equipment. The shared Supabase catalog imports only entries marked SRD 5.1 (`srd`) or SRD 5.2.1 (`srd52`), with compact structured metadata rather than full sourcebook descriptions. See [the 5etools integration policy](docs/architecture/5ETOOLS_REFERENCE.md) for provenance, attribution, and refresh procedures.
