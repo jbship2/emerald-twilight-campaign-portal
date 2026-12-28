@@ -1,0 +1,77 @@
+/* Emerald Twilight · shared interface polish
+   Image-ready banner slots can use --banner-image: url("...") on .campaign-banner. */
+:root{
+ --ui-bg:#0e1511;--ui-panel:#17221b;--ui-panel-raised:#1d2a22;--ui-line:#34463a;
+ --ui-ink:#f2f0e4;--ui-muted:#aab6a8;--ui-gold:#d9bc70;--ui-radius:14px;
+ --ui-shadow:0 14px 36px rgba(0,0,0,.16);
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 80% -12%,rgba(73,101,72,.22),transparent 42%),var(--bg,#101713);letter-spacing:.005em}
+:where(h1,h2,h3){letter-spacing:-.018em}
+:where(p){max-width:78ch}
+:where(.layout){grid-template-columns:232px minmax(0,1fr)}
+:where(aside){position:sticky;top:0;height:100vh;overflow-y:auto;z-index:5;background:rgba(14,22,17,.94);backdrop-filter:blur(14px);border-right-color:rgba(173,190,164,.14)}
+:where(main,.wrap){max-width:1320px}
+:where(main){padding-top:30px;padding-bottom:52px}
+:where(.wrap){padding:clamp(14px,2.5vw,30px)}
+:where(.brand){letter-spacing:.015em}
+:where(.panel,.step,.card,.entry,.item,.section,.auth-card){border-radius:var(--ui-radius)}
+:where(.panel,.step,.card,.entry,.item){box-shadow:var(--ui-shadow)}
+:where(.panel,.step){padding:clamp(14px,2vw,20px)}
+:where(.section){margin-block:22px}
+:where(.hero){position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(217,188,112,.18);border-radius:18px;padding:clamp(22px,4vw,38px);background:linear-gradient(115deg,rgba(35,54,40,.96),rgba(23,35,28,.88) 62%,rgba(31,45,35,.78));box-shadow:var(--ui-shadow)}
+:where(.hero) h1{max-width:18ch}
+:where(.hero) p{max-width:65ch}
+:where(.hero)::after{content:"";position:absolute;z-index:-1;right:-5%;top:-55%;width:min(42vw,420px);aspect-ratio:1;border:1px solid rgba(217,188,112,.12);border-radius:50%;box-shadow:0 0 0 34px rgba(217,188,112,.025),0 0 0 72px rgba(217,188,112,.02);pointer-events:none}
+:where(.cards){gap:12px}
+:where(.card,.entry,.item){transition:border-color .16s ease,transform .16s ease,background .16s ease}
+:where(.card:hover,.entry:hover,.item:hover){border-color:rgba(217,188,112,.34)}
+:where(.btn,button.btn){border-radius:9px;padding:9px 13px;min-height:38px;font-weight:600;transition:filter .15s ease,transform .15s ease}
+:where(.btn:hover,button.btn:hover){filter:brightness(1.08)}
+:where(input,select,textarea){border-radius:9px}
+:where(.field){gap:6px}
+:where(.field label){font-weight:600;letter-spacing:.01em}
+:where(.toolbar,.filters,.right){gap:9px}
+:where(.list){gap:9px}
+:where(.status,.notice){border-radius:10px}
+:where(table){border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:10px}
+:where(th,td){padding:9px 11px}
+:where(.steps){gap:7px;overflow-x:auto;padding:3px 0 8px;scrollbar-width:thin}
+:where(.steps span){flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:.78rem}
+:where(.ui-accordion){border:1px solid var(--ui-line);background:linear-gradient(145deg,rgba(29,42,34,.82),rgba(19,29,23,.9));border-radius:var(--ui-radius);overflow:hidden}
+:where(details.ui-accordion){margin:12px 0}
+:where(.ui-accordion > summary){list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;cursor:pointer;color:var(--ui-ink);font-weight:650}
+:where(.ui-accordion > summary::-webkit-details-marker){display:none}
+:where(.ui-accordion > summary)::after{content:"＋";color:var(--ui-gold);font-size:1.1rem;line-height:1;flex:0 0 auto}
+:where(.ui-accordion[open] > summary)::after{content:"−"}
+:where(.ui-accordion > summary:hover){background:rgba(217,188,112,.045)}
+:where(.ui-accordion-body){padding:0 16px 16px}
+:where(.ui-accordion-body > :first-child){margin-top:6px}
+:where(.ui-accordion-body > :last-child){margin-bottom:0}
+:where(.ui-accordion .card){box-shadow:none}
+:where(.ui-accordion .list){margin-top:8px}
+:where(.art-slot){position:relative;display:grid;place-items:center;min-height:150px;aspect-ratio:16/5;overflow:hidden;border:1px solid rgba(217,188,112,.22);border-radius:16px;background:linear-gradient(110deg,rgba(13,22,16,.92),rgba(30,48,34,.56)),var(--banner-image,linear-gradient(135deg,#263b2c,#121b15));background-size:cover;background-position:center;color:var(--ui-muted)}
+:where(.art-slot)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,10,.48),transparent 72%);pointer-events:none}
+:where(.art-slot-content){position:relative;z-index:1;width:100%;padding:clamp(18px,4vw,34px)}
+:where(.art-slot-label){font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ui-gold)}
+:where(.campaign-banner){--banner-image:none}
+:where(.campaign-banner.has-art){background-image:linear-gradient(90deg,rgba(10,17,12,.9),rgba(10,17,12,.25)),var(--banner-image)}
+@media(max-width:820px){
+ :where(.layout){display:block}
+ :where(aside){position:relative;height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--ui-line);padding:14px 16px}
+ :where(.brand){padding:2px 8px 12px}
+ :where(.nav,nav){display:flex;flex-wrap:wrap;gap:5px}
+ :where(.nav a,nav a,nav button){padding:8px 10px;font-size:.88rem}
+ :where(main){padding:18px 14px 36px}
+ :where(.columns){grid-template-columns:1fr}
+ :where(.hero)::after{width:58vw;right:-24%}
+}
+@media(max-width:520px){
+ :where(.right){flex-wrap:wrap;align-items:stretch}
+ :where(.right > .btn){flex:1 1 auto}
+ :where(.toolbar,.filters){display:grid;grid-template-columns:1fr}
+ :where(.hero){padding:20px 17px}
+ :where(.art-slot){aspect-ratio:16/7;min-height:130px}
+ :where(.steps span){font-size:.72rem;padding:5px 9px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:where(*, *::before,*::after){transition:none!important;animation:none!important}}
