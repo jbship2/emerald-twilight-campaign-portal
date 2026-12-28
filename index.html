@@ -131,9 +131,10 @@ function renderShell(content) {
    +navButton("gm","✧","GM controls")
    +'</div></details>';
  }
- const masthead=tab==="overview"&&campaign?'<div class="campaign-masthead"><div class="campaign-masthead-title"><div class="campaign-masthead-kicker">The Who’s in Charge Campaign</div><h1>Emerald Twilight</h1><div class="campaign-masthead-subtitle">✧  Forgotten Realms  ·  Sword Coast  ·  Dalelands  ✧</div></div><div class="campaign-masthead-tools"><span>'+badge(campaign.visibility||"private")+'</span></div></div>':'';
+ const masthead=tab==="overview"&&campaign?'<div class="campaign-masthead" style="'+(campaign.theme?.masthead_image_url?'background-image:linear-gradient(90deg,rgba(7,13,10,.48),rgba(7,13,10,.08)),url(\"'+esc(campaign.theme.masthead_image_url)+'\");background-size:cover;background-position:center 48%;':'')+'"><div class="campaign-masthead-title"><div class="campaign-masthead-kicker">The Who’s in Charge Campaign</div><h1>Emerald Twilight</h1><div class="campaign-masthead-subtitle">✧  Forgotten Realms  ·  Sword Coast  ·  Dalelands  ✧</div></div><div class="campaign-masthead-tools"><span>'+badge(campaign.visibility||"private")+'</span></div></div>':'';
  root.innerHTML=masthead+'<div class="layout"><aside><div class="brand">✦ '+brand+'</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="'+(dm?"DM":"Player")+' campaign navigation">'+navigation+'</nav></aside><main><header><div><div class="eyebrow">'+(dm?"DM workspace":"Player experience")+'</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>'+(dm?"DM-only records, notes, and encounter state are protected by database permissions.":"Only campaign information released to members is available in this player portal.")+'</footer></main></div>';
  document.getElementById("signout").addEventListener("click",async()=>{await supabase.auth.signOut();});
+ const artworkInput=document.getElementById("campaign-artwork-file");if(artworkInput)artworkInput.addEventListener("change",e=>uploadCampaignArtwork(e.target.files?.[0]));
  const creatureTile=document.querySelector("[data-creature-tile]");if(creatureTile)creatureTile.addEventListener("click",()=>{location.href="creature-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
  const rulesModule=document.querySelector("[data-rules-module]");if(rulesModule)rulesModule.addEventListener("click",()=>{location.href="rules-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
  const creatureModule=document.querySelector("[data-creature-module]");if(creatureModule)creatureModule.addEventListener("click",()=>{location.href="creature-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
@@ -167,6 +168,30 @@ function renderDashboardFocus(){
  const readySheets=sheetCharacters.filter(c=>characterSheets.some(s=>s.character_id===c.id)).length;
  return '<section class="section"><h2>At a glance</h2><div class="cards"><article class="card"><span class="eyebrow">Next session</span><h3>'+esc(upcoming?.title||"Nothing scheduled")+'</h3><p class="muted">'+(upcoming?esc(dateText(upcoming.scheduled_at)):"Add a date in Sessions to keep everyone on track.")+'</p><button class="btn secondary" data-tab="sessions">Open sessions</button></article><article class="card"><span class="eyebrow">Character & NPC sheets</span><h3>'+readySheets+' of '+sheetCharacters.length+' ready</h3><p class="muted">'+(sheetCharacters.length-readySheets)+' sheet'+(sheetCharacters.length-readySheets===1?"":"s")+' need attention</p><button class="btn secondary" data-tab="characters">Review sheets</button></article><article class="card"><span class="eyebrow">Last session played</span><h3>'+esc(recent?.title||"No session marked played yet")+'</h3><p class="muted">'+(recent?esc(dateText(recent.scheduled_at)):"Mark a session as played to keep the dashboard current.")+'</p><button class="btn secondary" data-tab="sessions">Open journal</button></article></div></section>';
 }
+
+function renderArtworkPanel(){
+ const current=campaign?.theme?.masthead_image_url||"";
+ return '<section class="artwork-manager"><div><div class="eyebrow">Campaign appearance</div><h2>Campaign banner artwork</h2><p class="muted">Upload a high-resolution JPG, PNG, WebP, or AVIF image. It will become the shared banner for everyone in this campaign.</p>'+(current?'<a class="small" href="'+esc(current)+'" target="_blank" rel="noopener">View current banner image ↗</a>':'<span class="small muted">No custom banner uploaded yet.</span>')+'</div><label class="btn secondary artwork-upload-label" for="campaign-artwork-file">Choose banner image</label><input id="campaign-artwork-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><div id="campaign-artwork-status" class="small muted" role="status"></div></section>';
+}
+async function uploadCampaignArtwork(file){
+ const status=document.getElementById("campaign-artwork-status");
+ if(!isGM()){say("Only the campaign GM can change campaign artwork.","error");return;}
+ if(!file)return;
+ if(!/^image\\/(jpeg|png|webp|avif)$/.test(file.type)){say("Choose a JPG, PNG, WebP, or AVIF image.","error");return;}
+ if(file.size>15*1024*1024){say("The image must be 15 MB or smaller.","error");return;}
+ const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];
+ const path=campaign.id+"/masthead-"+Date.now()+"."+ext;
+ if(status)status.textContent="Uploading image…";
+ const {error:uploadError}=await supabase.storage.from("campaign-artwork").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+ if(uploadError){say("Image upload failed: "+uploadError.message,"error");if(status)status.textContent="Upload failed.";return;}
+ const {data:{publicUrl}}=supabase.storage.from("campaign-artwork").getPublicUrl(path);
+ const theme={...(campaign.theme||{}),masthead_image_url:publicUrl,masthead_image_path:path};
+ const {data,error}=await supabase.from("campaigns").update({theme}).eq("id",campaign.id).select("id,theme").single();
+ if(error){say("Image uploaded, but the campaign setting could not be saved: "+error.message,"error");if(status)status.textContent="Upload succeeded; saving failed.";return;}
+ campaign.theme=data.theme;
+ say("Campaign banner updated. All campaign members will see the new artwork.","success");
+ render();
+}
 function renderOverview() {
  if(!campaign) return renderCampaignChooser();
  const upcoming=sessions.filter(s=>s.status==="planned"&&s.scheduled_at&&new Date(s.scheduled_at)>=new Date()).slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at))[0];
@@ -185,6 +210,7 @@ function renderOverview() {
  '<button class="campaign-tile tile-sessions" data-tab="timeline"><span class="tile-symbol">⌛</span><span class="tile-copy"><strong>Timeline</strong><small>Events across the Realms</small></span></button>'+
  '<button class="campaign-tile tile-rules" data-tab="tools"><span class="tile-symbol">⚙</span><span class="tile-copy"><strong>Resources</strong><small>Campaign tools & references</small></span></button>'+
  '</section>'+
+ (isGM()?renderArtworkPanel():"")+
  '<section class="campaign-bottom-grid">'+
  '<details class="campaign-parchment" open><summary>✥ Campaign Overview</summary><div class="campaign-panel-body"><p>'+esc(campaign.summary||"A sprawling plot across the Sword Coast and Dalelands, where a shadowed power works to forge a new elven realm.")+'</p><div class="campaign-meta-line"><span>Setting</span><strong>Forgotten Realms</strong></div><div class="campaign-meta-line"><span>Region</span><strong>Sword Coast & Dalelands</strong></div><div class="campaign-meta-line"><span>Year</span><strong>1492 DR</strong></div></div></details>'+
  '<details class="campaign-parchment" open><summary>▤ Recent Updates</summary><div class="campaign-panel-body campaign-recent-list">'+(recentPages.length?pageList(recentPages,false):'<p class="muted">No recent campaign records yet.</p>')+'</div></details>'+
@@ -854,7 +880,7 @@ async function acceptInvites(){
 }
 async function loadCampaigns(){
  if(!user)return;
- const {data,error}=await supabase.from("campaigns").select("id,owner_id,title,slug,game_system,summary,visibility,created_at").order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("campaigns").select("id,owner_id,title,slug,game_system,summary,visibility,theme,created_at").order("created_at",{ascending:false});
  if(error){flash="Could not load campaigns: "+error.message;flashKind="error";campaigns=[];return;}
  campaigns=data||[];
  if(campaign && !campaigns.some(c=>c.id===campaign.id))campaign=null;
