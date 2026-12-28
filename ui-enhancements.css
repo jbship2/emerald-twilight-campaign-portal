@@ -315,7 +315,9 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 100%!important}
 
 /* High-resolution campaign banner. */
-.campaign-masthead,.campaign-banner,body.has-site-module-nav .campaign-module-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/emerald-twilight-banner-hq.jpg")!important;background-size:cover!important;background-position:center 48%!important;image-rendering:auto!important}
+.campaign-banner,body.has-site-module-nav .campaign-module-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/emerald-twilight-banner-hq.jpg")!important;background-size:cover!important;background-position:center 48%!important;image-rendering:auto!important}
+/* The campaign masthead uses its campaign-specific uploaded image from inline styles. Do not override it with the bundled default artwork. */
+.campaign-masthead{background-size:cover;background-position:center 48%;image-rendering:auto}
 
 /* GM campaign artwork controls */
 .artwork-manager{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin:1.25rem 0;padding:1.1rem 1.25rem;border:1px solid rgba(211,181,112,.45);border-radius:14px;background:linear-gradient(135deg,rgba(17,37,29,.96),rgba(28,48,38,.92));color:#ead9a9;box-shadow:0 10px 30px rgba(0,0,0,.18)}
