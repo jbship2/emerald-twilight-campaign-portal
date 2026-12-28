@@ -56,3 +56,16 @@ The first dropdown catalog seed contains 270 edition-tagged, open-SRD option rec
 - Character-builder dropdowns read the edition-aware catalog and GM-approved homebrew from Supabase. The selections are saved into the character sheet rather than left as unsaved UI values.
 
 5e.tools remains a cross-reference for broader published option discovery. Non-SRD book options are not bulk-imported; the GM can add campaign-specific records or approve player proposals to make them selectable.
+
+## 5e.tools reference integration
+
+Audited upstream reference: [5etools-mirror-3/5etools-src v2.42.1](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1), released 2026-12-25.
+
+- The Rules Compendium now provides direct category links for classes/subclasses, feats, spells, backgrounds, species/races, equipment, creatures, conditions, languages, optional rules, vehicles, hazards, and actions.
+- Each compatible rules entry offers a category-aware “Cross-check in 5e.tools” link. The character builder footer pins its reference links and release notes to the audited release.
+- The release notes include a fix to the spells page's handling of reprinted classes/subclasses. Our own catalog should likewise keep edition, source, class association, and reprint/supersession relationships explicit rather than infer them from display names.
+- v2.42.1 also includes subclass-copy generation support for homebrew classes; this is a useful future design reference for the campaign's GM homebrew workflow.
+- The upstream repository reports MIT licensing for its software. That license does not automatically license every rules-data record included in the repository. Do not copy non-SRD book text, mechanics datasets, art, or adventure content into this portal. Continue to use SRD 5.1 / 5.2.1 for globally reusable rules, and store only original / GM-approved campaign material beyond that.
+- The 5e.tools source registry record is marked reference-only and pinned to v2.42.1. Update it only after auditing a later release and checking its changelog and data/source boundaries.
+
+The portal intentionally links out to 5e.tools rather than embedding or mirroring its entire application. This keeps our campaign data, player accounts, and GM approvals under our control while giving players a reliable route to the broader reference library.
