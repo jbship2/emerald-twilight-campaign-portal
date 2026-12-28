@@ -87,20 +87,20 @@ The guided character builder now uses the edition-aware SRD catalog for searchab
 
 The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
 
-The seed catalog is open-SRD-only (2014 and 2024). 5e.tools remains linked as a cross-reference for additional published material; non-SRD options must be added by the GM or approved through the campaign homebrew workflow.
+The builder now reads the existing 5etools v2.42.1 catalog directly. In addition to the 2,659 existing global option records, 4,034 campaign-scoped 5etools option-reference records have been added for Emerald Twilight across 2014 and 2024. These records contain option names and compact source/edition/category/class associations, not full sourcebook entries or rules text.
 
 ## 5e.tools reference integration
 
 The Rules Compendium and character builder link to the 5e.tools reference library, pinned to the audited v2.42.1 release (2026-12-25). Category-aware links cover classes/subclasses, feats, spells, backgrounds, species, equipment, creatures, conditions, languages, optional rules, vehicles, hazards, and actions.
 
-The 5e.tools repository's software is MIT-licensed; that does not automatically license all game data in its repository. The portal uses 5e.tools for navigation and cross-checking, not for bulk copying proprietary sourcebook data. Global rules content remains limited to SRD 5.1 / SRD 5.2.1, with other campaign options handled as original GM-approved material.
+The 5e.tools repository's software is MIT-licensed; that does not automatically license all game data in its repository. The portal imports compact option metadata only and does not copy sourcebook descriptions, full rules entries, art, or adventure content. Campaign option records retain their 5etools source identifiers and remain scoped to Emerald Twilight. Review source identifiers and edition compatibility before treating an option as legal for a character.
 
 ## 5etools reference and SRD catalog
 
-The character builder uses the pinned [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1) as a reference for data structures, edition flags, prerequisites, class features, subclasses, spells, and equipment. The shared Supabase catalog imports only entries marked SRD 5.1 (`srd`) or SRD 5.2.1 (`srd52`), with compact structured metadata rather than full sourcebook descriptions. See [the 5etools integration policy](docs/architecture/5ETOOLS_REFERENCE.md) for provenance, attribution, and refresh procedures.
+The character builder uses the pinned [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1) as its sole external character-option reference. It now draws classes, subclasses, species/lineages, backgrounds, feats, spells, class/subclass features, optional features, and equipment choices from the existing Supabase rules catalog with edition filtering. See [the 5etools integration policy](docs/architecture/5ETOOLS_REFERENCE.md) for the catalog breakdown, provenance, and refresh procedure.
 
-## Private reference deployment and full option coverage
+## Current 5etools option coverage
 
-The target architecture is a private, separately hosted 5etools reference instance alongside the portal's native character builder. The portal currently contains 2,659 published SRD 5.1 / SRD 5.2.1 option records; this is not the full set of every published 5e sourcebook option. Non-SRD options become selectable in the portal only when added as original or appropriately authorized campaign entries with structured mechanics and GM approval. The private reference deployment is not yet provisioned.
+No separate 5etools deployment is required. The current builder reads the existing Supabase `rules_entries` catalog. The database contains 2,659 existing global option records and 4,034 additional campaign-scoped 5etools v2.42.1 reference records for Emerald Twilight (6,693 total). The campaign import includes classes, subclasses, backgrounds, species and subraces, feats, spells, class/subclass features, and optional features. Records retain edition and source identifiers and omit full sourcebook rules text.
 
-See [Private 5etools deployment and character-builder integration](docs/architecture/PRIVATE_5ETOOLS_DEPLOYMENT.md) for hosting boundaries, phased implementation, and validation gates.
+The builder now uses catalog-driven class, subclass, species, background, feat, spell, feature, and equipment options. Some non-SRD choices still require the GM to verify their source rules and prerequisites in 5etools; this metadata import does not implement every class, species, feat, spell, or multiclass rule automatically.
