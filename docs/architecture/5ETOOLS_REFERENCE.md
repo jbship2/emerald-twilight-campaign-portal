@@ -27,7 +27,7 @@ The existing global catalog contains **2,659 records**. Its current source-refer
 | SRD 5.2.1 | 33 |
 | **Total** | **2,659** |
 
-The global catalog is therefore not accurately described as SRD-only. It contains compact metadata from the source references listed above, but not full sourcebook descriptions.
+Although source references use PHB, XPHB, DMG, and XDMG identifiers, all 2,659 global records carry CC-BY-4.0 licensing and are part of the SRD 5.1 / SRD 5.2.1 open-content catalog. The source code identifies the upstream 5etools source file; it does not imply that the global records contain non-SRD sourcebook content.
 
 For Emerald Twilight, **4,184 additional campaign-scoped 5etools v2.42.1 option-reference records** were imported and published in the campaign catalog:
 
