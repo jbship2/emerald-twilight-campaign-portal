@@ -75,7 +75,7 @@ Adds a GM-facing rumor and intelligence workspace for rumors, leads, local knowl
 
 The Rules Compendium provides a versioned, data-driven reference library for the 2014 and 2024 rulesets. It separates content from character-builder logic and supports structured mechanics, prerequisites, source provenance, edition compatibility, and GM-approved campaign additions.
 
-- 5e.tools is used as a research and cross-check reference, not as a source for copying or importing proprietary book datasets.
+- 5e.tools is the sole external reference for character-option discovery and cross-checking. D&D Beyond and other third-party catalogs are not used as option sources.
 - The source registry includes SRD 5.1 and SRD 5.2.1 with CC-BY-4.0 attribution metadata.
 - Global rules entries must be published and marked with the open-content license; campaign entries are protected by campaign membership RLS and are managed by the GM.
 - Player-submitted homebrew remains in the existing approval workflow and appears in the compendium only after GM approval.
