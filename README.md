@@ -88,3 +88,7 @@ The guided character builder now uses the edition-aware SRD catalog for searchab
 The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
 
 The seed catalog is open-SRD-only (2014 and 2024). 5e.tools remains linked as a cross-reference for additional published material; non-SRD options must be added by the GM or approved through the campaign homebrew workflow.
+
+## 5etools reference and SRD catalog
+
+The character builder uses the pinned [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1) as a reference for data structures, edition flags, prerequisites, class features, subclasses, spells, and equipment. The shared Supabase catalog imports only entries marked SRD 5.1 (`srd`) or SRD 5.2.1 (`srd52`), with compact structured metadata rather than full sourcebook descriptions. See [the 5etools integration policy](docs/architecture/5ETOOLS_REFERENCE.md) for provenance, attribution, and refresh procedures.
