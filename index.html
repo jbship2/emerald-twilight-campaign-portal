@@ -177,7 +177,7 @@ async function uploadCampaignArtwork(file){
  const status=document.getElementById("campaign-artwork-status");
  if(!isGM()){say("Only the campaign GM can change campaign artwork.","error");return;}
  if(!file)return;
- if(!/^image\\/(jpeg|png|webp|avif)$/.test(file.type)){say("Choose a JPG, PNG, WebP, or AVIF image.","error");return;}
+ if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)){say("Choose a JPG, PNG, WebP, or AVIF image.","error");return;}
  if(file.size>15*1024*1024){say("The image must be 15 MB or smaller.","error");return;}
  const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type];
  const path=campaign.id+"/masthead-"+Date.now()+"."+ext;
