@@ -319,9 +319,3 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 /* The campaign masthead uses its campaign-specific uploaded image from inline styles. Do not override it with the bundled default artwork. */
 .campaign-masthead{background-size:cover;background-position:center 48%;image-rendering:auto}
 
-/* GM campaign artwork controls */
-.artwork-manager{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin:1.25rem 0;padding:1.1rem 1.25rem;border:1px solid rgba(211,181,112,.45);border-radius:14px;background:linear-gradient(135deg,rgba(17,37,29,.96),rgba(28,48,38,.92));color:#ead9a9;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-.artwork-manager h2{margin:.25rem 0;font-family:Georgia,serif;font-size:1.25rem;color:#f2dfae}
-.artwork-manager p{margin:.3rem 0 .5rem;max-width:52rem}
-.artwork-upload-label{white-space:nowrap;cursor:pointer}
-@media(max-width:680px){.artwork-manager{align-items:flex-start;flex-direction:column}.artwork-upload-label{width:100%;text-align:center}}
