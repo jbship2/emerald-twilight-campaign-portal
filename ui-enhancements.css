@@ -83,7 +83,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 
 /* Emerald Twilight campaign identity and sourcebook-inspired dashboard */
 :root{--ui-gold:#e0c27c;--ui-ink:#f5eedc;--ui-line:#56462e}
-.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background:radial-gradient(ellipse at 68% 24%,rgba(239,168,94,.5),transparent 28%),linear-gradient(180deg,rgba(16,27,23,.18),rgba(9,17,14,.9)),linear-gradient(110deg,#182d25 0%,#53634e 28%,#a66b45 54%,#243c3d 77%,#111c19 100%);box-shadow:0 20px 48px rgba(0,0,0,.28)}
+.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background-image:linear-gradient(90deg,rgba(8,16,13,.84),rgba(8,16,13,.26) 64%,rgba(8,16,13,.1)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 20px 48px rgba(0,0,0,.28)}
 .campaign-banner::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.58;background:linear-gradient(145deg,transparent 43%,rgba(8,17,14,.62) 44% 47%,transparent 48%),linear-gradient(35deg,transparent 49%,rgba(11,21,17,.5) 50% 53%,transparent 54%),radial-gradient(ellipse at 72% 88%,rgba(224,194,124,.22),transparent 35%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .campaign-banner::after{content:"";position:absolute;z-index:-1;inset:12px;border:1px solid rgba(235,209,151,.25);border-radius:11px;pointer-events:none}
 .campaign-banner-copy{position:relative;max-width:720px;text-shadow:0 3px 12px rgba(0,0,0,.65)}
@@ -100,12 +100,12 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .tile-copy{display:grid;gap:3px;min-width:0}
 .tile-copy strong{font:clamp(1.2rem,2vw,1.65rem) Georgia,serif;color:#f3e4bd;text-transform:uppercase;letter-spacing:.035em}
 .tile-copy small{color:#d4c8ad;font-size:.82rem}
-.tile-characters{background-image:linear-gradient(110deg,rgba(10,18,14,.88),rgba(17,27,21,.2)),radial-gradient(ellipse at 72% 30%,rgba(153,123,78,.45),transparent 48%),linear-gradient(135deg,#4a4635,#192a22)}
-.tile-world{background-image:linear-gradient(110deg,rgba(10,18,14,.88),rgba(17,27,21,.2)),radial-gradient(ellipse at 75% 30%,rgba(63,115,96,.45),transparent 48%),linear-gradient(135deg,#243c31,#111d19)}
-.tile-maps{background-image:linear-gradient(110deg,rgba(10,18,14,.85),rgba(17,27,21,.2)),radial-gradient(ellipse at 75% 30%,rgba(181,148,91,.42),transparent 48%),linear-gradient(135deg,#5b4a31,#1a2a23)}
-.tile-sessions{background-image:linear-gradient(110deg,rgba(10,18,14,.88),rgba(17,27,21,.2)),radial-gradient(ellipse at 75% 30%,rgba(144,79,47,.48),transparent 48%),linear-gradient(135deg,#503323,#17241d)}
-.tile-rules{background-image:linear-gradient(110deg,rgba(10,18,14,.88),rgba(17,27,21,.2)),radial-gradient(ellipse at 75% 30%,rgba(45,99,107,.5),transparent 48%),linear-gradient(135deg,#1e3e40,#101c1a)}
-.tile-tools{background-image:linear-gradient(110deg,rgba(10,18,14,.88),rgba(17,27,21,.2)),radial-gradient(ellipse at 75% 30%,rgba(130,91,48,.48),transparent 48%),linear-gradient(135deg,#403a2a,#17231c)}
+.tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/portal-characters.svg")}
+.tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/portal-world.svg")}
+.tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/portal-maps.svg")}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-sessions.svg")}
+.tile-rules{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-rules.svg")}
+.tile-tools{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-tools.svg")}
 .campaign-dashboard-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
 .campaign-dashboard-strip .ui-accordion{margin:0}
 .campaign-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
