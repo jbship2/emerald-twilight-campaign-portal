@@ -128,6 +128,7 @@ const backgroundData={
   }
 };
 const classData={
+ "Artificer":{die:8,saves:["con","int"],count:2,choices:["Arcana","History","Investigation","Medicine","Nature","Perception","Sleight of Hand"],primary:["int"],caster:"half"},
  "Barbarian":{die:12,saves:["str","con"],count:2,choices:["Animal Handling","Athletics","Intimidation","Nature","Perception","Survival"],primary:["str"]},
  "Bard":{die:8,saves:["dex","cha"],count:3,choices:skills,primary:["cha"],caster:"full"},
  "Cleric":{die:8,saves:["wis","cha"],count:2,choices:["History","Insight","Medicine","Persuasion","Religion"],primary:["wis"],caster:"full"},
@@ -224,7 +225,7 @@ function render(){
  }
  if(step===2){
   const cd=classData[d.character_class]||null;
-  body=select("character_class","Class · "+(campaign?.ruleset_version||"2024")+" rules",catalogOptions("class",classes),d.character_class||"")+select("subclass","Subclass · selected at level 3",catalogOptions("subclass",[],d.character_class),d.subclass||"")+'<p class="small muted">GM-approved homebrew subclasses: '+esc(approvedOptions("subclass").join(", ")||"None approved yet")+'</p>'+field("level","Character level",d.level||"1","number",'min="1" max="20"')+
+  body=select("character_class","Class · "+(campaign?.ruleset_version||"2024")+" rules",catalogOptions("class",classes),d.character_class||"")+select("subclass","Subclass · selected at level 3",subclassOptions(d.character_class),d.subclass||"")+'<p class="small muted">Subclasses are drawn from 5etools subclass records and subclass-feature metadata. Some sourcebook-derived choices require GM verification before use.</p>'+field("level","Character level",d.level||"1","number",'min="1" max="20"')+
   (cd?'<p class="small">Hit Die: d'+cd.die+' · Saving throws: '+cd.saves.join(", ").toUpperCase()+' · Class skill choices: '+cd.count+' · Primary abilities: '+cd.primary.join("/")+(cd.caster?' · Spell progression: '+cd.caster:'')+'</p>':'')+
   '<p class="small muted">Subclass features and level-up choices are stored in the character record and can be completed with the GM. The app flags options for review rather than silently applying unsupported rule text.</p>';
  }
