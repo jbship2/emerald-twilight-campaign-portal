@@ -22,7 +22,7 @@ function say(msg,kind=""){statusEl.innerHTML=msg?'<div class="notice '+kind+'">'
 function field(name,label,value="",type="text",extra=""){return '<div class="field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></div>'}
 function select(name,label,opts,value=""){return '<div class="field"><label>'+label+'</label><select name="'+name+'"><option value="">Choose…</option>'+opts.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select></div>'}
 function area(name,label,value="",hint=""){return '<div class="field"><label>'+label+'</label><textarea name="'+name+'" placeholder="'+esc(hint)+'">'+esc(value)+'</textarea></div>'}
-function current(){const form=document.getElementById("builder-form");if(!form)return;const f=new FormData(form);for(const [k,v] of f.entries()){if(k.endsWith("[]")){const key=k.slice(0,-2);draft[key]=[...(draft[key]||[]),v]}else draft[k]=v}const multi=form.querySelectorAll('input[type=checkbox]:checked');draft.skills=[...multi].filter(x=>x.name==="skills[]").map(x=>x.value)}
+function current(){const form=document.getElementById("builder-form");if(!form)return;const f=new FormData(form);for(const [k,v] of f.entries()){if(k.endsWith("[]")){const key=k.slice(0,-2);draft[key]=[...(draft[key]||[]),v]}else draft[k]=v}const multi=form.querySelectorAll('input[type=checkbox]:checked');if(multi.length)draft.skills=[...multi].filter(x=>x.name==="skills[]").map(x=>x.value)}
 function render(){
  const d=draft;let body="";
  if(step===0)body='<p class="muted">Start with the character identity. Your progress is saved as a private draft that you can return to.</p>'+field("name","Character name",d.name||"")+field("pronouns","Pronouns (optional)",d.pronouns||"")+field("concept","Character concept",d.concept||"","text");
@@ -38,7 +38,7 @@ function render(){
  document.getElementById("prev").onclick=()=>{current();step=Math.max(0,step-1);render()};
  document.getElementById("save").onclick=async()=>{current();await persist(false)};
  document.getElementById("next").onclick=async()=>{current();if(step===0&&!String(draft.name||"").trim()){say("Enter a character name before continuing.","error");return}if(step<7){step++;render()}else await persist(true)};
- document.getElementById("builder-form").addEventListener("change",()=>{});
+ document.getElementById("builder-form").addEventListener("change",()=>{});\n document.getElementById("homebrew-form").addEventListener("submit",submitHomebrew);\n document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>review(b.dataset.approve,true));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>review(b.dataset.reject,false));
 }
 function homebrewPanel(){
  const gm=role==="gm";
