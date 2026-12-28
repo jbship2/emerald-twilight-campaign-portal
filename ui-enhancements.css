@@ -83,7 +83,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 
 /* Emerald Twilight campaign identity and sourcebook-inspired dashboard */
 :root{--ui-gold:#e0c27c;--ui-ink:#f5eedc;--ui-line:#56462e}
-.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background-image:linear-gradient(90deg,rgba(8,16,13,.84),rgba(8,16,13,.26) 64%,rgba(8,16,13,.1)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 20px 48px rgba(0,0,0,.28)}
+.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background-image:linear-gradient(90deg,rgba(8,16,13,.84),rgba(8,16,13,.26) 64%,rgba(8,16,13,.1)),url("./assets/campaign-panorama.webp");background-size:cover;background-position:center 48%;box-shadow:0 20px 48px rgba(0,0,0,.28)}
 .campaign-banner::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.58;background:linear-gradient(145deg,transparent 43%,rgba(8,17,14,.62) 44% 47%,transparent 48%),linear-gradient(35deg,transparent 49%,rgba(11,21,17,.5) 50% 53%,transparent 54%),radial-gradient(ellipse at 72% 88%,rgba(224,194,124,.22),transparent 35%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .campaign-banner::after{content:"";position:absolute;z-index:-1;inset:12px;border:1px solid rgba(235,209,151,.25);border-radius:11px;pointer-events:none}
 .campaign-banner-copy{position:relative;max-width:720px;text-shadow:0 3px 12px rgba(0,0,0,.65)}
@@ -100,12 +100,12 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .tile-copy{display:grid;gap:3px;min-width:0}
 .tile-copy strong{font:clamp(1.2rem,2vw,1.65rem) Georgia,serif;color:#f3e4bd;text-transform:uppercase;letter-spacing:.035em}
 .tile-copy small{color:#d4c8ad;font-size:.82rem}
-.tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/portal-characters.svg")}
-.tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/portal-world.svg")}
-.tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/portal-maps.svg")}
-.tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-sessions.svg")}
-.tile-rules{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-rules.svg")}
-.tile-tools{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/portal-tools.svg")}
+.tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-rules{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-tools{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
 .campaign-dashboard-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
 .campaign-dashboard-strip .ui-accordion{margin:0}
 .campaign-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -116,7 +116,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 @media(max-width:560px){.campaign-library-grid{grid-template-columns:1fr}.campaign-tile{min-height:112px;padding:14px}.campaign-banner{min-height:220px;padding:25px 18px}.campaign-banner-meta{position:static;margin-top:14px}.campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Reference-matched Emerald Twilight home screen */
-.campaign-masthead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:30px clamp(22px,5vw,76px);overflow:hidden;border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.76),rgba(8,15,12,.12) 70%,rgba(8,15,12,.08)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.campaign-masthead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:30px clamp(22px,5vw,76px);overflow:hidden;border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.76),rgba(8,15,12,.12) 70%,rgba(8,15,12,.08)),url("./assets/campaign-panorama.webp");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .campaign-masthead::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.48);pointer-events:none}
 .campaign-masthead-title{position:relative;z-index:1;text-shadow:0 3px 12px rgba(0,0,0,.85)}
 .campaign-masthead-kicker{font:600 .9rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#e8d5a8}
@@ -124,7 +124,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .campaign-masthead-subtitle{font:600 .82rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#eee0c1}
 .campaign-masthead-tools{position:relative;z-index:1;align-self:flex-start}
 .layout:has(.campaign-library-grid){grid-template-columns:185px minmax(0,1fr);min-height:calc(100vh - 230px);background:#0c1511}
-.layout:has(.campaign-library-grid)>aside{position:relative;background:linear-gradient(180deg,rgba(13,25,19,.97),rgba(10,25,20,.97)),url("./assets/portal-world.svg") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 28px}
+.layout:has(.campaign-library-grid)>aside{position:relative;background:linear-gradient(180deg,rgba(13,25,19,.97),rgba(10,25,20,.97)),url("./assets/campaign-artwork-sprite.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 28px}
 .layout:has(.campaign-library-grid)>aside::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;height:2px;background:linear-gradient(90deg,transparent,#c4a466,transparent)}
 .layout:has(.campaign-library-grid) .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
 .layout:has(.campaign-library-grid) .campaign-chip{background:rgba(8,17,13,.58);border-color:rgba(202,170,104,.35);border-radius:7px;padding:9px;margin-bottom:13px}
@@ -175,7 +175,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 body:not(:has(.campaign-library-grid)){background:radial-gradient(ellipse at 80% -10%,rgba(77,102,75,.22),transparent 38%),#0b1510;color:#efe6cf}
 body:not(:has(.campaign-library-grid)) .wrap{width:100%;max-width:none;margin:0;padding:18px clamp(14px,2vw,28px) 48px}
 body:not(:has(.campaign-library-grid)) .layout{grid-template-columns:185px minmax(0,1fr);min-height:100vh;background:#0c1511}
-body:not(:has(.campaign-library-grid)) .layout>aside{position:relative;min-width:0;background:linear-gradient(180deg,rgba(13,25,19,.98),rgba(10,25,20,.98)),url("./assets/portal-world.svg") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 30px}
+body:not(:has(.campaign-library-grid)) .layout>aside{position:relative;min-width:0;background:linear-gradient(180deg,rgba(13,25,19,.98),rgba(10,25,20,.98)),url("./assets/campaign-artwork-sprite.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 30px}
 body:not(:has(.campaign-library-grid)) .layout>aside .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
 body:not(:has(.campaign-library-grid)) .layout>aside nav{display:grid;gap:3px}
 body:not(:has(.campaign-library-grid)) .layout>aside nav a{font:.9rem Georgia,serif;color:#e2dccb;padding:8px 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap}
@@ -183,14 +183,14 @@ body:not(:has(.campaign-library-grid)) .layout>aside nav a:hover,body:not(:has(.
 body:not(:has(.campaign-library-grid)) .layout>main{max-width:none;width:100%;min-width:0;margin:0;padding:18px clamp(14px,2vw,28px) 42px}
 body:not(:has(.campaign-library-grid)) .wrap>.top,
 body:not(:has(.campaign-library-grid)) .layout>main>header,
-body:not(:has(.campaign-library-grid)) main>header.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:172px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);border:1px solid rgba(224,194,124,.38);border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.82),rgba(8,15,12,.24) 72%,rgba(8,15,12,.12)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+body:not(:has(.campaign-library-grid)) main>header.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:172px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);border:1px solid rgba(224,194,124,.38);border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.82),rgba(8,15,12,.24) 72%,rgba(8,15,12,.12)),url("./assets/campaign-panorama.webp");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 body:not(:has(.campaign-library-grid)) .wrap>.top::after,
 body:not(:has(.campaign-library-grid)) .layout>main>header::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.32);pointer-events:none;z-index:-1}
 body:not(:has(.campaign-library-grid)) .wrap>.top h1,
 body:not(:has(.campaign-library-grid)) .layout>main>header h1{font:700 clamp(2rem,4vw,3.5rem)/1.05 Georgia,serif;text-transform:uppercase;letter-spacing:.025em;color:#f0d99f;text-shadow:0 3px 12px rgba(0,0,0,.85)}
 body:not(:has(.campaign-library-grid)) .wrap>.top .muted,
 body:not(:has(.campaign-library-grid)) .layout>main>header .muted{color:#eee0c1}
-body:not(:has(.campaign-library-grid)) .hero{position:relative;isolation:isolate;display:block;min-height:150px;padding:24px clamp(18px,3vw,32px);margin:10px 0 18px;border:1px solid rgba(224,194,124,.45);border-radius:12px;background-image:linear-gradient(90deg,rgba(8,15,12,.88),rgba(8,15,12,.3)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 55%;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+body:not(:has(.campaign-library-grid)) .hero{position:relative;isolation:isolate;display:block;min-height:150px;padding:24px clamp(18px,3vw,32px);margin:10px 0 18px;border:1px solid rgba(224,194,124,.45);border-radius:12px;background-image:linear-gradient(90deg,rgba(8,15,12,.88),rgba(8,15,12,.3)),url("./assets/campaign-panorama.webp");background-size:cover;background-position:center 55%;box-shadow:0 10px 26px rgba(0,0,0,.25)}
 body:not(:has(.campaign-library-grid)) .hero h1{color:#f0d99f;text-shadow:0 2px 10px #000;line-height:1.12}
 body:not(:has(.campaign-library-grid)) .hero p{color:#f0e6ce;line-height:1.65;max-width:76ch}
 body:not(:has(.campaign-library-grid)) .panel,
@@ -285,15 +285,31 @@ body.has-site-module-nav .field{min-width:0}
 @media(max-width:480px){.site-module-nav{gap:3px;padding:6px}.site-module-nav a{padding:7px 8px;font-size:.76rem}}
 
 /* Campaign artwork: panoramic header and illustrated module navigation. */
-body.has-site-module-nav .campaign-module-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:178px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);overflow:hidden;border:1px solid rgba(224,194,124,.42);border-bottom:3px solid #b99755;border-radius:0 0 12px 12px;background-image:linear-gradient(90deg,rgba(8,15,12,.84),rgba(8,15,12,.34) 68%,rgba(8,15,12,.14)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+body.has-site-module-nav .campaign-module-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:178px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);overflow:hidden;border:1px solid rgba(224,194,124,.42);border-bottom:3px solid #b99755;border-radius:0 0 12px 12px;background-image:linear-gradient(90deg,rgba(8,15,12,.84),rgba(8,15,12,.34) 68%,rgba(8,15,12,.14)),url("./assets/campaign-panorama.webp");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 .site-module-nav a{position:relative;isolation:isolate;overflow:hidden;min-height:40px;background-size:cover;background-position:center 45%;background-repeat:no-repeat;box-shadow:inset 0 0 0 100px rgba(9,19,14,.43)}
 .site-module-nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,16,12,.91),rgba(8,16,12,.56) 70%,rgba(8,16,12,.35))}
 .site-module-nav a>span{position:relative;z-index:1}
-.site-module-nav a.module-art-characters{background-image:url("./assets/portal-characters.svg")}
-.site-module-nav a.module-art-world{background-image:url("./assets/portal-world.svg")}
-.site-module-nav a.module-art-maps{background-image:url("./assets/portal-maps.svg")}
-.site-module-nav a.module-art-sessions{background-image:url("./assets/portal-sessions.svg")}
-.site-module-nav a.module-art-rules{background-image:url("./assets/portal-rules.svg")}
-.site-module-nav a.module-art-tools{background-image:url("./assets/portal-tools.svg")}
+.site-module-nav a.module-art-characters{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-world{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-maps{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-sessions{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-rules{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")}
 .site-module-nav a:hover,.site-module-nav a.active{box-shadow:inset 0 0 0 100px rgba(28,51,35,.15),0 0 0 1px #b99755}
 @media(max-width:760px){body.has-site-module-nav .campaign-module-banner{min-height:142px;margin:-12px -12px 14px;padding:20px 16px}}
+
+/* Actual raster artwork from the approved Emerald Twilight reference images. */
+.campaign-masthead,.campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/campaign-panorama.webp")!important;background-size:cover!important;background-position:center 48%!important}
+.campaign-tile{background-size:cover,cover!important;background-position:center!important}
+.tile-characters{background-image:linear-gradient(90deg,rgba(8,16,12,.72),rgba(8,16,12,.18)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 0%!important}
+.tile-world{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,66.666% 0%!important}
+.tile-maps{background-image:linear-gradient(90deg,rgba(8,16,12,.64),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 66.666%!important}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,100% 0%!important}
+.tile-rules{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 100%!important}
+.tile-tools{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 100%!important}
+.site-module-nav a.module-art-characters{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 0!important}
+.site-module-nav a.module-art-world{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:66.666% 0!important}
+.site-module-nav a.module-art-maps{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:0 66.666%!important}
+.site-module-nav a.module-art-sessions{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:100% 0!important}
+.site-module-nav a.module-art-rules{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:0 100%!important}
+.site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 100%!important}
