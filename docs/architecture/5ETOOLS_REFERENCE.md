@@ -36,7 +36,7 @@ The global Supabase rules catalog now contains SRD 5.1 and SRD 5.2.1 records for
 - Class features, subclass features, and optional features.
 - Weapons, armor, tools, base equipment, and additional SRD items.
 
-The character builder reads the catalog with edition filtering and campaign homebrew approval checks. Class and subclass features are filtered by character class, selected subclass, and character level. Equipment and spell selections are persisted in the character sheet.
+The character builder reads the catalog with edition filtering and campaign homebrew approval checks. Class and subclass features are filtered by character class, selected subclass, and character level; earned class features are preselected for new characters. Spell options are filtered by class using the release's PHB/XPHB spell-source mappings. Long option lists include in-field search filters. Equipment and spell selections are persisted in the character sheet.
 
 ## Refresh procedure
 
