@@ -242,3 +242,20 @@ body:not(:has(.campaign-library-grid)) a{color:#72542a}
  body:not(:has(.campaign-library-grid)) .wrap{padding:12px}
  body:not(:has(.campaign-library-grid)) .panel,body:not(:has(.campaign-library-grid)) .card{padding:13px}
 }
+
+/* Compact, grouped sidebar navigation */
+.layout>aside{min-width:0}
+.layout>aside nav{display:flex;flex-direction:column;align-items:stretch;gap:3px;max-height:calc(100vh - 235px);overflow-y:auto;overflow-x:hidden;padding:2px 1px 12px;scrollbar-width:thin;scrollbar-color:#75613c transparent}
+.layout>aside nav>button{width:100%;min-width:0;text-align:left;display:flex;align-items:center;gap:8px;padding:8px 10px;line-height:1.25;font-size:.86rem;border-radius:7px;white-space:normal}
+.layout>aside nav>button[data-rules-module],.layout>aside nav>button[data-creature-module]{font:inherit;color:#e2dccb;background:transparent;border:1px solid transparent}
+.layout>aside nav>button[data-rules-module]:hover,.layout>aside nav>button[data-creature-module]:hover{background:linear-gradient(90deg,rgba(70,101,68,.9),rgba(31,54,39,.55));border-color:#9b854f;color:#fff0c8}
+.layout>aside nav .nav-group{margin:5px 0 0;border:1px solid rgba(201,168,101,.25);border-radius:7px;background:rgba(6,15,11,.24);overflow:hidden}
+.layout>aside nav .nav-group>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;list-style:none;cursor:pointer;color:#d8c18d;font:600 .78rem Georgia,serif;letter-spacing:.045em}
+.layout>aside nav .nav-group>summary::-webkit-details-marker{display:none}
+.layout>aside nav .nav-group>summary::after{content:"+";font:1rem Georgia,serif;color:#bca36d}
+.layout>aside nav .nav-group[open]>summary::after{content:"−"}
+.layout>aside nav .nav-group-links{display:grid;gap:2px;padding:2px 5px 7px;border-top:1px solid rgba(201,168,101,.16)}
+.layout>aside nav .nav-group-links>button{width:100%;min-width:0;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 8px;line-height:1.25;font-size:.82rem;white-space:normal;border:1px solid transparent;border-radius:6px}
+.layout>aside nav .nav-group-links>button:hover,.layout>aside nav .nav-group-links>button.active{background:linear-gradient(90deg,rgba(70,101,68,.9),rgba(31,54,39,.55));border-color:#9b854f;color:#fff0c8}
+.layout>aside nav .nav-label{display:none}
+@media(max-width:850px){.layout>aside nav{max-height:none;overflow:visible;display:flex;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:visible}.layout>aside nav>button{flex:0 0 auto;width:auto;white-space:nowrap}.layout>aside nav .nav-group{flex:0 0 auto;margin:0}.layout>aside nav .nav-group-links{position:absolute;z-index:20;min-width:210px;background:#102019;border:1px solid #9b854f;box-shadow:0 8px 20px #0008}.layout>aside nav .nav-group-links>button{white-space:normal}}
