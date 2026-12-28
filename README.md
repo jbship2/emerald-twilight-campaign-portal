@@ -78,7 +78,7 @@ The Rules Compendium provides a versioned, data-driven reference library for the
 - 5e.tools is the sole external reference for character-option discovery and cross-checking. D&D Beyond and other third-party catalogs are not used as option sources.
 - The source registry includes SRD 5.1 and SRD 5.2.1 with CC-BY-4.0 attribution metadata.
 - Global rules entries must be published and marked with the open-content license; campaign entries are protected by campaign membership RLS and are managed by the GM.
-- Player-submitted homebrew remains in the existing approval workflow and appears in the compendium only after GM approval.
+- Campaign Homebrew is a standalone portal section for player proposals and GM approval. Approved entries are supplied to applicable Character Builder option lists; the builder does not host the homebrew workshop.
 - See `docs/architecture/MODULAR_RULES_COMPENDIUM.md` for the data model, provenance rules, and access controls.
 
 ## Character builder catalog and save flow
@@ -87,7 +87,7 @@ The guided character builder now uses the edition-aware SRD catalog for searchab
 
 The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
 
-The builder now reads the existing 5etools v2.42.1 catalog directly. In addition to the 2,659 existing global option records, 6,118 campaign-scoped 5etools option-reference records have been added for Emerald Twilight across 2014 and 2024. These records contain option names and compact source/edition/category/class associations, not full sourcebook entries or rules text.
+The builder now reads the existing 5etools v2.42.1 catalog directly. Campaign homebrew is managed separately in `homebrew.html` / `homebrew.js`; approved options flow into compatible builder selectors. In addition to the 2,659 existing global option records, 6,118 campaign-scoped 5etools option-reference records have been added for Emerald Twilight across 2014 and 2024. These records contain option names and compact source/edition/category/class associations, not full sourcebook entries or rules text.
 
 ## 5e.tools reference integration
 
