@@ -176,7 +176,7 @@ function pointCost(n){return ({8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9})[n]??99}
 function pointTotal(s){return Object.values(s).reduce((a,n)=>a+pointCost(n),0)}
 function classSkills(){const d=classData[draft.character_class];return d?d.choices:skills}
 function backgroundUses2024(){const entry=catalogEntry("background",draft.background);return entry?entry.ruleset_version==="2024":campaign?.ruleset_version==="2024"}
-function backgroundSkills(){return backgroundInfo(draft.background).skills||[]};const keys=(m.skillProficiencies||[]).flatMap(x=>Object.keys(x||{}).filter(k=>x[k]===true));return [...new Set(keys.map(k=>k.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\b\w/g,s=>s.toUpperCase()))) ]}
+function backgroundSkills(){return backgroundInfo(draft.background).skills||[]}
 function checkboxes(name,items,selected){return '<div class="checkgrid">'+items.map(x=>'<label class="check"><input type="checkbox" name="'+name+'[]" value="'+esc(x)+'" '+(selected.includes(x)?'checked':'')+'> '+esc(x)+'</label>').join("")+'</div>'}
 function classProficiencyChoices(){const bg=backgroundSkills(),arr=Array.isArray(draft.class_skills)?draft.class_skills:[];return arr.filter(x=>!bg.includes(x))}
 function skillCount(){return classData[draft.character_class]?.count||2}
