@@ -20,7 +20,8 @@ const abilities=[["str","Strength"],["dex","Dexterity"],["con","Constitution"],[
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function say(msg,kind=""){statusEl.innerHTML=msg?'<div class="notice '+kind+'">'+esc(msg)+'</div>':""}
 function field(name,label,value="",type="text",extra=""){return '<div class="field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></div>'}
-function select(name,label,opts,value=""){return '<div class="field"><label>'+label+'</label><select name="'+name+'"><option value="">Choose…</option>'+opts.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select></div>'}
+function approvedOptions(category){return homebrew.filter(x=>x.approval_status==="approved"&&x.category===category).map(x=>x.title)}
+function select(name,label,opts,value=""){const all=[...opts,...(name==="species"?approvedOptions("species"):name==="background"?approvedOptions("background"):[])];return '<div class="field"><label>'+label+'</label><select name="'+name+'"><option value="">Choose…</option>'+all.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select></div>'}
 function area(name,label,value="",hint=""){return '<div class="field"><label>'+label+'</label><textarea name="'+name+'" placeholder="'+esc(hint)+'">'+esc(value)+'</textarea></div>'}
 function current(){const form=document.getElementById("builder-form");if(!form)return;const f=new FormData(form);for(const [k,v] of f.entries()){if(k.endsWith("[]")){const key=k.slice(0,-2);draft[key]=[...(draft[key]||[]),v]}else draft[k]=v}const multi=form.querySelectorAll('input[type=checkbox]:checked');if(multi.length)draft.skills=[...multi].filter(x=>x.name==="skills[]").map(x=>x.value)}
 function render(){
