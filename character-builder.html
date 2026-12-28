@@ -66,11 +66,26 @@ function validateAbilityScores(){
  const bg=backgroundData[draft.background],eligible=bg?.abilities||["str","dex","con","int","wis","cha"],chosen=draft.background_abilities||[];const required=draft.background_bonus_mode==="two"?2:3;if(chosen.length!==required||chosen.some(x=>!eligible.includes(x))||new Set(chosen).size!==chosen.length)return "Choose the correct distinct ability increases from your background."
  return "";
 }
+const fullSlots=[
+ [2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],
+ [4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],
+ [4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]
+];
+const pactProgression=[[1,1],[2,1],[2,2],[2,2],[2,3],[2,3],[2,4],[2,4],[2,5],[2,5],[3,5],[3,5],[3,5],[3,5],[3,5],[3,5],[4,5],[4,5],[4,5],[4,5]];
+const spellAbilities={Bard:"cha",Cleric:"wis",Druid:"wis",Paladin:"cha",Ranger:"wis",Sorcerer:"cha",Warlock:"cha",Wizard:"int"};
+function spellData(){
+ const cl=classData[draft.character_class]||{},level=Math.max(1,Math.min(20,Number(draft.level||1)));
+ if(!cl.caster)return null;
+ if(cl.caster==="pact"){const p=pactProgression[level-1];return {ability:spellAbilities[draft.character_class],slots:[{level:p[1],count:p[0]}],label:"Pact Magic slots (recover on a Short or Long Rest)"}}
+ const casterLevel=cl.caster==="half"?Math.ceil(level/2):level;
+ const row=fullSlots[casterLevel-1]||[];
+ return {ability:spellAbilities[draft.character_class],slots:row.map((n,i)=>({level:i+1,count:n})).filter(x=>x.count>0),label:cl.caster==="half"?"Half-caster progression":"Full-caster progression"};
+}
 function derivedSummary(){
  const s=finalScores(),cl=classData[draft.character_class]||{die:8,saves:[],caster:null},level=Math.max(1,Math.min(20,Number(draft.level||1))),pb=2+Math.floor((level-1)/4),con=mod(s.con),hp=Math.max(1,cl.die+con+(level-1)*(Math.floor(cl.die/2)+1+con));
  let ac=10+mod(s.dex),acLabel="Unarmored AC estimate";if(draft.character_class==="Barbarian"){ac=10+mod(s.dex)+mod(s.con);acLabel="Barbarian Unarmored Defense"}if(draft.character_class==="Monk"){ac=10+mod(s.dex)+mod(s.wis);acLabel="Monk Unarmored Defense"}
  const saves=abilities.map(([k,l])=>l+": "+(mod(s[k])+(cl.saves.includes(k)?pb:0)>=0?"+":"")+(mod(s[k])+(cl.saves.includes(k)?pb:0))).join(" · ");
- return '<div class="item"><strong>Derived preview</strong><p>HP '+hp+' · Proficiency +'+pb+' · Initiative '+(mod(s.dex)>=0?"+":"")+mod(s.dex)+' · '+acLabel+' '+ac+'</p><p>Ability modifiers: '+abilities.map(([k,l])=>l.slice(0,3)+' '+(mod(s[k])>=0?"+":"")+mod(s[k])).join(" · ")+'</p><p class="small">Saving throws: '+esc(saves)+'</p><p class="small muted">HP uses maximum Hit Die at level 1 and average rounded up thereafter. AC assumes no armor or shield; armor, feats, subclass, and class features may change the result.</p></div>'
+ return '<div class="item"><strong>Derived preview</strong><p>HP '+hp+' · Proficiency +'+pb+' · Initiative '+(mod(s.dex)>=0?"+":"")+mod(s.dex)+' · '+acLabel+' '+ac+'</p><p>Ability modifiers: '+abilities.map(([k,l])=>l.slice(0,3)+' '+(mod(s[k])>=0?"+":"")+mod(s[k])).join(" · ")+'</p><p class="small">Saving throws: '+esc(saves)+'</p>'+(spell?'<p class="small">Spellcasting: '+spell.ability.toUpperCase()+' · Save DC '+(8+pb+mod(s[spell.ability]))+' · Spell attack +'+(pb+mod(s[spell.ability]))+'</p><p class="small">Spell slots: '+spell.slots.map(x=>x.count+' × level '+x.level).join(", ")+' · '+spell.label+'</p>':'')+'<p class="small muted">HP uses maximum Hit Die at level 1 and average rounded up thereafter. AC assumes no armor or shield; armor, feats, subclass, and class features may change the result. Spell slots are single-class 2024 estimates; multiclassing and subclass-granted spells are not calculated.</p></div>'
 }
 function render(){
  const d=draft;let body="";
@@ -111,12 +126,12 @@ function render(){
   area("tools","Other tool proficiencies",d.tools||"");
  }
  if(step===5){
-  const cd=classData[draft.character_class]||{},level=Number(draft.level||1);
+  const cd=classData[draft.character_class]||{},level=Number(draft.level||1),spell=spellData();
   body=area("equipment","Starting equipment choices and gear",d.equipment||"","Record the selected class/background package and any GM-approved alternatives.")+
   area("inventory","Inventory and carried gear",d.inventory||"")+
   select("homebrew_feat","GM-approved homebrew feat",approvedOptions("feat"),d.homebrew_feat||"")+select("homebrew_spell","GM-approved homebrew spell",approvedOptions("spell"),d.homebrew_spell||"")+area("spells","Cantrips, prepared spells, and known spells",d.spells||"","List spell names and note prepared/known status.")+
   area("features","Class features, feats, and other traits",d.features||"")+
-  '<p class="small muted">'+(cd.caster?"Spellcasting class: "+esc(draft.character_class)+". Verify cantrips, prepared/known spells, and slots against the current class table for level "+level+".":"This class does not normally gain spellcasting from its base class at level "+level+". Record spellcasting granted by feats, species, or approved homebrew if applicable.")+'</p>';
+  '<p class="small muted">'+(spell?"Spellcasting ability: "+spell.ability.toUpperCase()+". Slots: "+spell.slots.map(x=>x.count+" × level "+x.level).join(", ")+".":"This class does not normally gain spellcasting from its base class. Record spellcasting granted by feats, species, or approved homebrew if applicable.")+'</p>';
  }
  if(step===6)body=area("appearance","Appearance",d.appearance||"")+area("personality","Personality traits",d.personality||"")+area("ideals","Ideals",d.ideals||"")+area("bonds","Bonds",d.bonds||"")+area("flaws","Flaws",d.flaws||"")+area("backstory","Backstory",d.backstory||"");
  if(step===7){
@@ -148,8 +163,8 @@ async function persist(finalize){
  if(!draft.name?.trim()){say("A character needs a name.","error");return}
  const s=finalScores(),cd=classData[draft.character_class]||{saves:[],die:8},pb=2+Math.floor((Number(draft.level||1)-1)/4);
  const allSkills=[...new Set([...(backgroundSkills()),...(String(draft.background_extra_skills||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)),...(draft.class_skills||[])])];
- const payload={schema_version:2,ruleset:campaign.ruleset_version||"2024",builder:{...draft,ability_scores:s,completed_step:step,updated_at:new Date().toISOString()},ability_scores:s,ability_modifiers:Object.fromEntries(abilities.map(([k])=>[k,mod(s[k])])),
- proficiency_bonus:pb,hit_points:{maximum:Math.max(1,cd.die+mod(s.con)+(Number(draft.level||1)-1)*(Math.floor(cd.die/2)+1+mod(s.con))),current:Math.max(1,cd.die+mod(s.con)+(Number(draft.level||1)-1)*(Math.floor(cd.die/2)+1+mod(s.con)))},
+ const spell=spellData(),payload={schema_version:2,ruleset:campaign.ruleset_version||"2024",builder:{...draft,ability_scores:s,completed_step:step,updated_at:new Date().toISOString()},ability_scores:s,ability_modifiers:Object.fromEntries(abilities.map(([k])=>[k,mod(s[k])])),
+ proficiency_bonus:pb,spellcasting_ability:spell?.ability||null,spell_save_dc:spell?8+pb+mod(s[spell.ability]):null,spell_attack_bonus:spell?pb+mod(s[spell.ability]):null,spell_slots:spell?.slots||[],hit_points:{maximum:Math.max(1,cd.die+mod(s.con)+(Number(draft.level||1)-1)*(Math.floor(cd.die/2)+1+mod(s.con))),current:Math.max(1,cd.die+mod(s.con)+(Number(draft.level||1)-1)*(Math.floor(cd.die/2)+1+mod(s.con)))},
  armor_class:10+mod(s.dex)+(draft.character_class==="Barbarian"?mod(s.con):draft.character_class==="Monk"?mod(s.wis):0),speed:Number(draft.speed||30),
  saving_throws:cd.saves,skills:allSkills,languages:["Common",draft.language1,draft.language2].filter(Boolean),
  features:[...String(draft.features||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),...(draft.homebrew_feat?[draft.homebrew_feat]:[])],inventory:[...String(draft.equipment||"").split(/\r?\n/),...String(draft.inventory||"").split(/\r?\n/)].map(x=>x.trim()).filter(Boolean),
