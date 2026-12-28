@@ -98,3 +98,9 @@ The 5e.tools repository's software is MIT-licensed; that does not automatically 
 ## 5etools reference and SRD catalog
 
 The character builder uses the pinned [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1) as a reference for data structures, edition flags, prerequisites, class features, subclasses, spells, and equipment. The shared Supabase catalog imports only entries marked SRD 5.1 (`srd`) or SRD 5.2.1 (`srd52`), with compact structured metadata rather than full sourcebook descriptions. See [the 5etools integration policy](docs/architecture/5ETOOLS_REFERENCE.md) for provenance, attribution, and refresh procedures.
+
+## Private reference deployment and full option coverage
+
+The target architecture is a private, separately hosted 5etools reference instance alongside the portal's native character builder. The portal currently contains 2,659 published SRD 5.1 / SRD 5.2.1 option records; this is not the full set of every published 5e sourcebook option. Non-SRD options become selectable in the portal only when added as original or appropriately authorized campaign entries with structured mechanics and GM approval. The private reference deployment is not yet provisioned.
+
+See [Private 5etools deployment and character-builder integration](docs/architecture/PRIVATE_5ETOOLS_DEPLOYMENT.md) for hosting boundaries, phased implementation, and validation gates.
