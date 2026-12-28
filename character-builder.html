@@ -16,6 +16,19 @@ let user,role,campaign,character=null,step=0,homebrew=[],ownedCharacters=[],draf
 const steps=["Identity","Origins","Class","Abilities","Training","Equipment & spells","Story","Review"];
 const species=["Aasimar","Dragonborn","Dwarf","Elf","Gnome","Goliath","Halfling","Human","Orc","Tiefling"];
 const classes=["Barbarian","Bard","Cleric","Druid","Fighter","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock","Wizard"];
+const speciesData={
+ "Aasimar":{size:"Medium",speed:30,traits:"Celestial Resistance; Darkvision; Healing Hands; Light Bearer; Celestial Revelation"},
+ "Dragonborn":{size:"Medium",speed:30,traits:"Draconic Ancestry; Breath Weapon; Damage Resistance; Darkvision; Draconic Flight (level 5)"},
+ "Dwarf":{size:"Medium",speed:30,traits:"Darkvision; Dwarven Resilience; Dwarven Toughness; Stonecunning"},
+ "Elf":{size:"Medium",speed:30,traits:"Darkvision; Elven Lineage; Fey Ancestry; Keen Senses; Trance"},
+ "Gnome":{size:"Small",speed:30,traits:"Darkvision; Gnomish Cunning"},
+ "Goliath":{size:"Medium",speed:35,traits:"Giant Ancestry; Large Form; Powerful Build"},
+ "Halfling":{size:"Small",speed:30,traits:"Brave; Halfling Nimbleness; Luck; Naturally Stealthy"},
+ "Human":{size:"Medium",speed:30,traits:"Resourceful; Skillful; Versatile"},
+ "Orc":{size:"Medium",speed:30,traits:"Adrenaline Rush; Darkvision; Relentless Endurance"},
+ "Tiefling":{size:"Medium",speed:30,traits:"Darkvision; Otherworldly Presence; Fiendish Legacy"}
+};
+const srdSubclasses={"Barbarian":["Berserker"],"Bard":["Lore"],"Cleric":["Life"],"Druid":["Land"],"Fighter":["Champion"],"Monk":["Open Hand"],"Paladin":["Devotion"],"Ranger":["Hunter"],"Rogue":["Thief"],"Sorcerer":["Draconic Sorcery"],"Warlock":["Fiend"],"Wizard":["Evoker"]};
 const backgrounds=["Acolyte","Artisan","Charlatan","Criminal","Entertainer","Farmer","Guard","Guide","Hermit","Merchant","Noble","Sage","Sailor","Scribe","Soldier","Wayfarer"];
 const abilities=[["str","Strength"],["dex","Dexterity"],["con","Constitution"],["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]];
 const skills=["Acrobatics","Animal Handling","Arcana","Athletics","Deception","History","Insight","Intimidation","Investigation","Medicine","Nature","Perception","Performance","Persuasion","Religion","Sleight of Hand","Stealth","Survival"];
@@ -102,7 +115,7 @@ function render(){
  }
  if(step===2){
   const cd=classData[d.character_class]||null;
-  body=select("character_class","Class · 2024 rules",classes,d.character_class||"")+field("subclass","Subclass (usually selected at level 3)",d.subclass||"")+'<p class="small muted">GM-approved homebrew subclasses: '+esc(approvedOptions("subclass").join(", ")||"None approved yet")+'</p>'+field("level","Character level",d.level||"1","number",'min="1" max="20"')+
+  body=select("character_class","Class · 2024 rules",classes,d.character_class||"")+select("subclass","Subclass · selected at level 3",srdSubclasses[d.character_class]||[],d.subclass||"")+'<p class="small muted">GM-approved homebrew subclasses: '+esc(approvedOptions("subclass").join(", ")||"None approved yet")+'</p>'+field("level","Character level",d.level||"1","number",'min="1" max="20"')+
   (cd?'<p class="small">Hit Die: d'+cd.die+' · Saving throws: '+cd.saves.join(", ").toUpperCase()+' · Class skill choices: '+cd.count+' · Primary abilities: '+cd.primary.join("/")+(cd.caster?' · Spell progression: '+cd.caster:'')+'</p>':'')+
   '<p class="small muted">Subclass features and level-up choices are stored in the character record and can be completed with the GM. The app flags options for review rather than silently applying unsupported rule text.</p>';
  }
@@ -147,14 +160,14 @@ function render(){
  document.querySelectorAll("[data-resume]").forEach(b=>b.onclick=()=>location.href="character-builder.html?campaign="+encodeURIComponent(campaignId)+"&character="+encodeURIComponent(b.dataset.resume));
  const standard=document.getElementById("standard-array");if(standard)standard.onclick=()=>{draft.ability_method="Standard array";const vals={str:15,dex:14,con:13,int:12,wis:10,cha:8};Object.entries(vals).forEach(([k,v])=>draft["ability_"+k]=v);render()};
  const roll=document.getElementById("roll-scores");if(roll)roll.onclick=()=>{draft.ability_method="Rolled";const nums=Array.from({length:6},()=>{const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return r[0]+r[1]+r[2]});abilities.forEach(([k],i)=>draft["ability_"+k]=nums[i]);render()};
- const form=document.getElementById("builder-form");form.addEventListener("change",(e)=>{if(["background","character_class","language1"].includes(e.target.name)){current();if(e.target.name==="background"){draft.background_abilities=[];[0,1,2].forEach(i=>delete draft["background_ability_"+i])}if(e.target.name==="character_class")draft.class_skills=[];render();return}const f=new FormData(form);if(step===1){draft.background=String(f.get("background")||draft.background||"");draft.background_bonus_mode=String(f.get("background_bonus_mode")||"two");draft.background_abilities=[0,1,2].map(i=>String(f.get("background_ability_"+i)||"").split(":")[0]).filter(Boolean)}if(step===3){const s={};abilities.forEach(([k])=>s[k]=Number(f.get("ability_"+k)));document.getElementById("point-total").textContent="Point-buy cost: "+pointTotal(s)+" / 27"}});
+ const form=document.getElementById("builder-form");form.addEventListener("change",(e)=>{if(["background","character_class","language1","species"].includes(e.target.name)){current();if(e.target.name==="background"){draft.background_abilities=[];[0,1,2].forEach(i=>delete draft["background_ability_"+i])}if(e.target.name==="character_class")draft.class_skills=[];if(e.target.name==="species"){const sd=speciesData[draft.species];if(sd){draft.size=sd.size;draft.speed=sd.speed;if(!draft.species_traits)draft.species_traits=sd.traits}}render();return}const f=new FormData(form);if(step===1){draft.background=String(f.get("background")||draft.background||"");draft.background_bonus_mode=String(f.get("background_bonus_mode")||"two");draft.background_abilities=[0,1,2].map(i=>String(f.get("background_ability_"+i)||"").split(":")[0]).filter(Boolean)}if(step===3){const s={};abilities.forEach(([k])=>s[k]=Number(f.get("ability_"+k)));document.getElementById("point-total").textContent="Point-buy cost: "+pointTotal(s)+" / 27"}});
  document.getElementById("homebrew-form").addEventListener("submit",submitHomebrew);
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>review(b.dataset.approve,true));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>review(b.dataset.reject,false));
 }
 function validateStep(){
  if(step===0&&!String(draft.name||"").trim())return "Enter a character name before continuing.";
  if(step===1){if(!draft.species)return "Choose a species.";if(!draft.background)return "Choose a background.";const bg=backgroundData[draft.background];const selected=[0,1,2].map(i=>String(draft["background_ability_"+i]||"").split(":")[0]).filter(Boolean);draft.background_abilities=selected;const eligible=bg?.abilities||["str","dex","con","int","wis","cha"];if(draft.background_bonus_mode==="two"&&selected.length!==2)return "Choose two different eligible abilities for the +2 and +1 increases.";if(draft.background_bonus_mode==="three"&&selected.length!==3)return "Choose three eligible abilities for +1 each.";if(selected.some(x=>!eligible.includes(x))||new Set(selected).size!==selected.length)return "Choose different eligible abilities for the background increases."}
- if(step===2){if(!draft.character_class)return "Choose a class.";const l=Number(draft.level||1);if(!Number.isInteger(l)||l<1||l>20)return "Character level must be from 1 to 20."}
+ if(step===2){if(!draft.character_class)return "Choose a class.";const l=Number(draft.level||1);if(!Number.isInteger(l)||l<1||l>20)return "Character level must be from 1 to 20.";const allowed=[...(srdSubclasses[draft.character_class]||[]),...approvedOptions("subclass")];if(draft.subclass&&l<3)return "A subclass is normally selected at level 3.";if(draft.subclass&&!allowed.includes(draft.subclass))return "That subclass is not in the approved campaign options. Submit it through Homebrew Workshop and wait for GM approval.";if(l>=3&&!draft.subclass)return "Choose a subclass for a character starting at level 3 or higher."}
  if(step===3){const err=validateAbilityScores();if(err)return err}
  if(step===4){const chosen=classProficiencyChoices();if(chosen.length!==skillCount())return "Choose exactly "+skillCount()+" class skill proficiencies.";if(!draft.language1||!draft.language2)return "Choose two additional languages.";if(draft.language1===draft.language2)return "Choose two different additional languages."}
  return "";
