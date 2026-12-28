@@ -153,10 +153,10 @@ function render(){
 }
 function validateStep(){
  if(step===0&&!String(draft.name||"").trim())return "Enter a character name before continuing.";
- if(step===1){const bg=backgroundData[draft.background];const selected=[0,1,2].map(i=>String(draft["background_ability_"+i]||"").split(":")[0]).filter(Boolean);draft.background_abilities=selected;const eligible=bg?.abilities||["str","dex","con","int","wis","cha"];if(draft.background_bonus_mode==="two"&&selected.length!==2)return "Choose two different eligible abilities for the +2 and +1 increases.";if(draft.background_bonus_mode==="three"&&selected.length!==3)return "Choose three eligible abilities for +1 each.";if(selected.some(x=>!eligible.includes(x))||new Set(selected).size!==selected.length)return "Choose different eligible abilities for the background increases."}
+ if(step===1){if(!draft.species)return "Choose a species.";if(!draft.background)return "Choose a background.";const bg=backgroundData[draft.background];const selected=[0,1,2].map(i=>String(draft["background_ability_"+i]||"").split(":")[0]).filter(Boolean);draft.background_abilities=selected;const eligible=bg?.abilities||["str","dex","con","int","wis","cha"];if(draft.background_bonus_mode==="two"&&selected.length!==2)return "Choose two different eligible abilities for the +2 and +1 increases.";if(draft.background_bonus_mode==="three"&&selected.length!==3)return "Choose three eligible abilities for +1 each.";if(selected.some(x=>!eligible.includes(x))||new Set(selected).size!==selected.length)return "Choose different eligible abilities for the background increases."}
  if(step===2){if(!draft.character_class)return "Choose a class.";const l=Number(draft.level||1);if(!Number.isInteger(l)||l<1||l>20)return "Character level must be from 1 to 20."}
  if(step===3){const err=validateAbilityScores();if(err)return err}
- if(step===4){const chosen=classProficiencyChoices();if(chosen.length!==skillCount())return "Choose exactly "+skillCount()+" class skill proficiencies.";if(draft.language1&&draft.language1===draft.language2)return "Choose two different additional languages."}
+ if(step===4){const chosen=classProficiencyChoices();if(chosen.length!==skillCount())return "Choose exactly "+skillCount()+" class skill proficiencies.";if(!draft.language1||!draft.language2)return "Choose two additional languages.";if(draft.language1===draft.language2)return "Choose two different additional languages."}
  return "";
 }
 async function persist(finalize){
