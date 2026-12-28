@@ -949,7 +949,7 @@ async function createCreatureLink(e){
 }
 async function createCalendarEvent(e){
  e.preventDefault();if(!isGM())return;const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),year=Number(f.get("world_year")),month=String(f.get("world_month")||""),day=Number(f.get("world_day")),festival=String(f.get("world_festival")||"")||null,worldTime=String(f.get("world_time")||"").trim(),rawCampaignDay=String(f.get("campaign_day_number")||"").trim(),campaignDay=rawCampaignDay?Number(rawCampaignDay):null;
- if(!title||!Number.isInteger(year)||year<1||(!festival&&(!month||!Number.isInteger(day)||day<1||day>30))||(festival&&month&&day)){say("Enter a valid Harptos date: month and day, or a festival day, with a DR year.","error");return;}
+ if(!title||!Number.isInteger(year)||year<1||(!festival&&(!month||!Number.isInteger(day)||day<1||day>30))){say("Enter a valid Harptos date: month and day, or a festival day, with a DR year.","error");return;}
  const {error}=await supabase.from("calendar_events").insert({campaign_id:campaign.id,title,description:String(f.get("description")||"").trim(),starts_at:new Date().toISOString(),event_kind:String(f.get("event_kind")||"story"),visibility:String(f.get("visibility")||"gm"),world_page_id:String(f.get("world_page_id")||"")||null,world_year:year,world_month:festival?null:month,world_day:festival?null:day,world_festival:festival,world_time:worldTime||null,campaign_day_number:campaignDay,created_by:user.id});
  if(error){say("Could not add timeline event: "+error.message,"error");return;}
  await loadCampaignData();tab="timeline";say("Timeline event added using the in-world Calendar of Harptos.","success");
