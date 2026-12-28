@@ -266,13 +266,18 @@ function render(){
   body='<div class="item"><h3>'+esc(d.name||"Unnamed character")+'</h3><p class="muted">'+esc([d.species,d.character_class,d.background,"Level "+(d.level||1)].filter(Boolean).join(" · "))+'</p><p>'+esc(d.concept||"")+'</p><p><strong>Ability scores:</strong> '+abilities.map(([k,l])=>l.slice(0,3)+" "+s[k]).join(" · ")+'</p><p><strong>Saving throws:</strong> '+esc(cd.saves.map(k=>k.toUpperCase()).join(", "))+'</p><p><strong>Skills:</strong> '+esc(allSkills.join(", "))+'</p><p><strong>Languages:</strong> Common, '+esc([d.language1,d.language2].filter(Boolean).join(", "))+'</p><p><strong>Origin feat:</strong> '+esc(backgroundData[d.background]?.feat||"GM review / background-specific")+'</p><p><strong>Feats:</strong> '+esc([...(backgroundData[d.background]?.feat?[backgroundData[d.background].feat]:[]),...(Array.isArray(d.feats)?d.feats:[])].join(", ")||"None recorded")+'</p><p><strong>Class features:</strong> '+esc([...(Array.isArray(d.class_features)?d.class_features:[]),...(Array.isArray(d.optional_features)?d.optional_features:[])].join(", ")||"None selected")+'</p><p><strong>Equipment:</strong> '+esc([d.starting_weapon,d.armor_choice,d.tool_choice,d.equipment_pack,d.starting_equipment_item,d.equipment].filter(Boolean).join(" · ")||"Not entered")+'</p><p><strong>Spells:</strong> '+esc([...(Array.isArray(d.selected_spells)?d.selected_spells:[]),d.spells].filter(Boolean).join(", ")||"None recorded")+'</p><p><strong>Story:</strong> '+esc(d.backstory||"Not entered")+'</p>'+derivedSummary()+'</div><p class="small muted">Finalize shares the character with campaign members. You can continue editing your character afterward. GM review is still required for non-SRD options and campaign-specific choices.</p>';
  }
  const controls='<div class="actions"><button type="button" id="prev" class="btn secondary" '+(step===0?"disabled":"")+'>← Back</button><div class="right"><button type="button" id="save" class="btn secondary">Save draft</button><button type="button" id="next" class="btn">'+(step===7?"Finalize character":"Continue →")+'</button></div></div>';
- app.innerHTML='<section class="panel"><h2>Your characters</h2><div class="list">'+(ownedCharacters.length?ownedCharacters.map(c=>'<article class="item"><div class="right"><strong>'+esc(c.name)+'</strong><span class="muted small">'+esc(c.ancestry||"Species not set")+' · '+esc(c.character_class||"Class not set")+' · '+esc(c.visibility)+'</span><button class="btn secondary" data-resume="'+c.id+'">Resume / edit</button></div></article>').join(""):'<p class="muted small">No saved characters yet. Your first draft will appear here.</p>')+'</div></section>'+
+ app.innerHTML='<section class="panel"><div class="right" style="justify-content:space-between"><h2>Your characters</h2><div class="right"><input id="character-import-file" type="file" accept=".json,application/json" class="hidden"><button type="button" id="import-character" class="btn secondary">Import JSON</button></div></div><p class="small muted">Export a character to keep a portable JSON backup. Import creates a new character in this campaign; it does not overwrite an existing character.</p><div class="list">'+(ownedCharacters.length?ownedCharacters.map(c=>'<article class="item"><div class="right"><strong>'+esc(c.name)+'</strong><span class="muted small">'+esc(c.ancestry||"Species not set")+' · '+esc(c.character_class||"Class not set")+' · '+esc(c.visibility)+'</span><button class="btn secondary" data-resume="'+c.id+'">Resume / edit</button><button class="btn secondary" data-export="'+c.id+'">Export JSON</button><button class="btn secondary" data-delete="'+c.id+'">Delete</button></div></article>').join(""):'<p class="muted small">No saved characters yet. Your first draft will appear here.</p>')+'</div></section>'+
  '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'active':'')+'">'+(i+1)+'. '+s+'</span>').join("")+'</div><section class="step"><div class="eyebrow">Step '+(step+1)+' of '+steps.length+'</div><h2>'+steps[step]+'</h2><form id="builder-form">'+body+'</form>'+controls+'</section>'+homebrewPanel();
  app.querySelectorAll("[data-option-filter]").forEach(input=>{const target=document.getElementById(input.dataset.optionFilter);if(!target)return;input.addEventListener("input",()=>{const term=input.value.trim().toLowerCase();[...target.options].forEach((option,index)=>{if(!target.multiple&&index===0){option.hidden=false;return}option.hidden=!!term&&!option.textContent.toLowerCase().includes(term)})})});
  document.getElementById("prev").onclick=()=>{current();step=Math.max(0,step-1);render()};
  document.getElementById("save").onclick=async()=>{current();await persist(false)};
  document.getElementById("next").onclick=async()=>{current();const err=validateStep();if(err){say(err,"error");return}if(step<7){step++;render()}else await persist(true)};
  document.querySelectorAll("[data-resume]").forEach(b=>b.onclick=()=>location.href="character-builder.html?campaign="+encodeURIComponent(campaignId)+"&character="+encodeURIComponent(b.dataset.resume));
+ document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>exportCharacter(b.dataset.export));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteCharacter(b.dataset.delete));
+ const importButton=document.getElementById("import-character"),importInput=document.getElementById("character-import-file");
+ importButton.onclick=()=>importInput.click();
+ importInput.onchange=async()=>{const file=importInput.files?.[0];if(file)await importCharacterFile(file);importInput.value="";};
  const standard=document.getElementById("standard-array");if(standard)standard.onclick=()=>{draft.ability_method="Standard array";const vals={str:15,dex:14,con:13,int:12,wis:10,cha:8};Object.entries(vals).forEach(([k,v])=>draft["ability_"+k]=v);render()};
  const roll=document.getElementById("roll-scores");if(roll)roll.onclick=()=>{draft.ability_method="Rolled";const nums=Array.from({length:6},()=>{const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return r[0]+r[1]+r[2]});abilities.forEach(([k],i)=>draft["ability_"+k]=nums[i]);render()};
  const form=document.getElementById("builder-form");form.addEventListener("change",(e)=>{if(["background","character_class","language1","species"].includes(e.target.name)){current();if(e.target.name==="background"){draft.background_abilities=[];[0,1,2].forEach(i=>delete draft["background_ability_"+i])}if(e.target.name==="character_class"){draft.class_skills=[];draft.subclass=""}if(e.target.name==="species"){draft.subrace="";const sd=speciesData[draft.species];if(sd){draft.size=sd.size;draft.speed=sd.speed;draft.species_traits=sd.traits}}render();return}const f=new FormData(form);if(step===1){draft.background=String(f.get("background")||draft.background||"");draft.background_bonus_mode=String(f.get("background_bonus_mode")||"two");draft.background_abilities=[0,1,2].map(i=>String(f.get("background_ability_"+i)||"").split(":")[0]).filter(Boolean)}if(step===3){const s={};abilities.forEach(([k])=>s[k]=Number(f.get("ability_"+k)));document.getElementById("point-total").textContent="Point-buy cost: "+pointTotal(s)+" / 27"}});
@@ -318,6 +323,46 @@ async function persist(finalize){try{
  await loadOwnedCharacters();render();say(finalize?"Character finalized and shared with campaign members.":"Draft saved. You can return and continue building this character.","success");
 }catch(e){say("Unexpected save error: "+(e?.message||String(e)),"error")}}
 async function loadOwnedCharacters(){const {data,error}=await db.from("characters").select("id,name,ancestry,character_class,level,visibility,updated_at,created_by,owner_user_id").eq("campaign_id",campaignId).or("owner_user_id.eq."+user.id+",created_by.eq."+user.id).order("updated_at",{ascending:false});if(error){ownedCharacters=[];return}ownedCharacters=data||[]}
+async function exportCharacter(id){
+ try{
+  const {data:row,error}=await db.from("characters").select("id,name,ancestry,character_class,level,short_bio,visibility").eq("id",id).eq("campaign_id",campaignId).single();
+  if(error||!row){say("Could not load character details for export: "+(error?.message||"not found"),"error");return}
+  const {data:sheet,error:sheetError}=await db.from("character_sheets").select("sheet_data").eq("character_id",id).eq("campaign_id",campaignId).single();
+  if(sheetError||!sheet?.sheet_data){say("Could not load the character sheet for export: "+(sheetError?.message||"sheet not found"),"error");return}
+  const bundle={format:"emerald-twilight-character",format_version:1,exported_at:new Date().toISOString(),campaign_title:campaign.title,character:row,sheet_data:sheet.sheet_data};
+  const blob=new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=(String(row.name||"character").trim().replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"character")+".json";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  say("Character exported as a JSON backup.","success");
+ }catch(e){say("Export failed: "+(e?.message||String(e)),"error")}
+}
+async function deleteCharacter(id){
+ const item=ownedCharacters.find(x=>x.id===id);if(!item)return;
+ if(!confirm('Permanently delete "'+item.name+'" and its saved character sheet? This cannot be undone.'))return;
+ const {error}=await db.from("characters").delete().eq("id",id).eq("campaign_id",campaignId);
+ if(error){say("Character could not be deleted: "+error.message,"error");return}
+ if(character?.id===id){character=null;characterId=null;draft={};step=0;history.replaceState({},"","character-builder.html?campaign="+encodeURIComponent(campaignId))}
+ await loadOwnedCharacters();render();say("Character deleted.","success");
+}
+async function importCharacterFile(file){
+ if(file.size>2*1024*1024){say("Import file is too large. Character JSON files must be 2 MB or smaller.","error");return}
+ try{
+  const bundle=JSON.parse(await file.text());
+  if(bundle?.format!=="emerald-twilight-character"||bundle?.format_version!==1||!bundle?.sheet_data?.builder||typeof bundle.sheet_data.builder!=="object"){say("This is not a supported Emerald Twilight character export.","error");return}
+  const imported={...bundle.sheet_data.builder};
+  if(!String(imported.name||bundle.character?.name||"").trim()){say("The imported character does not contain a name.","error");return}
+  imported.name=String(imported.name||bundle.character.name).trim();
+  if(!imported.species&&bundle.character?.ancestry)imported.species=bundle.character.ancestry;
+  if(!imported.character_class&&bundle.character?.character_class)imported.character_class=bundle.character.character_class;
+  if(!imported.level)imported.level=String(bundle.character?.level||1);
+  character=null;characterId=null;draft=imported;
+  step=Math.max(0,Math.min(7,Number(imported.completed_step||0)));
+  history.replaceState({},"","character-builder.html?campaign="+encodeURIComponent(campaignId));
+  render();
+  await persist(false);
+ }catch(e){say("Import failed. Check that the file is valid JSON and came from an Emerald Twilight character export. "+(e?.message||""),"error")}
+}
 function homebrewPanel(){
  const gm=role==="gm";
  return '<section class="panel"><h2>Homebrew workshop</h2><p class="muted small">Players can propose campaign-specific options. They remain pending until the GM approves them. Approved content is visible to campaign members.</p><form id="homebrew-form"><div class="grid">'+field("hb_title","Proposed content name")+'<div class="field"><label>Category</label>'+options("hb_category",["species","subclass","background","feat","spell","equipment","weapon","armor","feature","rule","other"])+'</div><div class="field"><label>Rules compatibility</label>'+options("hb_ruleset",["2024","2014-compatible","campaign-specific"],"2024")+'</div></div>'+field("hb_summary","Short description")+area("hb_content","Proposed mechanics / details","")+'<button class="btn">Submit for GM review</button></form><div class="list" style="margin-top:12px">'+homebrew.map(h=>'<article class="item"><div class="right"><h3>'+esc(h.title)+'</h3><span class="muted small">'+esc(h.category)+' · '+esc(h.ruleset)+' · '+esc(h.approval_status)+'</span></div><p>'+esc(h.summary)+'</p>'+(gm&&h.approval_status==="pending"?'<div class="field"><label>GM review notes</label><input data-review-note="'+h.id+'" placeholder="Optional notes"></div><div class="right"><button type="button" class="btn" data-approve="'+h.id+'">Approve</button><button type="button" class="btn secondary" data-reject="'+h.id+'">Reject</button></div>':"")+'</article>').join("")+'</div></section>'
