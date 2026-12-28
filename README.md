@@ -88,3 +88,9 @@ The guided character builder now uses the edition-aware SRD catalog for searchab
 The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
 
 The seed catalog is open-SRD-only (2014 and 2024). 5e.tools remains linked as a cross-reference for additional published material; non-SRD options must be added by the GM or approved through the campaign homebrew workflow.
+
+## 5e.tools reference integration
+
+The Rules Compendium and character builder link to the 5e.tools reference library, pinned to the audited v2.42.1 release (2026-12-25). Category-aware links cover classes/subclasses, feats, spells, backgrounds, species, equipment, creatures, conditions, languages, optional rules, vehicles, hazards, and actions.
+
+The 5e.tools repository's software is MIT-licensed; that does not automatically license all game data in its repository. The portal uses 5e.tools for navigation and cross-checking, not for bulk copying proprietary sourcebook data. Global rules content remains limited to SRD 5.1 / SRD 5.2.1, with other campaign options handled as original GM-approved material.
