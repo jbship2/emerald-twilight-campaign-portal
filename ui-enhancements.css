@@ -170,3 +170,75 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .npc-directory-heading h1{display:block;margin:0;line-height:1.08;max-width:100%;overflow-wrap:anywhere}
 .npc-directory-heading p{display:block;max-width:680px;margin:2px 0 0;line-height:1.65;white-space:normal}
 @media(max-width:600px){.npc-directory-hero{min-height:0;padding:22px 18px!important}.npc-directory-heading{gap:8px}.npc-directory-heading h1{font-size:clamp(2rem,9vw,3rem)}}
+
+/* Unified Emerald Twilight sourcebook styling for every non-dashboard module. */
+body:not(:has(.campaign-library-grid)){background:radial-gradient(ellipse at 80% -10%,rgba(77,102,75,.22),transparent 38%),#0b1510;color:#efe6cf}
+body:not(:has(.campaign-library-grid)) .wrap{width:100%;max-width:none;margin:0;padding:18px clamp(14px,2vw,28px) 48px}
+body:not(:has(.campaign-library-grid)) .layout{grid-template-columns:185px minmax(0,1fr);min-height:100vh;background:#0c1511}
+body:not(:has(.campaign-library-grid)) .layout>aside{position:relative;min-width:0;background:linear-gradient(180deg,rgba(13,25,19,.98),rgba(10,25,20,.98)),url("./assets/portal-world.svg") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 30px}
+body:not(:has(.campaign-library-grid)) .layout>aside .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
+body:not(:has(.campaign-library-grid)) .layout>aside nav{display:grid;gap:3px}
+body:not(:has(.campaign-library-grid)) .layout>aside nav a{font:.9rem Georgia,serif;color:#e2dccb;padding:8px 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+body:not(:has(.campaign-library-grid)) .layout>aside nav a:hover,body:not(:has(.campaign-library-grid)) .layout>aside nav a.active{background:linear-gradient(90deg,rgba(70,101,68,.9),rgba(31,54,39,.55));border-color:#9b854f;color:#fff0c8}
+body:not(:has(.campaign-library-grid)) .layout>main{max-width:none;width:100%;min-width:0;margin:0;padding:18px clamp(14px,2vw,28px) 42px}
+body:not(:has(.campaign-library-grid)) .wrap>.top,
+body:not(:has(.campaign-library-grid)) .layout>main>header,
+body:not(:has(.campaign-library-grid)) main>header.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:172px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);border:1px solid rgba(224,194,124,.38);border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.82),rgba(8,15,12,.24) 72%,rgba(8,15,12,.12)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+body:not(:has(.campaign-library-grid)) .wrap>.top::after,
+body:not(:has(.campaign-library-grid)) .layout>main>header::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.32);pointer-events:none;z-index:-1}
+body:not(:has(.campaign-library-grid)) .wrap>.top h1,
+body:not(:has(.campaign-library-grid)) .layout>main>header h1{font:700 clamp(2rem,4vw,3.5rem)/1.05 Georgia,serif;text-transform:uppercase;letter-spacing:.025em;color:#f0d99f;text-shadow:0 3px 12px rgba(0,0,0,.85)}
+body:not(:has(.campaign-library-grid)) .wrap>.top .muted,
+body:not(:has(.campaign-library-grid)) .layout>main>header .muted{color:#eee0c1}
+body:not(:has(.campaign-library-grid)) .hero{position:relative;isolation:isolate;display:block;min-height:150px;padding:24px clamp(18px,3vw,32px);margin:10px 0 18px;border:1px solid rgba(224,194,124,.45);border-radius:12px;background-image:linear-gradient(90deg,rgba(8,15,12,.88),rgba(8,15,12,.3)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 55%;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+body:not(:has(.campaign-library-grid)) .hero h1{color:#f0d99f;text-shadow:0 2px 10px #000;line-height:1.12}
+body:not(:has(.campaign-library-grid)) .hero p{color:#f0e6ce;line-height:1.65;max-width:76ch}
+body:not(:has(.campaign-library-grid)) .panel,
+body:not(:has(.campaign-library-grid)) .card,
+body:not(:has(.campaign-library-grid)) .entry,
+body:not(:has(.campaign-library-grid)) .item,
+body:not(:has(.campaign-library-grid)) .stat,
+body:not(:has(.campaign-library-grid)) .row-card{border:1px solid #a88750;border-radius:10px;background:linear-gradient(145deg,#e6d5ad,#c5aa78 68%,#9b7b4c);color:#2b2117;box-shadow:0 5px 16px rgba(0,0,0,.22)}
+body:not(:has(.campaign-library-grid)) .panel h2,
+body:not(:has(.campaign-library-grid)) .card h2,
+body:not(:has(.campaign-library-grid)) .entry h3,
+body:not(:has(.campaign-library-grid)) .item h3{color:#352719}
+body:not(:has(.campaign-library-grid)) .panel .muted,
+body:not(:has(.campaign-library-grid)) .card .muted,
+body:not(:has(.campaign-library-grid)) .entry .muted,
+body:not(:has(.campaign-library-grid)) .item .muted{color:#6f5838}
+body:not(:has(.campaign-library-grid)) details.ui-accordion,
+body:not(:has(.campaign-library-grid)) details.panel{border-color:#a88750;background:linear-gradient(145deg,#e6d5ad,#c5aa78 68%,#9b7b4c);color:#2b2117}
+body:not(:has(.campaign-library-grid)) details.ui-accordion>summary,
+body:not(:has(.campaign-library-grid)) details.panel>summary{background:linear-gradient(90deg,#263a2d,#17271f);color:#f1d99e;border-bottom:1px solid rgba(74,48,23,.35);padding:11px 14px}
+body:not(:has(.campaign-library-grid)) input,
+body:not(:has(.campaign-library-grid)) select,
+body:not(:has(.campaign-library-grid)) textarea{background:#f1e5c9;color:#2b2117;border:1px solid #8d7045}
+body:not(:has(.campaign-library-grid)) input::placeholder,
+body:not(:has(.campaign-library-grid)) textarea::placeholder{color:#887454}
+body:not(:has(.campaign-library-grid)) label{color:#59452c}
+body:not(:has(.campaign-library-grid)) .btn{background:#263b2d;border-color:#80643a;color:#f5e4bd}
+body:not(:has(.campaign-library-grid)) .btn.secondary{background:rgba(38,59,45,.08);border-color:#80643a;color:#263b2d}
+body:not(:has(.campaign-library-grid)) .btn.danger{background:#4b2822;border-color:#8c5144;color:#f8e2d6}
+body:not(:has(.campaign-library-grid)) .notice,
+body:not(:has(.campaign-library-grid)) .status{background:#f0dfb9;color:#44321d;border-color:#a88750}
+body:not(:has(.campaign-library-grid)) .badge{color:#3d512f;border-color:#8a7548}
+body:not(:has(.campaign-library-grid)) .list{gap:10px}
+body:not(:has(.campaign-library-grid)) .item .row{gap:12px;flex-wrap:wrap}
+body:not(:has(.campaign-library-grid)) .item .right{justify-content:flex-end;flex-wrap:wrap}
+body:not(:has(.campaign-library-grid)) footer{color:#b9ad8e}
+body:not(:has(.campaign-library-grid)) a{color:#72542a}
+@media(max-width:850px){
+ body:not(:has(.campaign-library-grid)) .layout{grid-template-columns:1fr}
+ body:not(:has(.campaign-library-grid)) .layout>aside{padding:9px 12px;border-right:0;border-bottom:2px solid #5d4c2e}
+ body:not(:has(.campaign-library-grid)) .layout>aside .brand{display:none}
+ body:not(:has(.campaign-library-grid)) .layout>aside nav{display:flex;overflow:auto}
+ body:not(:has(.campaign-library-grid)) .layout>aside nav a{white-space:nowrap}
+ body:not(:has(.campaign-library-grid)) .layout>main{padding:12px}
+}
+@media(max-width:600px){
+ body:not(:has(.campaign-library-grid)) .wrap>.top,
+ body:not(:has(.campaign-library-grid)) .layout>main>header{min-height:145px;align-items:flex-start;flex-direction:column;padding:22px 18px}
+ body:not(:has(.campaign-library-grid)) .wrap{padding:12px}
+ body:not(:has(.campaign-library-grid)) .panel,body:not(:has(.campaign-library-grid)) .card{padding:13px}
+}
