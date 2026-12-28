@@ -35,7 +35,7 @@ Links prerequisites, granted features, variants, replacements, synergies, and re
 - Global entries are readable by authenticated users only when published and marked CC-BY-4.0.
 - Campaign entries are readable by campaign GMs; members can read published entries released to the campaign.
 - Only campaign GMs can create, edit, publish, archive, or delete campaign compendium entries.
-- Player-submitted homebrew remains in the existing `campaign_homebrew` approval workflow; only approved submissions are exposed to members.
+- Player-submitted homebrew is managed in the standalone Campaign Homebrew section (`homebrew.html` / `homebrew.js`) using the `campaign_homebrew` approval workflow. Only approved submissions are exposed to members and compatible Character Builder selectors.
 
 ## User interface
 
