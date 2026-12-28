@@ -47,7 +47,7 @@ This work includes material from the System Reference Document 5.1 (SRD 5.1) and
 
 ## Seeded character-builder catalog
 
-The existing global rules catalog contains **2,659 compact option records**. Its source-reference breakdown is PHB (948), XPHB (956), DMG (336), XDMG (353), SRD 5.1 (33), and SRD 5.2.1 (33). The global catalog should not be described as SRD-only; its records store compact metadata rather than full sourcebook entries.
+The existing global rules catalog contains **2,659 published SRD / CC-BY-4.0 option records**. Its source-reference breakdown is PHB (948), XPHB (956), DMG (336), XDMG (353), SRD 5.1 (33), and SRD 5.2.1 (33). The PHB/DMG identifiers identify the upstream 5etools data files; all global records carry CC-BY-4.0 attribution and are part of the open-content catalog.
 
 The Emerald Twilight campaign now contains **4,184 additional campaign-scoped 5etools v2.42.1 option-reference records**, bringing the combined catalog to **6,843 records**.
 
