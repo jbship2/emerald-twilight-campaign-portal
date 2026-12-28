@@ -111,7 +111,7 @@ function render(){
   body='<p class="muted">Generate or assign your six base ability scores. Background increases from the previous step are applied after these base scores.</p>'+
   '<div class="right"><button type="button" class="btn secondary" id="standard-array">Apply standard array</button><button type="button" class="btn secondary" id="roll-scores">Roll 4d6 drop lowest</button></div>'+
   '<div class="field"><label>Ability score method</label>'+options("ability_method",["Standard array","Point buy","Rolled","Custom"],method)+'</div>'+
-  '<div class="ability">'+abilities.map(([k,l])=>'<div class="field"><label>'+l+'</label>'+options("ability_"+k,Array.from({length:13},(_,i)=>String(i+8)),String(vals[k]))+'</div>').join("")+'</div>'+
+  '<div class="ability">'+abilities.map(([k,l])=>'<div class="field"><label>'+l+'</label>'+options("ability_"+k,Array.from({length:18},(_,i)=>String(i+3)),String(vals[k]))+'</div>').join("")+'</div>'+
   '<p id="point-total" class="small">Point-buy cost: '+pointTotal(vals)+' / 27</p>'+
   '<div class="item"><strong>Final scores after background increases</strong><p>'+abilities.map(([k,l])=>l+' '+finalScores()[k]).join(" · ")+'</p></div>';
  }
