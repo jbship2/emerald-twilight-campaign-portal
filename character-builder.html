@@ -20,7 +20,7 @@ const abilities=[["str","Strength"],["dex","Dexterity"],["con","Constitution"],[
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function say(msg,kind=""){statusEl.innerHTML=msg?'<div class="notice '+kind+'">'+esc(msg)+'</div>':""}
 function field(name,label,value="",type="text",extra=""){return '<div class="field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></div>'}
-function approvedOptions(category){return homebrew.filter(x=>x.approval_status==="approved"&&x.category===category).map(x=>x.title)}
+function approvedOptions(category){return homebrew.filter(x=>x.approval_status==="approved"&&x.category===category&&(x.ruleset!=="2014-compatible"||campaign.allow_2014_compatibility)).map(x=>x.title)}
 function select(name,label,opts,value=""){const all=[...opts,...(name==="species"?approvedOptions("species"):name==="background"?approvedOptions("background"):[])];return '<div class="field"><label>'+label+'</label><select name="'+name+'"><option value="">Choose…</option>'+all.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select></div>'}
 function area(name,label,value="",hint=""){return '<div class="field"><label>'+label+'</label><textarea name="'+name+'" placeholder="'+esc(hint)+'">'+esc(value)+'</textarea></div>'}
 function current(){const form=document.getElementById("builder-form");if(!form)return;const f=new FormData(form);for(const [k,v] of f.entries()){if(k.endsWith("[]")){const key=k.slice(0,-2);draft[key]=[...(draft[key]||[]),v]}else draft[k]=v}const multi=form.querySelectorAll('input[type=checkbox]:checked');if(multi.length)draft.skills=[...multi].filter(x=>x.name==="skills[]").map(x=>x.value)}
@@ -48,7 +48,7 @@ function homebrewPanel(){
 async function persist(finalize){
  if(!draft.name?.trim()){say("A character needs a name.","error");return}
  const scores={};for(const [k] of abilities)scores[k]=Number(draft["ability_"+k]||draft.ability_scores?.[k]||10);
- const payload={schema_version:1,ruleset:"2024",builder:{...draft,ability_scores:scores,completed_step:step,updated_at:new Date().toISOString()},ability_scores:scores,
+ const payload={schema_version:1,ruleset:campaign.ruleset_version||"2024",builder:{...draft,ability_scores:scores,completed_step:step,updated_at:new Date().toISOString()},ability_scores:scores,
  saving_throws:String(draft.saving_throws||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),skills:Array.isArray(draft.skills)?draft.skills:String(draft.skills||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
  features:[],inventory:String(draft.inventory||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),spells:String(draft.spells||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),notes:String(draft.backstory||"")};
  if(!character){
@@ -69,7 +69,7 @@ async function init(){
  const {data:{session}}=await db.auth.getSession();if(!session){app.innerHTML='<section class="panel">Sign in to the campaign portal first, then open the Character Builder.</section>';return}user=session.user;
  const {data:mem,error:me}=await db.from("campaign_memberships").select("role,status").eq("campaign_id",campaignId).eq("user_id",user.id).maybeSingle();
  if(me||!mem||mem.status!=="active"){app.innerHTML='<section class="panel">You do not have active access to this campaign.</section>';return}role=mem.role;
- const {data:camp,error:ce}=await db.from("campaigns").select("id,title").eq("id",campaignId).single();if(ce){app.innerHTML='<section class="panel">Campaign could not be loaded: '+esc(ce.message)+'</section>';return}campaign=camp;document.getElementById("campaign-title").textContent=campaign.title;
+ const {data:camp,error:ce}=await db.from("campaigns").select("id,title,ruleset_version,allow_2014_compatibility").eq("id",campaignId).single();if(ce){app.innerHTML='<section class="panel">Campaign could not be loaded: '+esc(ce.message)+'</section>';return}campaign=camp;document.getElementById("campaign-title").textContent=campaign.title+" · "+(campaign.ruleset_version||"2024")+" rules"+(campaign.allow_2014_compatibility?" · 2014-compatible content allowed by GM approval":"");
  if(characterId){const {data:c,error}=await db.from("characters").select("*").eq("id",characterId).eq("campaign_id",campaignId).single();if(error||(!c||c.owner_user_id!==user.id&&role!=="gm")){app.innerHTML='<section class="panel">Character not found or you do not have permission to edit it.</section>';return}character=c;const {data:s}=await db.from("character_sheets").select("sheet_data").eq("character_id",character.id).maybeSingle();sheet=s?.sheet_data||{};draft={...(sheet.builder||{}),name:character.name,species:character.ancestry||"",character_class:character.character_class||"",level:String(character.level||1),ability_scores:sheet.ability_scores||{}};step=Math.min(7,Number(draft.completed_step||0))}
  await loadHomebrew();render();
  document.getElementById("homebrew-form").addEventListener("submit",submitHomebrew);
