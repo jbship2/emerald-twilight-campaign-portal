@@ -114,3 +114,51 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .campaign-stats span{font-size:.75rem;color:var(--ui-muted)}
 @media(max-width:900px){.campaign-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-dashboard-strip{grid-template-columns:1fr}.campaign-banner-meta{right:22px;bottom:18px}}
 @media(max-width:560px){.campaign-library-grid{grid-template-columns:1fr}.campaign-tile{min-height:112px;padding:14px}.campaign-banner{min-height:220px;padding:25px 18px}.campaign-banner-meta{position:static;margin-top:14px}.campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Reference-matched Emerald Twilight home screen */
+.campaign-masthead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:30px clamp(22px,5vw,76px);overflow:hidden;border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.76),rgba(8,15,12,.12) 70%,rgba(8,15,12,.08)),url("./assets/emerald-twilight-banner.svg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.campaign-masthead::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.48);pointer-events:none}
+.campaign-masthead-title{position:relative;z-index:1;text-shadow:0 3px 12px rgba(0,0,0,.85)}
+.campaign-masthead-kicker{font:600 .9rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#e8d5a8}
+.campaign-masthead-title h1{font:700 clamp(2.5rem,5vw,4.8rem)/.98 Georgia,serif;text-transform:uppercase;letter-spacing:.025em;color:#f0d99f;margin:8px 0 10px}
+.campaign-masthead-subtitle{font:600 .82rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#eee0c1}
+.campaign-masthead-tools{position:relative;z-index:1;align-self:flex-start}
+.layout:has(.campaign-library-grid){grid-template-columns:185px minmax(0,1fr);min-height:calc(100vh - 230px);background:#0c1511}
+.layout:has(.campaign-library-grid)>aside{position:relative;background:linear-gradient(180deg,rgba(13,25,19,.97),rgba(10,25,20,.97)),url("./assets/portal-world.svg") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 28px}
+.layout:has(.campaign-library-grid)>aside::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;height:2px;background:linear-gradient(90deg,transparent,#c4a466,transparent)}
+.layout:has(.campaign-library-grid) .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
+.layout:has(.campaign-library-grid) .campaign-chip{background:rgba(8,17,13,.58);border-color:rgba(202,170,104,.35);border-radius:7px;padding:9px;margin-bottom:13px}
+.layout:has(.campaign-library-grid) .campaign-chip strong{font-size:.96rem;color:#e8d7af}
+.layout:has(.campaign-library-grid) nav{display:grid;gap:3px}
+.layout:has(.campaign-library-grid) nav button{font: .9rem Georgia,serif;color:#e2dccb;padding:8px 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+.layout:has(.campaign-library-grid) nav button:hover,.layout:has(.campaign-library-grid) nav button.active{background:linear-gradient(90deg,rgba(70,101,68,.9),rgba(31,54,39,.55));border-color:#9b854f;color:#fff0c8}
+.layout:has(.campaign-library-grid) nav .nav-label{margin:12px 8px 2px;font-size:.62rem;color:#b19b6b}
+.layout:has(.campaign-library-grid)>main{max-width:none;width:100%;padding:12px clamp(12px,1.5vw,24px) 28px}
+.layout:has(.campaign-library-grid)>main>header{padding:0 2px 10px;border-bottom:1px solid rgba(196,164,101,.32);min-height:40px}
+.layout:has(.campaign-library-grid)>main>header .eyebrow{color:#d9bc70}
+.layout:has(.campaign-library-grid) .status:empty{display:none}
+.layout:has(.campaign-library-grid) .status{margin:4px 0 8px;min-height:0}
+.campaign-library-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:8px 0 18px}
+.campaign-tile{min-height:130px;padding:14px 12px;align-items:flex-end;justify-content:center;text-align:center;border:2px solid #b69558;border-radius:9px;background-size:cover;background-position:center;box-shadow:inset 0 -55px 48px rgba(0,0,0,.48),0 4px 12px rgba(0,0,0,.32)}
+.campaign-tile::before{background:linear-gradient(180deg,rgba(5,12,9,.02),rgba(5,12,9,.58));opacity:1}
+.campaign-tile::after{display:none}
+.tile-symbol{position:absolute;top:17px;left:50%;transform:translateX(-50%);width:37px;height:37px;border:0;background:rgba(9,16,12,.22);box-shadow:none;font-size:1.8rem;color:#f2d99b}
+.tile-copy{position:relative;z-index:1;justify-items:center;gap:1px;text-shadow:0 2px 5px #000}
+.tile-copy strong{font-size:clamp(1rem,1.35vw,1.35rem);color:#fff0cf}
+.tile-copy small{font: .72rem Georgia,serif;color:#eee0c4}
+.campaign-bottom-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin:4px 0 20px}
+.campaign-parchment{min-width:0;overflow:hidden;border:2px solid #a88750;border-radius:9px;padding:0;background:linear-gradient(145deg,#e6d5ad,#c5aa78 68%,#9b7b4c);color:#241b12;box-shadow:0 5px 16px rgba(0,0,0,.3)}
+.campaign-parchment>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:9px 12px;border-bottom:1px solid rgba(74,48,23,.35);background:linear-gradient(90deg,#263a2d,#17271f);color:#f1d99e;font:700 1.05rem Georgia,serif;text-transform:uppercase;letter-spacing:.035em}
+.campaign-parchment>summary::-webkit-details-marker{display:none}
+.campaign-parchment>summary::after{content:"⌄";margin-left:auto;color:#e4c47e}
+.campaign-panel-body{padding:11px 13px;font: .86rem/1.45 Georgia,serif;color:#2b2117}
+.campaign-panel-body p{margin:4px 0 8px}
+.campaign-meta-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(76,55,29,.16)}
+.campaign-meta-line span{color:#705b3b}
+.campaign-meta-line strong{font-weight:600;text-align:right}
+.campaign-recent-list .item{padding:5px 2px;border:0;border-bottom:1px solid rgba(76,55,29,.18);border-radius:0;background:transparent;color:#2b2117}
+.campaign-recent-list .item a,.campaign-recent-list .item button{color:#49351c}
+.campaign-parchment .btn{background:#263b2d;border-color:#80643a;color:#f5e4bd;padding:6px 10px}
+@media(max-width:1100px){.campaign-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.campaign-bottom-grid{grid-template-columns:1fr 1fr}.campaign-bottom-grid .campaign-parchment:first-child{grid-column:1/-1}}
+@media(max-width:760px){.campaign-masthead{min-height:180px;padding:22px 18px}.layout:has(.campaign-library-grid){grid-template-columns:1fr}.layout:has(.campaign-library-grid)>aside{padding:8px 10px;border-right:0;border-bottom:2px solid #5d4c2e}.layout:has(.campaign-library-grid) .brand{display:none}.layout:has(.campaign-library-grid) .campaign-chip{display:none}.layout:has(.campaign-library-grid) nav{display:flex;overflow:auto}.layout:has(.campaign-library-grid) nav button{flex:0 0 auto}.layout:has(.campaign-library-grid)>main{padding:10px 12px 24px}.campaign-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-tile{min-height:120px}.campaign-bottom-grid{grid-template-columns:1fr}.campaign-bottom-grid .campaign-parchment:first-child{grid-column:auto}}
+@media(max-width:430px){.campaign-library-grid{gap:7px}.campaign-tile{min-height:104px;padding:10px 6px}.tile-copy strong{font-size:.95rem}.tile-copy small{font-size:.65rem}.campaign-masthead-title h1{font-size:2.1rem}}
