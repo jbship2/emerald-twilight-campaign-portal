@@ -49,7 +49,7 @@ This work includes material from the System Reference Document 5.1 (SRD 5.1) and
 
 The existing global rules catalog contains **2,659 published SRD / CC-BY-4.0 option records**. Its source-reference breakdown is PHB (948), XPHB (956), DMG (336), XDMG (353), SRD 5.1 (33), and SRD 5.2.1 (33). The PHB/DMG identifiers identify the upstream 5etools data files; all global records carry CC-BY-4.0 attribution and are part of the open-content catalog.
 
-The Emerald Twilight campaign now contains **4,184 additional campaign-scoped 5etools v2.42.1 option-reference records**, bringing the combined catalog to **6,843 records**.
+The Emerald Twilight campaign now contains **6,118 additional campaign-scoped 5etools v2.42.1 option-reference records**, bringing the combined catalog to **8,777 records**.
 
 | Campaign option category | 2014 | 2024 | Total |
 |---|---:|---:|---:|
@@ -60,7 +60,11 @@ The Emerald Twilight campaign now contains **4,184 additional campaign-scoped 5e
 | Subclasses | 159 | 72 | 231 |
 | Spells | 1,018 | 620 | 1,638 |
 | Class, subclass, and optional features | 1,263 | 318 | 1,581 |
-| **Total** | **2,846** | **1,188** | **4,184** |
+| Equipment and items | 1,294 | 324 | 1,618 |
+| Weapons | 201 | 31 | 232 |
+| Armor and shields | 38 | 2 | 40 |
+| Tools | 39 | 5 | 44 |
+| **Total** | **4,566** | **1,552** | **6,118** |
 
 - Campaign records retain their 5etools source identifiers, ruleset edition, category, and compact selection relationships. They do not include full sourcebook descriptions or rules text.
 - Campaign records are scoped to Emerald Twilight rather than added as global rules. The source dataset contains a mixture of source types; source identifiers should be reviewed by the GM before treating an option as legal for play.
