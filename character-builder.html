@@ -39,7 +39,9 @@ function render(){
  document.getElementById("prev").onclick=()=>{current();step=Math.max(0,step-1);render()};
  document.getElementById("save").onclick=async()=>{current();await persist(false)};
  document.getElementById("next").onclick=async()=>{current();if(step===0&&!String(draft.name||"").trim()){say("Enter a character name before continuing.","error");return}if(step<7){step++;render()}else await persist(true)};
- document.getElementById("builder-form").addEventListener("change",()=>{});\n document.getElementById("homebrew-form").addEventListener("submit",submitHomebrew);\n document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>review(b.dataset.approve,true));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>review(b.dataset.reject,false));
+ document.getElementById("builder-form").addEventListener("change",()=>{});
+ document.getElementById("homebrew-form").addEventListener("submit",submitHomebrew);
+ document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>review(b.dataset.approve,true));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>review(b.dataset.reject,false));
 }
 function homebrewPanel(){
  const gm=role==="gm";
