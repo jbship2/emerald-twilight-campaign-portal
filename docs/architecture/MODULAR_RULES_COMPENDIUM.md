@@ -47,15 +47,31 @@ This work includes material from the System Reference Document 5.1 (SRD 5.1) and
 
 ## Seeded character-builder catalog
 
-The first dropdown catalog seed contains 270 edition-tagged, open-SRD option records:
+The initial 270-row seed has been superseded by a pinned 5etools v2.42.1 SRD-only catalog. The global Supabase catalog currently exposes **2,659 published option records**:
 
-- 2024: 12 classes, 9 species, 16 backgrounds, 12 subclasses, 17 feats, 29 spells, 38 weapons, 13 armor/shield options, 25 tools, and 7 equipment packs.
-- 2014: 12 classes, 9 races, 12 subclasses, 1 SRD background, 1 SRD feat, and 57 spell options.
-- Background records carry structured ability-score choices, origin feat, skill proficiencies, tool proficiency, and starting-equipment metadata.
-- Subclass records carry a class key so the builder can filter subclass choices by the selected class.
-- Character-builder dropdowns read the edition-aware catalog and GM-approved homebrew from Supabase. The selections are saved into the character sheet rather than left as unsaved UI values.
+| Category | 2014 / SRD 5.1 | 2024 / SRD 5.2.1 |
+|---|---:|---:|
+| Classes | 12 | 12 |
+| Subclasses | 12 | 12 |
+| Backgrounds | 1 | 4 |
+| Species / subraces | 13 | 9 |
+| Feats | 1 | 17 |
+| Spells | 302 | 322 |
+| Class, subclass, and optional features | 386 | 391 |
+| Weapons | 62 | 63 |
+| Armor and shields | 36 | 31 |
+| Tools | 40 | 38 |
+| Equipment and items | 452 | 443 |
 
-5e.tools remains a cross-reference for broader published option discovery. Non-SRD book options are not bulk-imported; the GM can add campaign-specific records or approve player proposals to make them selectable.
+- The catalog stores compact option names and structured metadata, not full sourcebook descriptions.
+- 5etools `srd` flags identify SRD 5.1 records; `srd52` flags identify SRD 5.2.1 records.
+- Background records include ability choices, origin feats, proficiencies, languages, and starting-equipment metadata.
+- Class and subclass features include class, subclass, and level metadata, allowing the builder to filter features to the selected character and level.
+- Spells, equipment, feats, species, subclasses, and optional features are loaded from Supabase with edition filtering. Spell choices are filtered against the class mappings in the pinned PHB/XPHB spell-source index. Player-visible published global records are readable under RLS.
+- The builder paginates catalog reads so the full catalog is not truncated by the API's per-request row cap.
+- Long dropdowns and multi-selects have in-field search filters. Earned class/subclass features are preselected by class, subclass, and character level. Selected feats, class features, optional features, spells, and equipment are included in the saved character sheet.
+
+Non-SRD sourcebook content is not bulk-imported. The GM can add campaign-specific records or approve player proposals when appropriate. See [5etools reference and SRD catalog policy](5ETOOLS_REFERENCE.md) for the pinned release, licensing, attribution, and refresh procedure.
 
 ## 5e.tools reference integration
 
