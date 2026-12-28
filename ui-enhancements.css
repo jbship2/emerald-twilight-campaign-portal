@@ -75,3 +75,8 @@ body{background:radial-gradient(ellipse at 80% -12%,rgba(73,101,72,.22),transpar
  :where(.steps span){font-size:.72rem;padding:5px 9px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:where(*, *::before,*::after){transition:none!important;animation:none!important}}
+
+/* Keep legacy disclosure panels visually consistent with the new accordions. */
+details.panel:not(.ui-accordion)>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0;cursor:pointer;font-weight:650}
+details.panel:not(.ui-accordion)>summary::-webkit-details-marker{display:none}
+details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
