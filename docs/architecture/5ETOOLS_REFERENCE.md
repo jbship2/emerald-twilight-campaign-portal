@@ -29,7 +29,7 @@ The existing global catalog contains **2,659 records**. Its current source-refer
 
 Although source references use PHB, XPHB, DMG, and XDMG identifiers, all 2,659 global records carry CC-BY-4.0 licensing and are part of the SRD 5.1 / SRD 5.2.1 open-content catalog. The source code identifies the upstream 5etools source file; it does not imply that the global records contain non-SRD sourcebook content.
 
-For Emerald Twilight, **4,184 additional campaign-scoped 5etools v2.42.1 option-reference records** were imported and published in the campaign catalog:
+For Emerald Twilight, **6,118 additional campaign-scoped 5etools v2.42.1 option-reference records** were imported and published in the campaign catalog:
 
 | Category | 2014 | 2024 | Total |
 |---|---:|---:|---:|
@@ -40,7 +40,11 @@ For Emerald Twilight, **4,184 additional campaign-scoped 5etools v2.42.1 option-
 | Subclasses | 159 | 72 | 231 |
 | Spells | 1,018 | 620 | 1,638 |
 | Class, subclass, and optional features | 1,263 | 318 | 1,581 |
-| **Total** | **2,846** | **1,188** | **4,184** |
+| Equipment and items | 1,294 | 324 | 1,618 |
+| Weapons | 201 | 31 | 232 |
+| Armor and shields | 38 | 2 | 40 |
+| Tools | 39 | 5 | 44 |
+| **Total** | **4,566** | **1,552** | **6,118** |
 
 The campaign records are scoped to Emerald Twilight; they are not global records. They retain 5etools source codes and edition classification. The source dataset includes a mixture of source types, so the GM should review source identifiers and campaign compatibility before approving an option for actual play.
 
