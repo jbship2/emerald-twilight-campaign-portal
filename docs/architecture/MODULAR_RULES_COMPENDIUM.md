@@ -67,8 +67,8 @@ The initial 270-row seed has been superseded by a pinned 5etools v2.42.1 SRD-onl
 - 5etools `srd` flags identify SRD 5.1 records; `srd52` flags identify SRD 5.2.1 records.
 - Background records include ability choices, origin feats, proficiencies, languages, and starting-equipment metadata.
 - Class and subclass features include class, subclass, and level metadata, allowing the builder to filter features to the selected character and level.
-- Spells, equipment, feats, species, subclasses, and optional features are loaded from Supabase with edition filtering. Player-visible published global records are readable under RLS.
+- Spells, equipment, feats, species, subclasses, and optional features are loaded from Supabase with edition filtering. Spell choices are filtered against the class mappings in the pinned PHB/XPHB spell-source index. Player-visible published global records are readable under RLS.
 - The builder paginates catalog reads so the full catalog is not truncated by the API's per-request row cap.
-- Selected feats, class features, optional features, spells, and equipment are included in the saved character sheet.
+- Long dropdowns and multi-selects have in-field search filters. Earned class/subclass features are preselected by class, subclass, and character level. Selected feats, class features, optional features, spells, and equipment are included in the saved character sheet.
 
 Non-SRD sourcebook content is not bulk-imported. The GM can add campaign-specific records or approve player proposals when appropriate. See [5etools reference and SRD catalog policy](5ETOOLS_REFERENCE.md) for the pinned release, licensing, attribution, and refresh procedure.
