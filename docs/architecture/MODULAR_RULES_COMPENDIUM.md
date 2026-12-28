@@ -6,7 +6,7 @@ The campaign portal uses a data-driven rules library rather than hard-coding eve
 
 ## Content and provenance
 
-- **5e.tools** is a research and cross-check reference, not an ingestion source for proprietary book datasets.
+- **5e.tools is the sole external reference** for character-option discovery and cross-checking. D&D Beyond and other third-party catalogs are not used as option sources.
 - **SRD 5.1** is the 2014 open-content baseline and is recorded with its CC-BY-4.0 attribution.
 - **SRD 5.2.1** is the 2024 open-content baseline and is recorded with its CC-BY-4.0 attribution.
 - Original campaign rules and GM-approved homebrew are stored as campaign-scoped records.
