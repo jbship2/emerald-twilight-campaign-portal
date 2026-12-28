@@ -9,7 +9,7 @@
 
 ## What we use
 
-5etools is the sole external reference used by this project for character-option discovery, JSON structure, source identifiers, edition flags, prerequisites, and class/subclass relationships. Do not use D&D Beyond or other third-party catalogs as option sources. The campaign builder uses the catalog records in Supabase rather than loading the 5etools application or its full data bundle at runtime.
+5etools is the sole external reference used by this project for character-option discovery, JSON structure, source identifiers, edition flags, prerequisites, and class/subclass relationships. Do not use D&D Beyond or other third-party catalogs as option sources. The campaign builder uses catalog records in Supabase. 5etools is the sole external source for option discovery and metadata cross-checks; D&D Beyond and other third-party option catalogs are not used.
 
 The imported dataset is deliberately restricted to records explicitly marked:
 - `srd` for SRD 5.1 / 2014 rules.
