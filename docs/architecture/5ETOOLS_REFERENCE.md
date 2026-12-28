@@ -9,7 +9,7 @@
 
 ## What we use
 
-5etools is a reference for option discovery, JSON structure, source identifiers, edition flags, prerequisites, and class/subclass relationships. The campaign builder uses the catalog records in Supabase rather than loading the 5etools application or its full data bundle at runtime.
+5etools is the sole external reference used by this project for character-option discovery, JSON structure, source identifiers, edition flags, prerequisites, and class/subclass relationships. Do not use D&D Beyond or other third-party catalogs as option sources. The campaign builder uses the catalog records in Supabase rather than loading the 5etools application or its full data bundle at runtime.
 
 The imported dataset is deliberately restricted to records explicitly marked:
 - `srd` for SRD 5.1 / 2014 rules.
@@ -21,7 +21,7 @@ The import stores option names and compact structured metadata needed by the UI 
 
 The 5etools application source repository declares an MIT license. That license does not automatically license the third-party sourcebook text represented in the data files. The catalog therefore imports only SRD-flagged material and attributes it to Wizards of the Coast under the Creative Commons Attribution 4.0 International license.
 
-- [Official D&D SRD](https://www.dndbeyond.com/srd)
+- [5etools v2.42.1 release](https://github.com/5etools-mirror-3/5etools-src/releases/tag/v2.42.1)
 - [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)
 - [5etools MIT license](https://github.com/5etools-mirror-3/5etools-src/blob/v2.42.1/LICENSE.md)
 
