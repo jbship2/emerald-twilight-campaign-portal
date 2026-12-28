@@ -347,7 +347,8 @@ function worldDateSort(e){
  const months=["Hammer","Alturiak","Ches","Tarsakh","Mirtul","Kythorn","Flamerule","Eleasis","Eleint","Marpenoth","Uktar","Nightal"];
  const festivals={"Midwinter":0.99,"Greengrass":3.99,"Midsummer":6.99,"Shieldmeet":7.01,"Highharvestide":8.99,"Feast of the Moon":10.99};
  const pos=e.world_festival?festivals[e.world_festival]:(Math.max(0,months.indexOf(e.world_month))*1+(Number(e.world_day)||0)/31);
- return Number(e.world_year)*1000+pos;
+ const raw=String(e.world_time||"").toLowerCase(),match=raw.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/),mins=match?((Number(match[1])%12)+(match[3]==="pm"?12:0))*60+Number(match[2]||0):(/dawn/.test(raw)?360:/morning/.test(raw)?480:/noon|midday/.test(raw)?720:/afternoon/.test(raw)?900:/late evening/.test(raw)?1320:/evening/.test(raw)?1140:/overnight|midnight/.test(raw)?60:720);
+ return Number(e.world_year)*1000+pos+mins/1440000;
 }
 function renderTimeline(){
  const events=calendarEvents.map(e=>({id:e.id,title:e.title,description:e.description,world:e,kind:e.event_kind,visibility:e.visibility,type:"event",page:pages.find(p=>p.id===e.world_page_id)||null}));
