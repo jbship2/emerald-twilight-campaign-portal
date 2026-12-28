@@ -712,9 +712,10 @@ function saveConfig(e){
  connect(key,url); start();
 }
 function authRedirectUrl(){
- const url=new URL(location.href);
- url.search="";
- url.hash="";
+ // Always complete player magic-link authentication on the published portal.
+ // This avoids sending links generated from localhost or preview environments
+ // back to a machine that the player cannot access.
+ const url=new URL("https://jbship2.github.io/emerald-twilight-campaign-portal/");
  url.searchParams.set("auth_callback","1");
  return url.toString();
 }
