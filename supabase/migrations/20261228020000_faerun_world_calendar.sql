@@ -22,13 +22,13 @@ begin
     or (world_year between 1 and 9999 and (
       (world_month in (''Hammer'',''Alturiak'',''Ches'',''Tarsakh'',''Mirtul'',''Kythorn'',''Flamerule'',''Eleasis'',''Eleint'',''Marpenoth'',''Uktar'',''Nightal'') and world_day between 1 and 30 and world_festival is null)
       or (world_month is null and world_day is null and world_festival in (''Midwinter'',''Greengrass'',''Midsummer'',''Shieldmeet'',''Highharvestide'',''Feast of the Moon''))
-    ))',t,t||'_world_date_valid');
+    )))',t,t||'_world_date_valid');
   execute format('alter table public.%I add constraint %I check (
     (world_end_year is null and world_end_month is null and world_end_day is null and world_end_festival is null)
     or (world_end_year between 1 and 9999 and (
       (world_end_month in (''Hammer'',''Alturiak'',''Ches'',''Tarsakh'',''Mirtul'',''Kythorn'',''Flamerule'',''Eleasis'',''Eleint'',''Marpenoth'',''Uktar'',''Nightal'') and world_end_day between 1 and 30 and world_end_festival is null)
       or (world_end_month is null and world_end_day is null and world_end_festival in (''Midwinter'',''Greengrass'',''Midsummer'',''Shieldmeet'',''Highharvestide'',''Feast of the Moon''))
-    ))',t,t||'_world_end_date_valid');
+    )))',t,t||'_world_end_date_valid');
   execute format('alter table public.%I add constraint %I check (campaign_day_number is null or campaign_day_number > 0)',t,t||'_campaign_day_positive');
  end loop;
 end $$;
