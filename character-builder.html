@@ -215,7 +215,7 @@ function derivedSummary(){
 }
 function render(){
  const d=draft;let body="";
- if(step===0)body='<p class="muted">Build a character for this campaign. Drafts are private to you and the GM until you finalize them.</p>'+field("name","Character name",d.name||"")+field("pronouns","Pronouns (optional)",d.pronouns||"")+field("concept","Character concept",d.concept||"")+field("alignment","Alignment (optional)",d.alignment||"");
+ if(step===0)body='<p class="muted">Build a character for this campaign. Drafts are private to you and the GM until you finalize them.</p>'+field("name","Character name",d.name||"")+field("pronouns","Pronouns (optional)",d.pronouns||"")+field("concept","Character concept",d.concept||"")+select("alignment","Alignment (optional)",["Lawful Good","Neutral Good","Chaotic Good","Lawful Neutral","True Neutral","Chaotic Neutral","Lawful Evil","Neutral Evil","Chaotic Evil","Unaligned"],d.alignment||"");
  if(step===1){
   const background2024=backgroundUses2024(),bg=backgroundInfo(d.background),ba=bg.abilities?.length?bg.abilities:["str","dex","con","int","wis","cha"],lineages=subraceOptions(d.species);
   body=select("species","Species · "+(campaign?.ruleset_version||"2024")+" rules",speciesBaseOptions(),d.species||"")+(lineages.length?select("subrace","Subrace / lineage · 2014 rules",lineages,d.subrace||""):"")+select("size","Size",["Small","Medium","Large"],d.size||"Medium")+field("species_traits","Species traits / lineage notes",d.species_traits||"")+field("speed","Walking speed (ft.)",d.speed||"30","number",'min="0" max="120"')+
