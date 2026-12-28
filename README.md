@@ -80,3 +80,11 @@ The Rules Compendium provides a versioned, data-driven reference library for the
 - Global rules entries must be published and marked with the open-content license; campaign entries are protected by campaign membership RLS and are managed by the GM.
 - Player-submitted homebrew remains in the existing approval workflow and appears in the compendium only after GM approval.
 - See `docs/architecture/MODULAR_RULES_COMPENDIUM.md` for the data model, provenance rules, and access controls.
+
+## Character builder catalog and save flow
+
+The guided character builder now uses the edition-aware SRD catalog for searchable dropdowns and multi-selects covering subclasses, feats, spells, species, backgrounds, weapons, armor, tools, and equipment packs. It also loads GM-approved campaign options from the homebrew workflow and campaign rules catalog.
+
+The GM can create a GM-managed character directly from the builder; player accounts continue to create player-owned characters through the atomic character-creation RPC. Character sheet saves preserve selected feats, spells, background grants, and equipment selections.
+
+The seed catalog is open-SRD-only (2014 and 2024). 5e.tools remains linked as a cross-reference for additional published material; non-SRD options must be added by the GM or approved through the campaign homebrew workflow.
