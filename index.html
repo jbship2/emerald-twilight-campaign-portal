@@ -18,8 +18,12 @@ body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaig
 body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaign-module-banner .eyebrow{color:var(--gold);}
 body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaign-module-banner .muted{color:var(--muted);}
 @media(max-width:760px){body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaign-module-banner{min-height:0;margin:0 0 12px;padding:10px 2px;}}
+
+/* Player/GM account and search row is a toolbar, never a second artwork banner. */
+.layout>main>header.campaign-module-banner{min-height:0!important;margin:0 0 18px!important;padding:12px 4px!important;background:#111a15!important;background-image:none!important;border:0!important;border-bottom:1px solid rgba(196,164,101,.32)!important;border-radius:0!important;box-shadow:none!important;}
+.layout>main>header.campaign-module-banner::before,.layout>main>header.campaign-module-banner::after{display:none!important;content:none!important;}
 </style>
-<link rel="stylesheet" href="./ui-enhancements.css?v=18">
+<link rel="stylesheet" href="./ui-enhancements.css?v=19">
 </head>
 <body>
 <div id="root"><div class="auth-wrap"><div class="auth-card">Loading campaign portal…</div></div></div>
