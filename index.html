@@ -93,7 +93,7 @@ function renderConfig() {
  return '<details id="connection-settings"><summary>Database connection settings</summary><p class="small muted">The project URL is filled in. Paste the project’s <strong>publishable</strong> key from Supabase → Settings → API Keys. This browser-safe key is not a password. Never paste a secret or service-role key here.</p><form id="config-form"><div class="field"><label for="project-url">Supabase project URL</label><input id="project-url" type="url" value="'+esc(getUrl())+'" required></div><div class="field"><label for="publishable-key">Publishable key</label><input id="publishable-key" type="text" autocomplete="off" placeholder="sb_publishable_…" value="'+esc(getKey())+'" required></div><button class="btn" type="submit">Save connection</button></form></details>';
 }
 function renderAuth() {
- root.innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="brand">✦ Campaign Portal</div><div class="eyebrow">One home for your table</div><h1>Sign in to your campaign</h1><p>Use the email address your GM invited. We’ll send a sign-in link so there’s no password to remember.</p>'+notice(flash,flashKind)+''+(!getKey()?notice("Connect the app to your Supabase project below before requesting a sign-in link."): "")+'<form id="login-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Set this once in GM controls"></div><button class="btn primary" id="password-login" type="button" '+(getKey()?"":"disabled")+' >Sign in with password</button><button class="btn" id="login-button" type="submit" '+(getKey()?"":"disabled")+' >Email me a sign-in link</button></form><p class="small">To set a password for this account, sign in with a link once, then open GM controls.</p><p class="small">Campaign access is granted by invitation. Creating an account alone does not grant access to a private campaign.</p>'+'</section></div>';
+ root.innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="brand">✦ Campaign Portal</div><div class="eyebrow">One home for your table</div><h1>Sign in to your campaign</h1><p>Use the email address your GM invited. We’ll send a sign-in link so there’s no password to remember.</p>'+notice(flash,flashKind)+''+(!getKey()?notice("Connect the app to your Supabase project below before requesting a sign-in link."): "")+'<form id="login-form"><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Set or change it after signing in"></div><button class="btn primary" id="password-login" type="button" '+(getKey()?"":"disabled")+' >Sign in with password</button><button class="btn" id="login-button" type="submit" '+(getKey()?"":"disabled")+' >Email me a sign-in link</button></form><p class="small">To set or change your password, sign in with an email link and open Account security on your campaign home page.</p><p class="small">Campaign access is granted by invitation. Creating an account alone does not grant access to a private campaign.</p>'+'</section></div>';
  const loginForm=document.getElementById("login-form"); if(loginForm) loginForm.addEventListener("submit",sendLink);
  const passwordButton=document.getElementById("password-login");if(passwordButton)passwordButton.addEventListener("click",sendPasswordLogin);
  const passwordInput=document.getElementById("password");if(passwordInput)passwordInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendPasswordLogin();}});
@@ -187,6 +187,27 @@ function renderDashboardFocus(){
  return '<section class="section"><h2>At a glance</h2><div class="cards"><article class="card"><span class="eyebrow">Next session</span><h3>'+esc(upcoming?.title||"Nothing scheduled")+'</h3><p class="muted">'+(upcoming?esc(dateText(upcoming.scheduled_at)):"Add a date in Sessions to keep everyone on track.")+'</p><button class="btn secondary" data-tab="sessions">Open sessions</button></article><article class="card"><span class="eyebrow">Character & NPC sheets</span><h3>'+readySheets+' of '+sheetCharacters.length+' ready</h3><p class="muted">'+(sheetCharacters.length-readySheets)+' sheet'+(sheetCharacters.length-readySheets===1?"":"s")+' need attention</p><button class="btn secondary" data-tab="characters">Review sheets</button></article><article class="card"><span class="eyebrow">Last session played</span><h3>'+esc(recent?.title||"No session marked played yet")+'</h3><p class="muted">'+(recent?esc(dateText(recent.scheduled_at)):"Mark a session as played to keep the dashboard current.")+'</p><button class="btn secondary" data-tab="sessions">Open journal</button></article></div></section>';
 }
 
+function renderAccountSecurity() {
+ return '<section class="section"><details class="campaign-parchment"><summary>Account security</summary><div class="campaign-panel-body"><p class="muted">Set or change the password for your own account. Your password is never visible to the GM.</p><form id="player-password-form"><div class="field"><label for="player-new-password">New password</label><input id="player-new-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div><div class="field"><label for="player-confirm-password">Confirm new password</label><input id="player-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div><button class="btn">Update my password</button></form></div></details></section>';
+}
+
+async function updateOwnPassword(e) {
+ e.preventDefault();
+ if(!user){say("Sign in before changing your password.","error");return;}
+ const form=new FormData(e.currentTarget);
+ const password=String(form.get("password")||"");
+ const confirmation=String(form.get("confirmPassword")||"");
+ if(password.length<12||password.length>128){say("Use a password between 12 and 128 characters.","error");return;}
+ if(password!==confirmation){say("The two passwords do not match.","error");return;}
+ const button=e.currentTarget.querySelector("button");
+ button.disabled=true;button.textContent="Updating…";
+ const {error}=await supabase.auth.updateUser({password});
+ button.disabled=false;button.textContent="Update my password";
+ if(error){say("Could not update your password: "+error.message,"error");return;}
+ e.currentTarget.reset();
+ say("Your password has been updated.","success");
+}
+
 function renderOverview() {
  if(!campaign) return renderCampaignChooser();
  const upcoming=sessions.filter(s=>s.status==="planned"&&s.scheduled_at&&new Date(s.scheduled_at)>=new Date()).slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at))[0];
@@ -210,7 +231,7 @@ function renderOverview() {
  '<details class="campaign-parchment" open><summary>✥ Campaign Overview</summary><div class="campaign-panel-body"><p>'+esc(campaign.summary||"A sprawling plot across the Sword Coast and Dalelands, where a shadowed power works to forge a new elven realm.")+'</p><div class="campaign-meta-line"><span>Setting</span><strong>Forgotten Realms</strong></div><div class="campaign-meta-line"><span>Region</span><strong>Sword Coast & Dalelands</strong></div><div class="campaign-meta-line"><span>Year</span><strong>1492 DR</strong></div></div></details>'+
  '<details class="campaign-parchment" open><summary>▤ Recent Updates</summary><div class="campaign-panel-body campaign-recent-list">'+(recentPages.length?pageList(recentPages,false):'<p class="muted">No recent campaign records yet.</p>')+'</div></details>'+
  '<details class="campaign-parchment" open><summary>▦ Upcoming Events</summary><div class="campaign-panel-body"><h3>'+esc(upcoming?.title||"No upcoming session scheduled")+'</h3><p>'+(upcoming?esc(dateText(upcoming.scheduled_at)):"Upcoming sessions will appear here once scheduled.")+'</p><button class="btn secondary" data-tab="sessions">View sessions</button></div></details>'+
- '</section>'+(isGM()?invitePanel():"");
+ '</section>'+(isGM()?invitePanel():renderAccountSecurity());
 }
 function notionKey(url){const m=String(url||"").match(/notion\.com\/p\/([0-9a-f-]{32,36})/i);return m?m[1].replace(/-/g,"").toLowerCase():"";}
 function pageFromSource(url){const k=notionKey(url);return k?pages.find(p=>notionKey(p.source_url)===k)||null:null;}
@@ -609,6 +630,7 @@ function bindForms(){
  const worldFilter=document.getElementById("world-filter");if(worldFilter)worldFilter.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(worldFilter);worldQuery=String(f.get("query")||"");worldType=String(f.get("type")||"all");render();});
  const mapFilter=document.getElementById("map-filter");if(mapFilter)mapFilter.addEventListener("submit",e=>{e.preventDefault();mapQuery=String(new FormData(mapFilter).get("query")||"");render();});
  const passwordForm=document.getElementById("password-form");if(passwordForm)passwordForm.addEventListener("submit",setPassword);
+ const playerPasswordForm=document.getElementById("player-password-form");if(playerPasswordForm)playerPasswordForm.addEventListener("submit",updateOwnPassword);
  const generatorForm=document.getElementById("generator-form");if(generatorForm)generatorForm.addEventListener("submit",generateTool);
  const sheetForm=document.getElementById("character-sheet-form");if(sheetForm)sheetForm.addEventListener("submit",saveCharacterSheet);
  const characterDetailsForm=document.getElementById("character-details-form");if(characterDetailsForm)characterDetailsForm.addEventListener("submit",saveCharacterDetails);
