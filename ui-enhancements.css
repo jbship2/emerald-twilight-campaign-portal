@@ -452,22 +452,22 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
  color:#352719!important;
 }
 .layout[data-active-tab="story"] .stat span{
- color:#5a452b!important;
+ color:#1d160e!important;
 }
 .layout[data-active-tab="story"] .item{
- color:#2b2117;
+ color:#1d160e;
 }
 .layout[data-active-tab="story"] .item .eyebrow{
- color:#60451f!important;
+ color:#1d160e!important;
 }
 .layout[data-active-tab="story"] .item .muted,
 .layout[data-active-tab="story"] .item .small,
 .layout[data-active-tab="story"] .item p{
- color:#59452e!important;
+ color:#1d160e!important;
 }
 .layout[data-active-tab="story"] .item h3,
 .layout[data-active-tab="story"] .item strong{
- color:#302316;
+ color:#241a10;
 }
 .layout[data-active-tab="story"] .item .badge{
  color:#354629!important;
