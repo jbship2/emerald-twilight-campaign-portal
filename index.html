@@ -104,33 +104,51 @@ function renderShell(content) {
  const brand="Campaign Portal";
  let navigation=navButton("overview","⌂","Home");
  if(campaign){
-  navigation+=navButton("world","✥","Campaign")
-   +navButton("characters","♙","Characters")
-   +navButton("npcs","♟","NPCs")
-   +navButton("maps","⌖","Locations")
-   +navButton("story","⚑","Quests")
-   +navButton("timeline","⌛","Timeline")
-   +navButton("tools","⚙","Resources")
-   +'<button type="button" data-rules-module>▤ Rules Compendium</button>'
-   +'<button type="button" data-creature-module>♜ Monsters</button>';
-  navigation+='<details class="nav-group"><summary>Explore the world</summary><div class="nav-group-links">'
-   +navButton("world","⚜","Factions")
-   +navButton("world","◇","Items")
-   +navButton("maps","✥","Maps")
-   +navButton("world","▤","Notes")
-   +navButton("relationships","↔","Relationships")
-   +navButton("intel","◉","Rumors & intel")
-   +navButton("events","⚑","World events")
-   +navButton("story","✧","Story engine")
-   +'</div></details>';
-  navigation+='<details class="nav-group"><summary>At the table</summary><div class="nav-group-links">'
-   +navButton("play","▣",dm?"DM screen":"Player view")
-   +navButton("sessions","◷","Sessions")
-   +'</div></details>';
-  if(dm) navigation+='<details class="nav-group nav-admin"><summary>GM administration</summary><div class="nav-group-links">'
-   +navButton("members","♧","Members & access")
-   +navButton("gm","✧","GM controls")
-   +'</div></details>';
+  if(dm){
+   navigation+=navButton("world","✥","Campaign")
+    +navButton("characters","♙","Characters")
+    +navButton("npcs","♟","NPCs")
+    +navButton("maps","⌖","Locations")
+    +navButton("story","⚑","Quests")
+    +navButton("timeline","⌛","Timeline")
+    +navButton("tools","⚙","Resources")
+    +'<button type="button" data-rules-module>▤ Rules Compendium</button>'
+    +'<button type="button" data-creature-module>♜ Monsters</button>';
+   navigation+='<details class="nav-group"><summary>Explore the world</summary><div class="nav-group-links">'
+    +navButton("world","⚜","Factions")
+    +navButton("world","◇","Items")
+    +navButton("maps","✥","Maps")
+    +navButton("world","▤","Notes")
+    +navButton("relationships","↔","Relationships")
+    +navButton("intel","◉","Rumors & intel")
+    +navButton("events","⚑","World events")
+    +navButton("story","✧","Story engine")
+    +'</div></details>';
+   navigation+='<details class="nav-group"><summary>At the table</summary><div class="nav-group-links">'
+    +navButton("play","▣","DM screen")
+    +navButton("sessions","◷","Sessions")
+    +'</div></details>';
+   navigation+='<details class="nav-group nav-admin"><summary>GM administration</summary><div class="nav-group-links">'
+    +navButton("members","♧","Members & access")
+    +navButton("gm","✧","GM controls")
+    +'</div></details>';
+  }else{
+   navigation+=navButton("characters","♙","Characters")
+    +navButton("npcs","♟","NPCs")
+    +navButton("maps","⌖","Locations")
+    +navButton("story","⚑","Quests")
+    +'<button type="button" data-rules-module>▤ Rules Compendium</button>'
+    +'<button type="button" data-creature-module>♜ Monsters</button>';
+   navigation+='<details class="nav-group" open><summary>Explore the world</summary><div class="nav-group-links">'
+    +navButton("world","◇","Items")
+    +navButton("maps","✥","Maps")
+    +navButton("timeline","⌛","Timeline")
+    +'</div></details>';
+   navigation+='<details class="nav-group"><summary>At the table</summary><div class="nav-group-links">'
+    +navButton("play","▣","Player view")
+    +navButton("sessions","◷","Sessions")
+    +'</div></details>';
+  }
  }
  const masthead=tab==="overview"&&campaign?'<div class="campaign-masthead"><div class="campaign-masthead-title"><div class="campaign-masthead-kicker">The Who’s in Charge Campaign</div><h1>Campaign Portal</h1><div class="campaign-masthead-subtitle">✧  Forgotten Realms  ·  Sword Coast  ·  Dalelands  ✧</div></div><div class="campaign-masthead-tools"><span>'+badge(campaign.visibility||"private")+'</span></div></div>':'';
  root.innerHTML=masthead+'<div class="layout" data-active-tab="'+esc(tab)+'"><aside><div class="brand">✦ '+brand+'</div><div class="campaign-chip"><div class="eyebrow">Selected campaign</div><strong>'+esc(selectedName)+'</strong><small class="muted">'+esc(campaign?.game_system || "Choose a campaign")+'</small></div><nav aria-label="'+(dm?"DM":"Player")+' campaign navigation">'+navigation+'</nav></aside><main><header><div><div class="eyebrow">'+(dm?"DM workspace":"Player experience")+'</div><div class="muted">'+esc(user?.email || "")+'</div></div><div class="topbar"><form id="global-search-form" class="global-search-form" role="search"><input name="query" type="search" aria-label="Search campaign" placeholder="Search the campaign…" value="'+esc(worldQuery)+'"><button class="btn secondary" type="submit">Search</button></form>'+(campaigns.length>1?'<select id="campaign-picker" aria-label="Choose campaign">'+campaigns.map((c)=>'<option value="'+esc(c.id)+'" '+(c.id===campaign?.id?'selected':'')+'>'+esc(c.title)+'</option>').join("")+'</select>':'')+'<button class="btn secondary" id="signout">Sign out</button></div></header><div class="status" aria-live="polite">'+notice(flash,flashKind)+'</div>'+content+'<footer>'+(dm?"DM-only records, notes, and encounter state are protected by database permissions.":"Only campaign information released to members is available in this player portal.")+'</footer></main></div>';
@@ -181,12 +199,12 @@ function renderOverview() {
  '<a class="campaign-tile tile-items" href="./item-compendium.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">◇</span><span class="tile-copy"><strong>Items</strong><small>Equipment & artifacts</small></span></button>'+
  '</a>'+
  '<button class="campaign-tile tile-monsters" data-creature-tile><span class="tile-symbol">♜</span><span class="tile-copy"><strong>Monsters</strong><small>Creatures & encounters</small></span></button>'+
- '<button class="campaign-tile tile-factions" data-tab="world" data-section-title="Factions" data-world-type="faction"><span class="tile-symbol">⚜</span><span class="tile-copy"><strong>Factions</strong><small>Organizations & powers</small></span></button>'+
  '<a class="campaign-tile tile-rules" href="./rules-compendium.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">✥</span><span class="tile-copy"><strong>Rules Compendium</strong><small>Rules, options & references</small></span></a>'+
  '<button class="campaign-tile tile-maps" data-tab="maps" data-section-title="Maps"><span class="tile-symbol">✥</span><span class="tile-copy"><strong>Maps</strong><small>World & battle maps</small></span></button>'+
- '<button class="campaign-tile tile-world-lore" data-tab="world" data-section-title="World & Lore" data-world-type="article"><span class="tile-symbol">◫</span><span class="tile-copy"><strong>World & Lore</strong><small>History, cultures & canon</small></span></button>'+
  '<button class="campaign-tile tile-timeline" data-tab="timeline"><span class="tile-symbol">⌛</span><span class="tile-copy"><strong>Timeline</strong><small>Events across the Realms</small></span></button>'+
- '<button class="campaign-tile tile-resources" data-tab="tools"><span class="tile-symbol">⚙</span><span class="tile-copy"><strong>Resources</strong><small>Campaign tools & references</small></span></button>'+
+ (isGM()?'<button class="campaign-tile tile-factions" data-tab="world" data-section-title="Factions" data-world-type="faction"><span class="tile-symbol">⚜</span><span class="tile-copy"><strong>Factions</strong><small>Organizations & powers</small></span></button>'+
+ '<button class="campaign-tile tile-world-lore" data-tab="world" data-section-title="World & Lore" data-world-type="article"><span class="tile-symbol">◫</span><span class="tile-copy"><strong>World & Lore</strong><small>History, cultures & canon</small></span></button>'+
+ '<button class="campaign-tile tile-resources" data-tab="tools"><span class="tile-symbol">⚙</span><span class="tile-copy"><strong>Resources</strong><small>Campaign tools & references</small></span></button>':"")+
  '</section>'+
  '<section class="campaign-bottom-grid">'+
  '<details class="campaign-parchment" open><summary>✥ Campaign Overview</summary><div class="campaign-panel-body"><p>'+esc(campaign.summary||"A sprawling plot across the Sword Coast and Dalelands, where a shadowed power works to forge a new elven realm.")+'</p><div class="campaign-meta-line"><span>Setting</span><strong>Forgotten Realms</strong></div><div class="campaign-meta-line"><span>Region</span><strong>Sword Coast & Dalelands</strong></div><div class="campaign-meta-line"><span>Year</span><strong>1492 DR</strong></div></div></details>'+
