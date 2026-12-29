@@ -38,7 +38,19 @@
   }
   if(main.querySelector(":scope > .site-module-nav"))return;
   const header=main.querySelector(":scope > header, :scope > .top");
-  if(header){header.classList.add("campaign-module-banner");header.insertAdjacentElement("afterend",nav);}
+  if(header){
+   header.classList.add("campaign-module-banner");
+   header.style.setProperty("min-height","0","important");
+   header.style.setProperty("margin","0 0 18px","important");
+   header.style.setProperty("padding","12px 4px","important");
+   header.style.setProperty("background","#111a15","important");
+   header.style.setProperty("background-image","none","important");
+   header.style.setProperty("border","0","important");
+   header.style.setProperty("border-bottom","1px solid rgba(196,164,101,.32)","important");
+   header.style.setProperty("border-radius","0","important");
+   header.style.setProperty("box-shadow","none","important");
+   header.insertAdjacentElement("afterend",nav);
+  }
   else {const first=main.querySelector(":scope > section, :scope > .card");if(first)first.insertAdjacentElement("beforebegin",nav);else main.prepend(nav);}
   document.body.classList.add("has-site-module-nav");
  }
