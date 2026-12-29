@@ -255,10 +255,19 @@ function render(){
  }
  if(step===3){
   const vals=abilityValues(),method=d.ability_method||"Standard array";
-  body='<p class="muted">Generate or assign your six base ability scores. Background increases from the previous step are applied after these base scores.</p>'+
-  '<div class="right"><button type="button" class="btn secondary" id="standard-array">Apply standard array</button><button type="button" class="btn secondary" id="roll-scores">Roll 4d6 drop lowest</button></div>'+
+  const standardPool=[15,14,13,12,10,8];
+  const rolledPool=Array.isArray(d.rolled_ability_scores)&&d.rolled_ability_scores.length===6?d.rolled_ability_scores.map(Number):null;
+  const pool=method==="Rolled"?(rolledPool||Object.values(vals)):standardPool;
+  const scoreControl=(k,l)=>{
+   if(method==="Custom")return '<div class="field"><label>'+l+'</label><input type="number" name="ability_'+k+'" min="3" max="20" step="1" value="'+vals[k]+'"></div>';
+   const choices=method==="Point buy"?Array.from({length:8},(_,i)=>i+8):method==="Rolled"?pool:standardPool;
+   return '<div class="field"><label>'+l+'</label><select name="ability_'+k+'" data-score-assignment data-previous="'+vals[k]+'">'+choices.map(n=>'<option value="'+n+'" '+(Number(vals[k])===Number(n)?'selected':'')+'>'+n+'</option>').join("")+'</select></div>';
+  };
+  const poolDisplay=method==="Point buy"?'Choose each score from 8–15. Scores may repeat; the total must use exactly 27 points.':method==="Custom"?'Enter each ability score directly. Custom scores may repeat.':'Assign each number below once. Selecting a number already assigned to another ability swaps the two scores.';
+  body='<p class="muted">Choose a method, then assign its score set to your abilities. You can swap assignments at any time. Background increases are applied after the base scores.</p>'+
   '<div class="field"><label>Ability score method</label>'+options("ability_method",["Standard array","Point buy","Rolled","Custom"],method)+'</div>'+
-  '<div class="ability">'+abilities.map(([k,l])=>'<div class="field"><label>'+l+'</label>'+options("ability_"+k,Array.from({length:18},(_,i)=>String(i+3)),String(vals[k]))+'</div>').join("")+'</div>'+
+  '<div class="item"><strong>Score set · '+method+'</strong><p class="small">'+poolDisplay+'</p><div class="score-pool">'+(method==="Standard array"||method==="Rolled"?pool.map(n=>'<span class="score-chip">'+n+'</span>').join(""):method==="Point buy"?'8 · 9 · 10 · 11 · 12 · 13 · 14 · 15':'3–20')+'</div></div>'+
+  '<div class="ability">'+abilities.map(([k,l])=>scoreControl(k,l)).join("")+'</div>'+
   '<p id="point-total" class="small">Point-buy cost: '+pointTotal(vals)+' / 27</p>'+
   '<div class="item"><strong>Final scores after background increases</strong><p>'+abilities.map(([k,l])=>l+' '+finalScores()[k]).join(" · ")+'</p></div>';
  }
@@ -302,9 +311,8 @@ function render(){
  const importButton=document.getElementById("import-character"),importInput=document.getElementById("character-import-file");
  importButton.onclick=()=>importInput.click();
  importInput.onchange=async()=>{const file=importInput.files?.[0];if(file)await importCharacterFile(file);importInput.value="";};
- const standard=document.getElementById("standard-array");if(standard)standard.onclick=()=>{draft.ability_method="Standard array";const vals={str:15,dex:14,con:13,int:12,wis:10,cha:8};Object.entries(vals).forEach(([k,v])=>draft["ability_"+k]=v);render()};
- const roll=document.getElementById("roll-scores");if(roll)roll.onclick=()=>{draft.ability_method="Rolled";const nums=Array.from({length:6},()=>{const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return r[0]+r[1]+r[2]});abilities.forEach(([k],i)=>draft["ability_"+k]=nums[i]);render()};
- const form=document.getElementById("builder-form");form.addEventListener("change",(e)=>{if(["background","character_class","language1","species"].includes(e.target.name)){current();if(e.target.name==="background"){draft.background_abilities=[];[0,1,2].forEach(i=>delete draft["background_ability_"+i])}if(e.target.name==="character_class"){draft.class_skills=[];draft.subclass=""}if(e.target.name==="species"){draft.subrace="";const sd=speciesData[draft.species];if(sd){draft.size=sd.size;draft.speed=sd.speed;draft.species_traits=sd.traits}}render();return}const f=new FormData(form);if(step===1){draft.background=String(f.get("background")||draft.background||"");draft.background_bonus_mode=String(f.get("background_bonus_mode")||"two");draft.background_abilities=[0,1,2].map(i=>String(f.get("background_ability_"+i)||"").split(":")[0]).filter(Boolean)}if(step===3){const s={};abilities.forEach(([k])=>s[k]=Number(f.get("ability_"+k)));document.getElementById("point-total").textContent="Point-buy cost: "+pointTotal(s)+" / 27"}});
+ 
+ const form=document.getElementById("builder-form");form.addEventListener("change",(e)=>{if(step===3&&e.target.name==="ability_method"){const next=e.target.value;draft.ability_method=next;if(next==="Standard array"){[15,14,13,12,10,8].forEach((v,i)=>draft["ability_"+abilities[i][0]]=v)}else if(next==="Point buy"){abilities.forEach(([k])=>draft["ability_"+k]=8)}else if(next==="Rolled"){const nums=Array.from({length:6},()=>{const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return r[0]+r[1]+r[2]});draft.rolled_ability_scores=nums;abilities.forEach(([k],i)=>draft["ability_"+k]=nums[i])}render();return}if(step===3&&e.target.matches("[data-score-assignment]")){const key=e.target.name.slice(7),previous=Number(e.target.dataset.previous),chosen=Number(e.target.value);current();const other=abilities.map(([k])=>k).find(k=>k!==key&&Number(draft["ability_"+k])===chosen);if(other)draft["ability_"+other]=previous;draft["ability_"+key]=chosen;render();return}if(["background","character_class","language1","species"].includes(e.target.name)){current();if(e.target.name==="background"){draft.background_abilities=[];[0,1,2].forEach(i=>delete draft["background_ability_"+i])}if(e.target.name==="character_class"){draft.class_skills=[];draft.subclass=""}if(e.target.name==="species"){draft.subrace="";const sd=speciesData[draft.species];if(sd){draft.size=sd.size;draft.speed=sd.speed;draft.species_traits=sd.traits}}render();return}const f=new FormData(form);if(step===1){draft.background=String(f.get("background")||draft.background||"");draft.background_bonus_mode=String(f.get("background_bonus_mode")||"two");draft.background_abilities=[0,1,2].map(i=>String(f.get("background_ability_"+i)||"").split(":")[0]).filter(Boolean)}if(step===3){const s={};abilities.forEach(([k])=>s[k]=Number(f.get("ability_"+k)));document.getElementById("point-total").textContent="Point-buy cost: "+pointTotal(s)+" / 27"}});
 }
 function validateStep(){
  if(step===0&&!String(draft.name||"").trim())return "Enter a character name before continuing.";
