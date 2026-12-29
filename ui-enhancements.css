@@ -445,3 +445,30 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .layout[data-active-tab="maps"] .hero,.layout[data-active-tab="maps"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.72),rgba(7,13,10,.12) 72%),url("./assets/page-maps.webp")!important}
 .layout[data-active-tab="sessions"] .hero,.layout[data-active-tab="sessions"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.16) 72%),url("./assets/page-quests.webp")!important}
 .layout[data-active-tab="overview"] .hero,.layout[data-active-tab="overview"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important}
+
+
+/* Story Engine parchment contrast: keep the warm paper palette, darken secondary text. */
+.layout[data-active-tab="story"] .stat strong{
+ color:#352719!important;
+}
+.layout[data-active-tab="story"] .stat span{
+ color:#5a452b!important;
+}
+.layout[data-active-tab="story"] .item{
+ color:#2b2117;
+}
+.layout[data-active-tab="story"] .item .eyebrow{
+ color:#60451f!important;
+}
+.layout[data-active-tab="story"] .item .muted,
+.layout[data-active-tab="story"] .item .small,
+.layout[data-active-tab="story"] .item p{
+ color:#59452e!important;
+}
+.layout[data-active-tab="story"] .item h3,
+.layout[data-active-tab="story"] .item strong{
+ color:#302316;
+}
+.layout[data-active-tab="story"] .item .badge{
+ color:#354629!important;
+}
