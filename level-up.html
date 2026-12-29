@@ -17,8 +17,8 @@ const dieByClass={Artificer:8,Barbarian:12,Bard:8,Cleric:8,Druid:8,Fighter:10,Mo
 const abilityNames={str:"Strength",dex:"Dexterity",con:"Constitution",int:"Intelligence",wis:"Wisdom",cha:"Charisma"};
 const mod=n=>Math.floor((Number(n)-10)/2),fmt=n=>(n>=0?"+":"")+n;
 function say(message,kind=""){statusEl.innerHTML=message?'<div class="notice '+kind+'">'+esc(message)+'</div>':""}
-function levelFeatureRows(){return features.filter(x=>Number(x.mechanics?.level||99)===Number(character.level||1)+1&&["class_feature","subclass_feature"].includes(x.mechanics?.kind)&&(!x.mechanics?.subclassName||!builder.subclass||String(x.mechanics.subclassName).toLowerCase().includes(String(builder.subclass).toLowerCase())||String(builder.subclass).toLowerCase().includes(String(x.mechanics.subclassName).toLowerCase())))}
-function isAsiLevel(rows){return rows.some(x=>/ability score improvement/i.test(x.name))||Number(character.level||1)+1===4&&character.character_class!=="Rogue" /* fallback only; class exceptions are handled by metadata */}
+function levelFeatureRows(){const chosen=String(selectedSubclass||builder.subclass||"").toLowerCase();return features.filter(x=>Number(x.mechanics?.level||99)===Number(character.level||1)+1&&["class_feature","subclass_feature"].includes(x.mechanics?.kind)&&(!x.mechanics?.subclassName||(chosen&&(String(x.mechanics.subclassName).toLowerCase().includes(chosen)||chosen.includes(String(x.mechanics.subclassName).toLowerCase())))))}
+function isAsiLevel(rows){const next=Number(character.level||1)+1,cls=character.character_class;return rows.some(x=>/ability score improvement/i.test(x.name))||next===4||(cls==="Fighter"&&(next===6||next===14))||(cls==="Rogue"&&next===10)}
 function nextLevel(){return Number(character.level||1)+1}
 function hpAverage(){const die=dieByClass[character.character_class]||8;return Math.max(1,Math.floor(die/2)+1+mod(sheetData.ability_scores?.con??13))}
 function render(){
@@ -31,7 +31,7 @@ function render(){
  '<section class="panel"><h2>Review before saving</h2><p>Level '+character.level+' → '+next+'. HP gain: <strong id="review-hp">'+(hpMethod==="Average"?hpAverage()+" (average)":hpRoll===null?"Roll required":hpRoll+" (rolled)")+'</strong>.</p><p class="small muted">Saving updates the character level, HP maximum/current HP, proficiency bonus, saving throw and skill bonuses, and advancement history. Existing damage and temporary HP are preserved. All other saved character data remains intact.</p><label class="check"><input type="checkbox" id="confirm-review"> I reviewed the advancement and want to apply these changes.</label><div class="actions"><button id="save-level" class="btn" disabled>Confirm Level Up →</button></div></section>';
  document.getElementById("hp-method").onchange=e=>{hpMethod=e.target.value;hpRoll=null;render()};
  document.getElementById("roll-hp").onclick=()=>{hpRoll=Math.max(1,1+Math.floor(Math.random()*die)+mod(score.con??13));render()};
- const sub=document.getElementById("subclass");if(sub)sub.onchange=e=>{selectedSubclass=e.target.value;};
+ const sub=document.getElementById("subclass");if(sub)sub.onchange=e=>{selectedSubclass=e.target.value;render()};
  const confirm=document.getElementById("confirm-review"),save=document.getElementById("save-level");confirm.onchange=()=>save.disabled=!confirm.checked;save.onclick=saveAdvancement;
  const am=document.getElementById("asi-mode");if(am)am.onchange=e=>asiMode=e.target.value;
  const aa=document.getElementById("asi-a");if(aa)aa.onchange=e=>asiA=e.target.value;
@@ -51,7 +51,7 @@ async function load(){
  document.getElementById("campaign-title").textContent=campaign.title+" · "+(campaign.ruleset_version||"2024")+" rules";
  const className=String(character.character_class||"").toLowerCase();
  const [featureResult,subResult]=await Promise.all([
-  db.from("rules_entries").select("name,category,ruleset_version,mechanics,source_reference,publication_status").eq("category","other").eq("mechanics->>class",className).or("campaign_id.is.null,campaign_id.eq."+campaignId),
+  db.from("rules_entries").select("name,category,ruleset_version,mechanics,source_reference,publication_status").eq("category","other").ilike("mechanics->>class",character.character_class).or("campaign_id.is.null,campaign_id.eq."+campaignId),
   db.from("rules_entries").select("name,category,ruleset_version,mechanics,source_reference,publication_status").eq("category","subclass").eq("mechanics->>class",className).or("campaign_id.is.null,campaign_id.eq."+campaignId)
  ]);
  if(featureResult.error)throw featureResult.error;if(subResult.error)throw subResult.error;
