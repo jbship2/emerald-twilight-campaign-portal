@@ -343,3 +343,20 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .layout[data-active-tab="play"] .hero,.layout[data-active-tab="play"] .campaign-banner{background-position:center,0 0!important}
 .layout[data-active-tab="members"] .hero,.layout[data-active-tab="members"] .campaign-banner{background-position:center,66.666% 66.666%!important}
 .layout[data-active-tab="gm"] .hero,.layout[data-active-tab="gm"] .campaign-banner{background-position:center,100% 66.666%!important}
+
+
+/* Corrected 4-column × 3-row artwork sprite coordinates.
+   The sprite's row positions are 0%, 50%, and 100% (not 0%, 33%, 66%). */
+.layout[data-active-tab="characters"] .hero,.layout[data-active-tab="characters"] .campaign-banner{background-position:center,33.333% 50%!important}
+.layout[data-active-tab="npcs"] .hero,.layout[data-active-tab="npcs"] .campaign-banner{background-position:center,0 50%!important}
+.layout[data-active-tab="maps"] .hero,.layout[data-active-tab="maps"] .campaign-banner{background-position:center,66.666% 0!important}
+.layout[data-active-tab="sessions"] .hero,.layout[data-active-tab="sessions"] .campaign-banner{background-position:center,0 50%!important}
+.layout[data-active-tab="timeline"] .hero,.layout[data-active-tab="timeline"] .campaign-banner{background-position:center,33.333% 100%!important}
+.layout[data-active-tab="tools"] .hero,.layout[data-active-tab="tools"] .campaign-banner{background-position:center,0 100%!important}
+.layout[data-active-tab="world"] .hero,.layout[data-active-tab="world"] .campaign-banner{background-position:center,100% 0!important}
+.layout[data-active-tab="relationships"] .hero,.layout[data-active-tab="relationships"] .campaign-banner{background-position:center,66.666% 50%!important}
+.layout[data-active-tab="intel"] .hero,.layout[data-active-tab="intel"] .campaign-banner{background-position:center,66.666% 100%!important}
+.layout[data-active-tab="story"] .hero,.layout[data-active-tab="story"] .campaign-banner{background-position:center,100% 50%!important}
+.layout[data-active-tab="play"] .hero,.layout[data-active-tab="play"] .campaign-banner{background-position:center,0 0!important}
+.layout[data-active-tab="members"] .hero,.layout[data-active-tab="members"] .campaign-banner{background-position:center,100% 50%!important}
+.layout[data-active-tab="gm"] .hero,.layout[data-active-tab="gm"] .campaign-banner{background-position:center,100% 100%!important}
