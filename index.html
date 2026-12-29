@@ -133,20 +133,19 @@ function renderShell(content) {
     +navButton("gm","✧","GM controls")
     +'</div></details>';
   }else{
-   navigation+=navButton("characters","♙","Characters")
-    +navButton("npcs","♟","NPCs")
-    +navButton("maps","⌖","Locations")
+   navigation+=navButton("characters","♙","My Characters")
     +navButton("story","⚑","Quests")
+    +navButton("sessions","◷","Sessions");
+   navigation+='<details class="nav-group"><summary>Explore the campaign</summary><div class="nav-group-links">'
+    +navButton("npcs","♟","People & NPCs")
+    +navButton("maps","⌖","Locations & Maps")
+    +'<button type="button" data-items-module>◇ Items</button>'
     +'<button type="button" data-rules-module>▤ Rules Compendium</button>'
-    +'<button type="button" data-creature-module>♜ Monsters</button>';
-   navigation+='<details class="nav-group" open><summary>Explore the world</summary><div class="nav-group-links">'
-    +navButton("world","◇","Items")
-    +navButton("maps","✥","Maps")
+    +'<button type="button" data-creature-module>♜ Monsters</button>'
     +navButton("timeline","⌛","Timeline")
     +'</div></details>';
-   navigation+='<details class="nav-group"><summary>At the table</summary><div class="nav-group-links">'
-    +navButton("play","▣","Player view")
-    +navButton("sessions","◷","Sessions")
+   navigation+='<details class="nav-group"><summary>Account</summary><div class="nav-group-links">'
+    +navButton("play","▣","Player workspace")
     +'</div></details>';
   }
  }
@@ -157,6 +156,7 @@ function renderShell(content) {
  const rulesModule=document.querySelector("[data-rules-module]");if(rulesModule)rulesModule.addEventListener("click",()=>{location.href="rules-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
  const creatureModule=document.querySelector("[data-creature-module]");if(creatureModule)creatureModule.addEventListener("click",()=>{location.href="creature-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
  const worldEventsModule=document.querySelector('[data-tab="events"]');if(worldEventsModule)worldEventsModule.addEventListener("click",()=>{location.href="world-events.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
+ const itemsModule=document.querySelector("[data-items-module]");if(itemsModule)itemsModule.addEventListener("click",()=>{location.href="item-compendium.html"+(campaign?"?campaign="+encodeURIComponent(campaign.id):"");});
  document.querySelectorAll("[data-tab]").forEach((button)=>button.addEventListener("click",()=>{tab=button.dataset.tab;activeSection=button.dataset.sectionTitle||"";if(button.dataset.worldType)worldType=button.dataset.worldType;selectedPage=null;if(tab!=="characters"&&tab!=="npcs")selectedCharacterId=null;flash="";render();}));
  document.querySelectorAll("[data-page-open]").forEach(button=>button.addEventListener("click",()=>{returnTab=tab;selectedPage=button.dataset.pageOpen;tab="world";render();window.scrollTo({top:0,behavior:"smooth"});}));
  document.querySelectorAll("[data-map-open]").forEach(button=>button.addEventListener("click",()=>{mapFocusId=button.dataset.mapOpen;mapQuery="";selectedPage=null;tab="maps";render();window.scrollTo({top:0,behavior:"smooth"});}));
@@ -208,8 +208,32 @@ async function updateOwnPassword(e) {
  say("Your password has been updated.","success");
 }
 
+function renderPlayerDashboard(){
+ const owned=characters.filter(c=>c.kind==="player_character"&&c.owner_user_id===user.id);
+ const upcoming=sessions.filter(s=>s.status==="planned"&&s.scheduled_at&&new Date(s.scheduled_at)>=new Date()).slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at))[0];
+ const active=campaignQuests.filter(q=>!["completed","failed"].includes(q.status)).slice(0,4);
+ const recentInfo=campaignInformation.filter(x=>x.released_at).slice(0,3);
+ const recentPages=pages.slice(0,4);
+ const nextEvent=calendarEvents.filter(e=>e.starts_at&&new Date(e.starts_at)>=new Date()).slice().sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at))[0];
+ const questRows=active.length?'<div class="list">'+active.map(q=>{
+  const objectives=questObjectives.filter(o=>o.quest_id===q.id),done=objectives.filter(o=>["completed","skipped"].includes(o.status)).length;
+  return '<article class="item"><div class="row"><h3>'+esc(q.title)+'</h3>'+badge(q.status)+'</div>'+(q.summary?'<p>'+esc(q.summary)+'</p>':'')+(q.public_details?'<p class="small muted">'+esc(q.public_details)+'</p>':'')+'<div class="small muted">'+done+' of '+objectives.length+' objectives complete</div></article>';
+ }).join("")+'</div>':'<div class="empty">No active quests have been released yet.</div>';
+ const infoRows=recentInfo.length?'<div class="list">'+recentInfo.map(x=>'<article class="item"><div class="row">'+badge(x.information_type)+' '+badge(x.reliability)+'</div><h3>'+esc(x.title)+'</h3>'+(x.player_text?'<p>'+esc(x.player_text)+'</p>':'')+'</article>').join("")+'</div>':'<div class="empty">No new rumors or campaign information have been released.</div>';
+ const pageRows=recentPages.length?pageList(recentPages,false):'<div class="empty">No campaign records are available yet.</div>';
+ const sessionCard=upcoming?'<article class="card"><span class="eyebrow">Next session</span><h3>'+esc(upcoming.title)+'</h3><p class="muted">'+esc(dateText(upcoming.scheduled_at))+'</p><p class="small muted">'+esc(worldDateText(upcoming))+'</p><button class="btn secondary" data-tab="sessions">Session details</button></article>':'<article class="card"><span class="eyebrow">Next session</span><h3>Nothing scheduled</h3><p class="muted">Your GM has not scheduled the next session yet.</p><button class="btn secondary" data-tab="sessions">View session history</button></article>';
+ const eventCard=nextEvent?'<article class="card"><span class="eyebrow">Upcoming campaign event</span><h3>'+esc(nextEvent.title)+'</h3><p class="muted">'+esc(worldDateText(nextEvent))+'</p><button class="btn secondary" data-tab="timeline">Open timeline</button></article>':'<article class="card"><span class="eyebrow">Campaign timeline</span><h3>Explore the story so far</h3><p class="muted">Review released events and sessions across the Realms.</p><button class="btn secondary" data-tab="timeline">Open timeline</button></article>';
+ return '<section class="hero campaign-banner"><div class="eyebrow">PLAYER PORTAL · '+esc(campaign.title)+'</div><h1>Your Campaign</h1><p>Your character, current objectives, upcoming sessions, and the information your GM has shared with the party.</p></section>'+
+ '<div class="cards">'+sessionCard+eventCard+'<article class="card"><span class="eyebrow">Your characters</span><h3>'+owned.length+' assigned</h3><p class="muted">'+(owned.length?'Open your character sheet and review your abilities and inventory.':'Ask your GM to assign a character to your account.')+'</p><button class="btn secondary" data-tab="characters">My characters</button></article></div>'+
+ '<section class="section"><div class="row"><h2>Your characters</h2><button class="btn secondary" data-tab="characters">View all</button></div>'+renderOwnedCharacterCards(owned)+'</section>'+
+ '<section class="section"><div class="row"><h2>Active quests</h2><button class="btn secondary" data-tab="story">Quest journal</button></div>'+questRows+'</section>'+
+ '<section class="section"><div class="row"><h2>Recently shared information</h2><button class="btn secondary" data-tab="intel">Rumors & intel</button></div>'+infoRows+'</section>'+
+ '<section class="section"><div class="row"><h2>Explore the world</h2><button class="btn secondary" data-tab="maps">Browse locations</button></div>'+pageRows+'</section>'+
+ renderAccountSecurity();
+}
 function renderOverview() {
  if(!campaign) return renderCampaignChooser();
+ if(!isGM()) return renderPlayerDashboard();
  const upcoming=sessions.filter(s=>s.status==="planned"&&s.scheduled_at&&new Date(s.scheduled_at)>=new Date()).slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at))[0];
  const recentPages=pages.slice(0,3);
  return '<section class="campaign-library-grid" aria-label="Campaign library">'+
