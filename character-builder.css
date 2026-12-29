@@ -1,0 +1,94 @@
+/* Character Builder form readability: warm paper surfaces with high-contrast ink. */
+.module-character-builder .step,
+.module-character-builder details.panel,
+.module-character-builder .item{
+  background:linear-gradient(145deg,#f2e8d2,#e5d7b8);
+  color:#241a10!important;
+  border-color:#a58a59;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.module-character-builder .step h2,
+.module-character-builder .step h3,
+.module-character-builder .step strong,
+.module-character-builder .step p,
+.module-character-builder .step .muted,
+.module-character-builder .step .small,
+.module-character-builder .step label,
+.module-character-builder details.panel summary,
+.module-character-builder details.panel .muted,
+.module-character-builder details.panel .small,
+.module-character-builder .item,
+.module-character-builder .item strong,
+.module-character-builder .item .muted,
+.module-character-builder .item .small{
+  color:#302316!important;
+}
+.module-character-builder .step .eyebrow,
+.module-character-builder .step .field label{
+  color:#59452a!important;
+  font-weight:700;
+}
+.module-character-builder .step input,
+.module-character-builder .step select,
+.module-character-builder .step textarea,
+.module-character-builder details.panel input,
+.module-character-builder details.panel select,
+.module-character-builder details.panel textarea{
+  background:#fffaf0!important;
+  color:#21190f!important;
+  border:1px solid #9c8151!important;
+  border-radius:8px;
+  min-height:44px;
+  font-size:1rem;
+  font-weight:500;
+  padding:10px 12px;
+  box-shadow:inset 0 1px 2px rgba(55,38,15,.08);
+}
+.module-character-builder .step textarea{min-height:112px}
+.module-character-builder .step input::placeholder,
+.module-character-builder .step textarea::placeholder{color:#75644b!important;opacity:1}
+.module-character-builder .step select option{background:#fffaf0;color:#21190f}
+.module-character-builder .step .check{
+  background:#fffaf0;
+  color:#21190f;
+  border-color:#b49b6d;
+}
+.module-character-builder .step .check input{accent-color:#354b36;min-height:0}
+.module-character-builder .step .notice{
+  background:#ded0ae;
+  color:#302316;
+  border-color:#a58a59;
+}
+.module-character-builder .step .notice strong,
+.module-character-builder .step .notice p{color:#302316!important}
+.module-character-builder .step .btn.secondary{
+  background:#fffaf0;
+  color:#304638;
+  border-color:#9c8151;
+}
+.module-character-builder .step .btn:not(.secondary){
+  background:#304638;
+  color:#fff5df;
+  border-color:#80663b;
+}
+.module-character-builder #status .notice{
+  background:#e8dcc0;
+  color:#302316;
+  border-color:#a58a59;
+}
+.module-character-builder #status .notice.success{background:#e0ead8;color:#203821;border-color:#78916e}
+.module-character-builder #status .notice.error{background:#f0d9d1;color:#642c23;border-color:#ad7568}
+.module-character-builder details.panel .item{
+  background:#fffaf0;
+  box-shadow:none;
+}
+.module-character-builder .step .ability .field label{color:#59452a!important}
+.module-character-builder .steps span{color:#d9dfd2;border-color:#526354}
+.module-character-builder .steps span.active{color:#fff4d9;border-color:#d9bc70;background:#354638}
+.module-character-builder :focus-visible{outline:3px solid #b48a39;outline-offset:2px}
+@media(max-width:600px){
+ .module-character-builder .step{padding:14px}
+ .module-character-builder .step input,
+ .module-character-builder .step select,
+ .module-character-builder .step textarea{font-size:16px}
+}
