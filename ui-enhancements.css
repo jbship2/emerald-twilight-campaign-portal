@@ -472,3 +472,60 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .layout[data-active-tab="story"] .item .badge{
  color:#354629!important;
 }
+
+
+/* Global parchment readability pass — shared by the campaign portal and standalone modules.
+   Warm parchment surfaces use consistently dark text; dark navigation and artwork keep their palette. */
+:root{
+ --parchment-ink:#241a10;
+ --parchment-secondary:#51402a;
+ --parchment-link:#354b2d;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment),
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment){
+ color:var(--parchment-ink)!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(h1,h2,h3,h4,h5,h6,strong,b,summary),
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(h1,h2,h3,h4,h5,h6,strong,b,summary){
+ color:#2b1e11!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(p,span,small,label,li,dt,dd,.muted,.eyebrow,.hint,.help,.description,.meta,.subtle,.secondary-text),
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(p,span,small,label,li,dt,dd,.muted,.eyebrow,.hint,.help,.description,.meta,.subtle,.secondary-text){
+ color:var(--parchment-secondary)!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) a,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) a{
+ color:var(--parchment-link)!important;
+ text-decoration-color:rgba(53,75,45,.55);
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(input,select,textarea),
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(input,select,textarea){
+ color:#241a10!important;
+ background-color:#f5e9ce!important;
+ border-color:#80643a!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(input,select,textarea)::placeholder,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(input,select,textarea)::placeholder{
+ color:#6a563a!important;
+ opacity:1;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .badge,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .badge{
+ color:#354629!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) button,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) button{
+ color:inherit;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn{
+ color:#f5e4bd!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary{
+ color:#263b2d!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(th,td),
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) :is(th,td){
+ color:#352719!important;
+}
