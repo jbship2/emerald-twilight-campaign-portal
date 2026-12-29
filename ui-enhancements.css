@@ -547,3 +547,18 @@ body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaig
 @media(max-width:760px){
  body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaign-module-banner{min-height:0!important;margin:0 0 12px!important;padding:10px 2px!important}
 }
+
+/* Shared shell: every campaign page keeps the same top masthead; the signed-in/search header is a compact toolbar. */
+body.has-site-module-nav .layout>main>header.campaign-module-banner{
+ min-height:0!important;
+ margin:0 0 18px!important;
+ padding:12px 4px!important;
+ background:#111a15!important;
+ background-image:none!important;
+ border:0!important;
+ border-bottom:1px solid rgba(196,164,101,.32)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+body.has-site-module-nav .layout>main>header.campaign-module-banner::before,
+body.has-site-module-nav .layout>main>header.campaign-module-banner::after{display:none!important;content:none!important}
