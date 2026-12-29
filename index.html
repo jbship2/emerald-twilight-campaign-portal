@@ -22,6 +22,30 @@ body.has-site-module-nav .layout[data-active-tab="overview"]>main>header.campaig
 /* Player/GM account and search row is a toolbar, never a second artwork banner. */
 .layout>main>header.campaign-module-banner{min-height:0!important;margin:0 0 18px!important;padding:12px 4px!important;background:#111a15!important;background-image:none!important;border:0!important;border-bottom:1px solid rgba(196,164,101,.32)!important;border-radius:0!important;box-shadow:none!important;}
 .layout>main>header.campaign-module-banner::before,.layout>main>header.campaign-module-banner::after{display:none!important;content:none!important;}
+
+/* High-contrast actions in the compact player/GM toolbar. */
+.layout>main>header.campaign-module-banner .btn,
+.layout>main>header.campaign-module-banner button,
+.layout>main>header.campaign-module-banner #signout{
+ color:#f4e8c8!important;
+ background:#26372d!important;
+ border:1px solid #b99755!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.75)!important;
+ opacity:1!important;
+}
+.layout>main>header.campaign-module-banner .btn:hover,
+.layout>main>header.campaign-module-banner button:hover,
+.layout>main>header.campaign-module-banner #signout:hover{
+ color:#fff8e8!important;
+ background:#3b513f!important;
+ border-color:#e0c27c!important;
+}
+.layout>main>header.campaign-module-banner .btn:focus-visible,
+.layout>main>header.campaign-module-banner button:focus-visible,
+.layout>main>header.campaign-module-banner #signout:focus-visible{
+ outline:2px solid #f0d99f!important;
+ outline-offset:2px!important;
+}
 </style>
 <link rel="stylesheet" href="./ui-enhancements.css?v=19">
 </head>
