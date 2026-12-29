@@ -164,7 +164,7 @@ function renderShell(content) {
  document.querySelectorAll("[data-map-root]").forEach(button=>button.addEventListener("click",()=>{mapFocusId=null;mapQuery="";selectedPage=null;tab="maps";render();}));
  const clearMapSearch=document.querySelector("[data-clear-map-search]");if(clearMapSearch)clearMapSearch.addEventListener("click",()=>{mapQuery="";render();});
  document.querySelectorAll("[data-back-page]").forEach(button=>button.addEventListener("click",()=>{selectedPage=null;tab=returnTab;render();}));
- document.querySelectorAll("[data-character-open]").forEach(button=>button.addEventListener("click",()=>{selectedCharacterId=button.dataset.characterOpen;tab="characters";render();window.scrollTo({top:0,behavior:"smooth"});}));
+ document.querySelectorAll("[data-character-open]").forEach(button=>button.addEventListener("click",()=>{location.href="character-sheet.html?campaign="+encodeURIComponent(campaign.id)+"&character="+encodeURIComponent(button.dataset.characterOpen)}));
  document.querySelectorAll("[data-character-builder]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.characterBuilder;location.href="character-builder.html?campaign="+encodeURIComponent(campaign.id)+(id&&id!=="new"?"&character="+encodeURIComponent(id):"");}));
  document.querySelectorAll("[data-character-back]").forEach(button=>button.addEventListener("click",()=>{selectedCharacterId=null;render();}));
  document.querySelectorAll("[data-character-owner]").forEach(select=>select.addEventListener("change",()=>assignCharacter(select.dataset.characterOwner,select.value||null)));
