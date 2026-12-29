@@ -92,3 +92,7 @@
  .module-character-builder .step select,
  .module-character-builder .step textarea{font-size:16px}
 }
+/* Ability-score assignment pool */
+.module-character-builder .score-pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.module-character-builder .score-chip{display:inline-grid;place-items:center;min-width:42px;min-height:38px;padding:5px 10px;border:1px solid #9c8151;border-radius:8px;background:#fffaf0;color:#21190f;font:700 1.05rem Georgia,serif;box-shadow:0 2px 4px rgba(55,38,15,.1)}
+.module-character-builder .step [data-score-assignment]{font-weight:700;font-size:1.05rem}
