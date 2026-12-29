@@ -27,7 +27,16 @@
  function mount(){
   const root=document.querySelector("#root");
   const main=root?.querySelector(".layout>main")||document.querySelector("body > .layout > main")||document.querySelector("main")||document.querySelector(".wrap");
-  if(!main||main.querySelector(":scope > .site-module-nav"))return;
+  if(!main)return;
+  const shell=root||document.body;
+  if(!document.querySelector(".campaign-masthead")){
+   const masthead=document.createElement("div");
+   masthead.className="campaign-masthead";
+   masthead.innerHTML='<div class="campaign-masthead-title"><div class="campaign-masthead-kicker">The Who’s in Charge Campaign</div><h1>Campaign Portal</h1><div class="campaign-masthead-subtitle">✧ Forgotten Realms · Sword Coast · Dalelands ✧</div></div>';
+   const layout=main.closest(".layout")||main;
+   layout.parentNode.insertBefore(masthead,layout);
+  }
+  if(main.querySelector(":scope > .site-module-nav"))return;
   const header=main.querySelector(":scope > header, :scope > .top");
   if(header){header.classList.add("campaign-module-banner");header.insertAdjacentElement("afterend",nav);}
   else {const first=main.querySelector(":scope > section, :scope > .card");if(first)first.insertAdjacentElement("beforebegin",nav);else main.prepend(nav);}
