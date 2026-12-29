@@ -412,9 +412,15 @@ async function init(){
  const {data:mem,error:me}=await db.from("campaign_memberships").select("role,status").eq("campaign_id",campaignId).eq("user_id",user.id).maybeSingle();
  if(campaign.owner_id===user.id)role="gm";else if(me||!mem||mem.status!=="active"){app.innerHTML='<section class="panel">You do not have active access to this campaign.</section>';return}else role=mem.role;
  document.getElementById("campaign-title").textContent=campaign.title+" · "+(campaign.ruleset_version||"2024")+" rules · "+(campaign.allow_2014_compatibility?"2014 compatibility enabled":"2024 only");
- await Promise.all([loadHomebrew(),loadOwnedCharacters(),loadRulesCatalog()]);
- if(characterId){const {data:c,error}=await db.from("characters").select("*").eq("id",characterId).eq("campaign_id",campaignId).single();if(error||!c||(c.owner_user_id!==user.id&&role!=="gm")){app.innerHTML='<section class="panel">Character not found or you do not have permission to edit it.</section>';return}character=c;const {data:s,error:se}=await db.from("character_sheets").select("sheet_data").eq("character_id",character.id).maybeSingle();if(se){app.innerHTML='<section class="panel">Character sheet could not be loaded: '+esc(se.message)+'</section>';return}const data=s?.sheet_data||{};loadedSheetData=data;loadedLevel=Number(character.level||1);draft={...(data.builder||{}),name:character.name,concept:character.short_bio||"",species:character.ancestry||"",character_class:character.character_class||"",level:String(character.level||1),ability_scores:data.ability_scores||{},base_ability_scores:data.builder?.base_ability_scores||data.ability_scores||{},class_skills:data.skills||[],background_abilities:data.builder?.background_abilities||[]};step=Math.min(7,Number(draft.completed_step||0))}
+ app.innerHTML='<section class="panel"><strong>Opening Character Builder…</strong><p class="small muted">Your character data is loading. Rules options will finish loading in the background.</p></section>';
+ const ownedPromise=loadOwnedCharacters();
+ if(characterId){const {data:c,error}=await db.from("characters").select("*").eq("id",characterId).eq("campaign_id",campaignId).single();if(error||!c||(c.owner_user_id!==user.id&&role!=="gm")){app.innerHTML='<section class="panel">Character not found or you do not have permission to edit it.</section>';return}character=c;const {data:sheet,error:se}=await db.from("character_sheets").select("sheet_data").eq("character_id",character.id).maybeSingle();if(se){app.innerHTML='<section class="panel">Character sheet could not be loaded: '+esc(se.message)+'</section>';return}const data=sheet?.sheet_data||{};loadedSheetData=data;loadedLevel=Number(character.level||1);draft={...(data.builder||{}),name:character.name,concept:character.short_bio||"",species:character.ancestry||"",character_class:character.character_class||"",level:String(character.level||1),ability_scores:data.ability_scores||{},base_ability_scores:data.builder?.base_ability_scores||data.ability_scores||{},class_skills:data.skills||[],background_abilities:data.builder?.background_abilities||[]};step=Math.min(7,Number(draft.completed_step||0))}
+ await ownedPromise;
  render();
+ say("Character loaded. Finishing rules and approved homebrew options…");
+ await Promise.all([loadHomebrew(),loadRulesCatalog()]);
+ render();
+ say("");
 }
 document.getElementById("back").onclick=()=>location.href="./index.html";
 init().catch(e=>{app.innerHTML='<section class="panel">Builder failed to initialize: '+esc(e.message||e)+'</section>'});
