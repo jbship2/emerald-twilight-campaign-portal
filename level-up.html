@@ -61,7 +61,7 @@ async function load(){
   db.from("rules_entries").select("name,category,ruleset_version,mechanics,prerequisites,source_reference,publication_status").eq("category","feat").or("campaign_id.is.null,campaign_id.eq."+campaignId).limit(1000)
  ]);
  if(featureResult.error)throw featureResult.error;if(subResult.error)throw subResult.error;if(featResult.error)throw featResult.error;
- const allowed=x=>{const v=x.ruleset_version||"both";return v==="both"||((campaign.ruleset_version||"2024")==="2024"?(v==="2024"||(campaign.allow_2014_compatibility&&v==="2014")):v==="2014")&&(x.publication_status==="published"||role==="gm")};
+ const allowed=x=>{const v=x.ruleset_version||"both";return (v==="both"||((campaign.ruleset_version||"2024")==="2024"?(v==="2024"||(campaign.allow_2014_compatibility&&v==="2014")):v==="2014"))&&(x.publication_status==="published"||role==="gm")};
  features=(featureResult.data||[]).filter(allowed);
  subclasses=(subResult.data||[]).filter(allowed);
  feats=(featResult.data||[]).filter(x=>allowed(x)&&!(Array.isArray(x.prerequisites)&&x.prerequisites.some(p=>Number(p?.level||0)>Number(character.level)+1)));
