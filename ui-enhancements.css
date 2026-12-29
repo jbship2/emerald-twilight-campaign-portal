@@ -562,3 +562,66 @@ body.has-site-module-nav .layout>main>header.campaign-module-banner{
 }
 body.has-site-module-nav .layout>main>header.campaign-module-banner::before,
 body.has-site-module-nav .layout>main>header.campaign-module-banner::after{display:none!important;content:none!important}
+
+
+/* Site-wide action button system: forest-green surfaces, parchment text, antique-gold edges.
+   Navigation buttons, large dashboard tiles, and inline editorial links retain their own designs. */
+:where(
+ body .btn,
+ body button.btn,
+ body .record-link,
+ body .place-up,
+ body .place-result button,
+ body .campaign-parchment button:not(.wiki-open),
+ body .page-content button:not(.wiki-open),
+ body .panel button:not(.wiki-open):not(.campaign-tile),
+ body .card button:not(.wiki-open):not(.campaign-tile),
+ body .entry button:not(.wiki-open),
+ body .item button:not(.wiki-open),
+ body .row-card button:not(.wiki-open)
+){
+ color:#f4e8c8!important;
+ background:#26372d!important;
+ border:1px solid #b99755!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.55);
+ opacity:1;
+}
+:where(
+ body .btn:hover,
+ body button.btn:hover,
+ body .record-link:hover,
+ body .campaign-parchment button:not(.wiki-open):hover,
+ body .page-content button:not(.wiki-open):hover,
+ body .panel button:not(.wiki-open):not(.campaign-tile):hover,
+ body .card button:not(.wiki-open):not(.campaign-tile):hover,
+ body .entry button:not(.wiki-open):hover,
+ body .item button:not(.wiki-open):hover,
+ body .row-card button:not(.wiki-open):hover
+){
+ color:#fff8e8!important;
+ background:#3b513f!important;
+ border-color:#e0c27c!important;
+ filter:none!important;
+}
+:where(
+ body .btn:focus-visible,
+ body button.btn:focus-visible,
+ body .record-link:focus-visible,
+ body .campaign-parchment button:focus-visible,
+ body .page-content button:focus-visible,
+ body .panel button:focus-visible,
+ body .card button:focus-visible,
+ body .entry button:focus-visible,
+ body .item button:focus-visible,
+ body .row-card button:focus-visible
+){
+ outline:2px solid #f0d99f!important;
+ outline-offset:2px!important;
+}
+:where(body .btn:disabled,body button:disabled,body .record-link:disabled){
+ color:#b9b19d!important;
+ background:#30352f!important;
+ border-color:#625b48!important;
+ opacity:.65!important;
+ cursor:not-allowed!important;
+}
