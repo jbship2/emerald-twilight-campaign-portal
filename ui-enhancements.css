@@ -83,7 +83,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 
 /* Emerald Twilight campaign identity and sourcebook-inspired dashboard */
 :root{--ui-gold:#e0c27c;--ui-ink:#f5eedc;--ui-line:#56462e}
-.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background-image:linear-gradient(90deg,rgba(8,16,13,.84),rgba(8,16,13,.26) 64%,rgba(8,16,13,.1)),url("./assets/Campaign-portal-banner.png");background-size:cover;background-position:center 48%;box-shadow:0 20px 48px rgba(0,0,0,.28)}
+.campaign-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px;overflow:hidden;border:1px solid rgba(224,194,124,.48);border-radius:18px;padding:clamp(22px,4vw,48px);background-image:linear-gradient(90deg,rgba(8,16,13,.84),rgba(8,16,13,.26) 64%,rgba(8,16,13,.1)),url("./assets/campaign-portal-banner.jpg");background-size:cover;background-position:center 48%;box-shadow:0 20px 48px rgba(0,0,0,.28)}
 .campaign-banner::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.58;background:linear-gradient(145deg,transparent 43%,rgba(8,17,14,.62) 44% 47%,transparent 48%),linear-gradient(35deg,transparent 49%,rgba(11,21,17,.5) 50% 53%,transparent 54%),radial-gradient(ellipse at 72% 88%,rgba(224,194,124,.22),transparent 35%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .campaign-banner::after{content:"";position:absolute;z-index:-1;inset:12px;border:1px solid rgba(235,209,151,.25);border-radius:11px;pointer-events:none}
 .campaign-banner-copy{position:relative;max-width:720px;text-shadow:0 3px 12px rgba(0,0,0,.65)}
@@ -100,12 +100,13 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .tile-copy{display:grid;gap:3px;min-width:0}
 .tile-copy strong{font:clamp(1.2rem,2vw,1.65rem) Georgia,serif;color:#f3e4bd;text-transform:uppercase;letter-spacing:.035em}
 .tile-copy small{color:#d4c8ad;font-size:.82rem}
-.tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/page-characters.webp")}
 .tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/campaign-artwork-sprite.webp")}
-.tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
-.tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
-.tile-rules{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
-.tile-tools{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-npcs{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/page-npcs.webp")}
+.tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/page-maps.webp")}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/page-quests.webp")}
+.tile-rules{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/page-resources.webp")}
+.tile-tools{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/page-resources.webp")}
 .campaign-dashboard-strip{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
 .campaign-dashboard-strip .ui-accordion{margin:0}
 .campaign-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -116,7 +117,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 @media(max-width:560px){.campaign-library-grid{grid-template-columns:1fr}.campaign-tile{min-height:112px;padding:14px}.campaign-banner{min-height:220px;padding:25px 18px}.campaign-banner-meta{position:static;margin-top:14px}.campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Reference-matched Emerald Twilight home screen */
-.campaign-masthead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:30px clamp(22px,5vw,76px);overflow:hidden;border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.76),rgba(8,15,12,.12) 70%,rgba(8,15,12,.08)),url("./assets/Campaign-portal-banner.png");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.campaign-masthead{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:30px clamp(22px,5vw,76px);overflow:hidden;border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.76),rgba(8,15,12,.12) 70%,rgba(8,15,12,.08)),url("./assets/campaign-portal-banner.jpg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .campaign-masthead::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.48);pointer-events:none}
 .campaign-masthead-title{position:relative;z-index:1;text-shadow:0 3px 12px rgba(0,0,0,.85)}
 .campaign-masthead-kicker{font:600 .9rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#e8d5a8}
@@ -183,14 +184,14 @@ body:not(:has(.campaign-library-grid)) .layout>aside nav a:hover,body:not(:has(.
 body:not(:has(.campaign-library-grid)) .layout>main{max-width:none;width:100%;min-width:0;margin:0;padding:18px clamp(14px,2vw,28px) 42px}
 body:not(:has(.campaign-library-grid)) .wrap>.top,
 body:not(:has(.campaign-library-grid)) .layout>main>header,
-body:not(:has(.campaign-library-grid)) main>header.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:172px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);border:1px solid rgba(224,194,124,.38);border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.82),rgba(8,15,12,.24) 72%,rgba(8,15,12,.12)),url("./assets/Campaign-portal-banner.png");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+body:not(:has(.campaign-library-grid)) main>header.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:172px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);border:1px solid rgba(224,194,124,.38);border-bottom:3px solid #b99755;background-image:linear-gradient(90deg,rgba(8,15,12,.82),rgba(8,15,12,.24) 72%,rgba(8,15,12,.12)),url("./assets/campaign-portal-banner.jpg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 body:not(:has(.campaign-library-grid)) .wrap>.top::after,
 body:not(:has(.campaign-library-grid)) .layout>main>header::after{content:"";position:absolute;inset:9px;border:1px solid rgba(228,196,124,.32);pointer-events:none;z-index:-1}
 body:not(:has(.campaign-library-grid)) .wrap>.top h1,
 body:not(:has(.campaign-library-grid)) .layout>main>header h1{font:700 clamp(2rem,4vw,3.5rem)/1.05 Georgia,serif;text-transform:uppercase;letter-spacing:.025em;color:#f0d99f;text-shadow:0 3px 12px rgba(0,0,0,.85)}
 body:not(:has(.campaign-library-grid)) .wrap>.top .muted,
 body:not(:has(.campaign-library-grid)) .layout>main>header .muted{color:#eee0c1}
-body:not(:has(.campaign-library-grid)) .hero{position:relative;isolation:isolate;display:block;min-height:150px;padding:24px clamp(18px,3vw,32px);margin:10px 0 18px;border:1px solid rgba(224,194,124,.45);border-radius:12px;background-image:linear-gradient(90deg,rgba(8,15,12,.88),rgba(8,15,12,.3)),url("./assets/Campaign-portal-banner.png");background-size:cover;background-position:center 55%;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+body:not(:has(.campaign-library-grid)) .hero{position:relative;isolation:isolate;display:block;min-height:150px;padding:24px clamp(18px,3vw,32px);margin:10px 0 18px;border:1px solid rgba(224,194,124,.45);border-radius:12px;background-image:linear-gradient(90deg,rgba(8,15,12,.88),rgba(8,15,12,.3)),url("./assets/campaign-portal-banner.jpg");background-size:cover;background-position:center 55%;box-shadow:0 10px 26px rgba(0,0,0,.25)}
 body:not(:has(.campaign-library-grid)) .hero h1{color:#f0d99f;text-shadow:0 2px 10px #000;line-height:1.12}
 body:not(:has(.campaign-library-grid)) .hero p{color:#f0e6ce;line-height:1.65;max-width:76ch}
 body:not(:has(.campaign-library-grid)) .panel,
@@ -285,7 +286,7 @@ body.has-site-module-nav .field{min-width:0}
 @media(max-width:480px){.site-module-nav{gap:3px;padding:6px}.site-module-nav a{padding:7px 8px;font-size:.76rem}}
 
 /* Campaign artwork: panoramic header and illustrated module navigation. */
-body.has-site-module-nav .campaign-module-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:178px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);overflow:hidden;border:1px solid rgba(224,194,124,.42);border-bottom:3px solid #b99755;border-radius:0 0 12px 12px;background-image:linear-gradient(90deg,rgba(8,15,12,.84),rgba(8,15,12,.34) 68%,rgba(8,15,12,.14)),url("./assets/Campaign-portal-banner.png");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+body.has-site-module-nav .campaign-module-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:178px;margin:-18px calc(clamp(14px,2vw,28px)*-1) 18px;padding:28px clamp(22px,3vw,44px);overflow:hidden;border:1px solid rgba(224,194,124,.42);border-bottom:3px solid #b99755;border-radius:0 0 12px 12px;background-image:linear-gradient(90deg,rgba(8,15,12,.84),rgba(8,15,12,.34) 68%,rgba(8,15,12,.14)),url("./assets/campaign-portal-banner.jpg");background-size:cover;background-position:center 48%;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 .site-module-nav a{position:relative;isolation:isolate;overflow:hidden;min-height:40px;background-size:cover;background-position:center 45%;background-repeat:no-repeat;box-shadow:inset 0 0 0 100px rgba(9,19,14,.43)}
 .site-module-nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,16,12,.91),rgba(8,16,12,.56) 70%,rgba(8,16,12,.35))}
 .site-module-nav a>span{position:relative;z-index:1}
@@ -299,7 +300,7 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 @media(max-width:760px){body.has-site-module-nav .campaign-module-banner{min-height:142px;margin:-12px -12px 14px;padding:20px 16px}}
 
 /* Actual raster artwork from the approved Emerald Twilight reference images. */
-.campaign-masthead,.campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important}
+.campaign-masthead,.campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/campaign-portal-banner.jpg")!important;background-size:cover!important;background-position:center 48%!important}
 .campaign-tile{background-size:cover,cover!important;background-position:center!important}
 .tile-characters{background-image:linear-gradient(90deg,rgba(8,16,12,.72),rgba(8,16,12,.18)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 0%!important}
 .tile-world{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,66.666% 0%!important}
@@ -315,7 +316,7 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 100%!important}
 
 /* High-resolution campaign banner. */
-.campaign-banner,body.has-site-module-nav .campaign-module-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important;image-rendering:auto!important}
+.campaign-banner,body.has-site-module-nav .campaign-module-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/campaign-portal-banner.jpg")!important;background-size:cover!important;background-position:center 48%!important;image-rendering:auto!important}
 /* The campaign masthead uses its campaign-specific uploaded image from inline styles. Do not override it with the bundled default artwork. */
 .campaign-masthead{background-size:cover;background-position:center 48%;image-rendering:auto}
 
@@ -329,7 +330,7 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
  background-position:center,center!important;
 }
 .layout[data-active-tab="overview"] .hero,
-.layout[data-active-tab="overview"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important}
+.layout[data-active-tab="overview"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/campaign-portal-banner.jpg")!important;background-size:cover!important;background-position:center 48%!important}
 .layout[data-active-tab="characters"] .hero,.layout[data-active-tab="characters"] .campaign-banner{background-position:center,33.333% 0!important}
 .layout[data-active-tab="npcs"] .hero,.layout[data-active-tab="npcs"] .campaign-banner{background-position:center,66.666% 0!important}
 .layout[data-active-tab="maps"] .hero,.layout[data-active-tab="maps"] .campaign-banner{background-position:center,0 66.666%!important}
