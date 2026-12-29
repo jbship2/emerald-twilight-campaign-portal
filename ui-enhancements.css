@@ -101,7 +101,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .tile-copy strong{font:clamp(1.2rem,2vw,1.65rem) Georgia,serif;color:#f3e4bd;text-transform:uppercase;letter-spacing:.035em}
 .tile-copy small{color:#d4c8ad;font-size:.82rem}
 .tile-characters{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/page-characters.webp")}
-.tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/campaign-artwork-sprite.webp")}
+.tile-world{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/page-resources.webp")}
 .tile-npcs{background-image:linear-gradient(90deg,rgba(10,18,14,.88),rgba(17,27,21,.25)),url("./assets/page-npcs.webp")}
 .tile-maps{background-image:linear-gradient(90deg,rgba(10,18,14,.82),rgba(17,27,21,.2)),url("./assets/page-maps.webp")}
 .tile-sessions{background-image:linear-gradient(90deg,rgba(10,18,14,.86),rgba(17,27,21,.2)),url("./assets/page-quests.webp")}
@@ -125,7 +125,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 .campaign-masthead-subtitle{font:600 .82rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#eee0c1}
 .campaign-masthead-tools{position:relative;z-index:1;align-self:flex-start}
 .layout:has(.campaign-library-grid){grid-template-columns:185px minmax(0,1fr);min-height:calc(100vh - 230px);background:#0c1511}
-.layout:has(.campaign-library-grid)>aside{position:relative;background:linear-gradient(180deg,rgba(13,25,19,.97),rgba(10,25,20,.97)),url("./assets/campaign-artwork-sprite.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 28px}
+.layout:has(.campaign-library-grid)>aside{position:relative;background:linear-gradient(180deg,rgba(13,25,19,.97),rgba(10,25,20,.97)),url("./assets/page-resources.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 28px}
 .layout:has(.campaign-library-grid)>aside::after{content:"";position:absolute;left:14px;right:14px;bottom:18px;height:2px;background:linear-gradient(90deg,transparent,#c4a466,transparent)}
 .layout:has(.campaign-library-grid) .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
 .layout:has(.campaign-library-grid) .campaign-chip{background:rgba(8,17,13,.58);border-color:rgba(202,170,104,.35);border-radius:7px;padding:9px;margin-bottom:13px}
@@ -176,7 +176,7 @@ details.panel:not(.ui-accordion)[open]>summary{margin-bottom:12px}
 body:not(:has(.campaign-library-grid)){background:radial-gradient(ellipse at 80% -10%,rgba(77,102,75,.22),transparent 38%),#0b1510;color:#efe6cf}
 body:not(:has(.campaign-library-grid)) .wrap{width:100%;max-width:none;margin:0;padding:18px clamp(14px,2vw,28px) 48px}
 body:not(:has(.campaign-library-grid)) .layout{grid-template-columns:185px minmax(0,1fr);min-height:100vh;background:#0c1511}
-body:not(:has(.campaign-library-grid)) .layout>aside{position:relative;min-width:0;background:linear-gradient(180deg,rgba(13,25,19,.98),rgba(10,25,20,.98)),url("./assets/campaign-artwork-sprite.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 30px}
+body:not(:has(.campaign-library-grid)) .layout>aside{position:relative;min-width:0;background:linear-gradient(180deg,rgba(13,25,19,.98),rgba(10,25,20,.98)),url("./assets/page-resources.webp") center bottom/cover;border-right:2px solid #5d4c2e;padding:17px 10px 30px}
 body:not(:has(.campaign-library-grid)) .layout>aside .brand{font:700 1.08rem Georgia,serif;letter-spacing:.04em;color:#e7cd91;padding:5px 7px 16px;border-bottom:1px solid rgba(201,168,101,.3);margin-bottom:12px}
 body:not(:has(.campaign-library-grid)) .layout>aside nav{display:grid;gap:3px}
 body:not(:has(.campaign-library-grid)) .layout>aside nav a{font:.9rem Georgia,serif;color:#e2dccb;padding:8px 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap}
@@ -290,30 +290,30 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 .site-module-nav a{position:relative;isolation:isolate;overflow:hidden;min-height:40px;background-size:cover;background-position:center 45%;background-repeat:no-repeat;box-shadow:inset 0 0 0 100px rgba(9,19,14,.43)}
 .site-module-nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,16,12,.91),rgba(8,16,12,.56) 70%,rgba(8,16,12,.35))}
 .site-module-nav a>span{position:relative;z-index:1}
-.site-module-nav a.module-art-characters{background-image:url("./assets/campaign-artwork-sprite.webp")}
-.site-module-nav a.module-art-world{background-image:url("./assets/campaign-artwork-sprite.webp")}
-.site-module-nav a.module-art-maps{background-image:url("./assets/campaign-artwork-sprite.webp")}
-.site-module-nav a.module-art-sessions{background-image:url("./assets/campaign-artwork-sprite.webp")}
-.site-module-nav a.module-art-rules{background-image:url("./assets/campaign-artwork-sprite.webp")}
-.site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")}
+.site-module-nav a.module-art-characters{background-image:url("./assets/page-resources.webp")}
+.site-module-nav a.module-art-world{background-image:url("./assets/page-resources.webp")}
+.site-module-nav a.module-art-maps{background-image:url("./assets/page-resources.webp")}
+.site-module-nav a.module-art-sessions{background-image:url("./assets/page-resources.webp")}
+.site-module-nav a.module-art-rules{background-image:url("./assets/page-resources.webp")}
+.site-module-nav a.module-art-tools{background-image:url("./assets/page-resources.webp")}
 .site-module-nav a:hover,.site-module-nav a.active{box-shadow:inset 0 0 0 100px rgba(28,51,35,.15),0 0 0 1px #b99755}
 @media(max-width:760px){body.has-site-module-nav .campaign-module-banner{min-height:142px;margin:-12px -12px 14px;padding:20px 16px}}
 
 /* Actual raster artwork from the approved Emerald Twilight reference images. */
 .campaign-masthead,.campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important}
 .campaign-tile{background-size:cover,cover!important;background-position:center!important}
-.tile-characters{background-image:linear-gradient(90deg,rgba(8,16,12,.72),rgba(8,16,12,.18)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 0%!important}
-.tile-world{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,66.666% 0%!important}
-.tile-maps{background-image:linear-gradient(90deg,rgba(8,16,12,.64),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 66.666%!important}
-.tile-sessions{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,100% 0%!important}
-.tile-rules{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 100%!important}
-.tile-tools{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/campaign-artwork-sprite.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 100%!important}
-.site-module-nav a.module-art-characters{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 0!important}
-.site-module-nav a.module-art-world{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:66.666% 0!important}
-.site-module-nav a.module-art-maps{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:0 66.666%!important}
-.site-module-nav a.module-art-sessions{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:100% 0!important}
-.site-module-nav a.module-art-rules{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:0 100%!important}
-.site-module-nav a.module-art-tools{background-image:url("./assets/campaign-artwork-sprite.webp")!important;background-size:400% 300%!important;background-position:33.333% 100%!important}
+.tile-characters{background-image:linear-gradient(90deg,rgba(8,16,12,.72),rgba(8,16,12,.18)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 0%!important}
+.tile-world{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,66.666% 0%!important}
+.tile-maps{background-image:linear-gradient(90deg,rgba(8,16,12,.64),rgba(8,16,12,.12)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 66.666%!important}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,100% 0%!important}
+.tile-rules{background-image:linear-gradient(90deg,rgba(8,16,12,.7),rgba(8,16,12,.15)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,0% 100%!important}
+.tile-tools{background-image:linear-gradient(90deg,rgba(8,16,12,.68),rgba(8,16,12,.12)),url("./assets/page-resources.webp")!important;background-size:cover,400% 300%!important;background-position:center,33.333% 100%!important}
+.site-module-nav a.module-art-characters{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:33.333% 0!important}
+.site-module-nav a.module-art-world{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:66.666% 0!important}
+.site-module-nav a.module-art-maps{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:0 66.666%!important}
+.site-module-nav a.module-art-sessions{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:100% 0!important}
+.site-module-nav a.module-art-rules{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:0 100%!important}
+.site-module-nav a.module-art-tools{background-image:url("./assets/page-resources.webp")!important;background-size:400% 300%!important;background-position:33.333% 100%!important}
 
 /* High-resolution campaign banner. */
 .campaign-banner,body.has-site-module-nav .campaign-module-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important;image-rendering:auto!important}
@@ -325,7 +325,7 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
 /* Page-specific campaign art: keep the global masthead distinct from each page hero. */
 .layout[data-active-tab] .hero,
 .layout[data-active-tab] .campaign-banner{
- background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.18) 72%),url("./assets/campaign-artwork-sprite.webp")!important;
+ background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.18) 72%),url("./assets/page-resources.webp")!important;
  background-size:cover,400% 300%!important;
  background-position:center,center!important;
 }
@@ -407,3 +407,41 @@ body.has-site-module-nav .campaign-module-banner{position:relative;isolation:iso
  background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.16) 72%),url("./assets/page-resources.webp")!important;
  background-size:cover!important;background-position:center!important;
 }
+
+
+/* Home dashboard tiles: distinct page artwork with consistent image treatment. */
+.campaign-tile{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.tile-characters{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-characters.webp")!important}
+.tile-npcs{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-npcs.webp")!important}
+.tile-maps{background-image:linear-gradient(90deg,rgba(5,12,9,.76),rgba(5,12,9,.14)),url("./assets/page-maps.webp")!important}
+.tile-sessions{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-quests.webp")!important}
+.tile-items{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-resources.webp")!important}
+.tile-monsters{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-quests.webp")!important}
+.tile-factions{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-npcs.webp")!important}
+.tile-rules{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-resources.webp")!important}
+.tile-world-lore{background-image:linear-gradient(90deg,rgba(5,12,9,.76),rgba(5,12,9,.14)),url("./assets/page-maps.webp")!important}
+.tile-timeline{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-quests.webp")!important}
+.tile-resources{background-image:linear-gradient(90deg,rgba(5,12,9,.78),rgba(5,12,9,.18)),url("./assets/page-resources.webp")!important}
+
+/* Standalone module artwork banners. */
+.module-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:190px;margin:18px 0 22px;padding:clamp(22px,4vw,42px);overflow:hidden;border:1px solid rgba(224,194,124,.55);border-radius:16px;background-size:cover;background-position:center;box-shadow:0 16px 34px rgba(0,0,0,.28);color:#f5eedc}
+.module-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(5,12,9,.88),rgba(5,12,9,.46) 55%,rgba(5,12,9,.12))}
+.module-hero .module-hero-copy{max-width:760px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.module-hero h2{margin:5px 0 8px;color:#f3dfaa;font:700 clamp(1.7rem,3.5vw,2.8rem)/1.05 Georgia,serif}
+.module-hero p{margin:0;color:#eee4ce;max-width:72ch}
+.module-hero-characters{background-image:url("./assets/page-characters.webp")}
+.module-hero-creatures{background-image:url("./assets/page-quests.webp")}
+.module-hero-items{background-image:url("./assets/page-resources.webp")}
+.module-hero-rules{background-image:url("./assets/page-resources.webp")}
+.module-hero-homebrew{background-image:url("./assets/page-npcs.webp")}
+.module-hero-events{background-image:url("./assets/page-maps.webp")}
+.module-hero-events::before{background:linear-gradient(90deg,rgba(5,12,9,.88),rgba(5,12,9,.48) 62%,rgba(5,12,9,.15))}
+.module-hero .eyebrow{color:#e7d09a;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:600px){.module-hero{min-height:150px;padding:20px}.campaign-tile{min-height:124px}}
+/* Dedicated hero images for the main portal's inner pages. */
+.layout[data-active-tab] .hero,.layout[data-active-tab] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.18) 72%),url("./assets/page-resources.webp")!important;background-size:cover!important;background-position:center!important}
+.layout[data-active-tab="characters"] .hero,.layout[data-active-tab="characters"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.16) 72%),url("./assets/page-characters.webp")!important}
+.layout[data-active-tab="npcs"] .hero,.layout[data-active-tab="npcs"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.16) 72%),url("./assets/page-npcs.webp")!important}
+.layout[data-active-tab="maps"] .hero,.layout[data-active-tab="maps"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.72),rgba(7,13,10,.12) 72%),url("./assets/page-maps.webp")!important}
+.layout[data-active-tab="sessions"] .hero,.layout[data-active-tab="sessions"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.78),rgba(7,13,10,.16) 72%),url("./assets/page-quests.webp")!important}
+.layout[data-active-tab="overview"] .hero,.layout[data-active-tab="overview"] .campaign-banner{background-image:linear-gradient(90deg,rgba(7,13,10,.52),rgba(7,13,10,.08) 70%),url("./assets/Campaign-portal-banner.png")!important;background-size:cover!important;background-position:center 48%!important}
