@@ -625,3 +625,25 @@ body.has-site-module-nav .layout>main>header.campaign-module-banner::after{displ
  opacity:.65!important;
  cursor:not-allowed!important;
 }
+
+
+/* Keep secondary actions readable on parchment cards. The older secondary-button
+   rule used dark text on a forest-green fill; match the shared light-text treatment. */
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary,
+body .campaign-parchment .btn.secondary,
+body .campaign-banner .btn.secondary{
+ color:#f4e8c8!important;
+ background:#26372d!important;
+ border:1px solid #b99755!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+ opacity:1!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary:hover,
+body.has-site-module-nav :is(.panel,.card,.entry,.item,.stat,.row-card,.campaign-parchment) .btn.secondary:hover,
+body .campaign-parchment .btn.secondary:hover,
+body .campaign-banner .btn.secondary:hover{
+ color:#fff8e8!important;
+ background:#3b513f!important;
+ border-color:#e0c27c!important;
+}
