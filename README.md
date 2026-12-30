@@ -104,3 +104,4 @@ The character builder uses the pinned [5etools v2.42.1 release](https://github.c
 No separate 5etools deployment is required. The current builder reads the existing Supabase `rules_entries` catalog. The database contains 2,659 existing global option records and 6,118 additional campaign-scoped 5etools v2.42.1 reference records for Emerald Twilight (8,777 total). The campaign import includes classes, subclasses, backgrounds, species and subraces, feats, spells, class/subclass features, and optional features. Records retain edition and source identifiers and omit full sourcebook rules text.
 
 The builder now uses catalog-driven class, subclass, species, background, feat, spell, feature, and equipment options. Some non-SRD choices still require the GM to verify their source rules and prerequisites in 5etools; this metadata import does not implement every class, species, feat, spell, or multiclass rule automatically.
+
