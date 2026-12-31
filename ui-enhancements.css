@@ -647,3 +647,23 @@ body .campaign-banner .btn.secondary:hover{
  background:#3b513f!important;
  border-color:#e0c27c!important;
 }
+
+/* Campaign-neutral banner treatment: conceal legacy lettering baked into the
+   original panorama while preserving the artwork and live HTML headings. */
+.campaign-masthead,
+.campaign-banner,
+body.has-site-module-nav .campaign-module-banner{
+ background-image:
+  linear-gradient(90deg,#101a14 0%,rgba(16,26,20,.99) 44%,rgba(16,26,20,.94) 62%,rgba(16,26,20,.12) 78%,rgba(16,26,20,0) 100%),
+  url("./assets/Campaign-portal-banner.png")!important;
+ background-size:cover!important;
+ background-position:center 48%!important;
+}
+body:not(:has(.campaign-library-grid)) main>header.top,
+body:not(:has(.campaign-library-grid)) .hero{
+ background-image:
+  linear-gradient(90deg,#101a14 0%,rgba(16,26,20,.99) 44%,rgba(16,26,20,.94) 62%,rgba(16,26,20,.12) 78%,rgba(16,26,20,0) 100%),
+  url("./assets/Campaign-portal-banner.png")!important;
+ background-size:cover!important;
+ background-position:center 48%!important;
+}
