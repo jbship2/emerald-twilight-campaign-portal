@@ -37,6 +37,13 @@
    layout.parentNode.insertBefore(masthead,layout);
   }
   if(main.querySelector(":scope > .site-module-nav"))return;
+  /* The standalone character sheet has its own toolbar and a dynamically rendered
+     #sheet main. Mount shared navigation above the sheet, not before its first panel. */
+  if(main.id==="sheet"&&main.parentElement?.classList.contains("shell")){
+   main.insertAdjacentElement("beforebegin",nav);
+   document.body.classList.add("has-site-module-nav");
+   return;
+  }
   const header=main.querySelector(":scope > header, :scope > .top");
   if(header){
    header.classList.add("campaign-module-banner");
