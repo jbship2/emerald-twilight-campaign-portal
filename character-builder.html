@@ -363,7 +363,7 @@ async function persist(finalize){try{
  if(charError){say("Sheet saved, but character details could not be updated: "+charError.message,"error");return}
  loadedLevel=Number(draft.level||1);loadedSheetData={...payload};character={...character,...updates};await loadOwnedCharacters();render();say(finalize?"Character finalized and shared with campaign members.":levelChanged?"Character advancement saved. Review the updated sheet and class options.":"Draft saved. You can return and continue building this character.","success");
 }catch(e){say("Unexpected save error: "+(e?.message||String(e)),"error")}}
-async function loadOwnedCharacters(){const {data,error}=await db.from("characters").select("id,name,ancestry,character_class,level,visibility,updated_at,created_by,owner_user_id").eq("campaign_id",campaignId).or("owner_user_id.eq."+user.id+",created_by.eq."+user.id).order("updated_at",{ascending:false});if(error){ownedCharacters=[];return}ownedCharacters=data||[]}
+async function loadOwnedCharacters(){const {data,error}=await db.from("characters").select("id,name,ancestry,character_class,level,visibility,updated_at,created_by,owner_user_id").eq("campaign_id",campaignId).eq("owner_user_id",user.id).order("updated_at",{ascending:false});if(error){ownedCharacters=[];return}ownedCharacters=data||[]}
 async function exportCharacter(id){
  try{
   const {data:row,error}=await db.from("characters").select("id,name,ancestry,character_class,level,short_bio,visibility").eq("id",id).eq("campaign_id",campaignId).single();
