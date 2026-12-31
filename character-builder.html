@@ -343,24 +343,35 @@ async function persist(finalize){try{
  saving_throws:cd.saves,saving_throw_bonuses:Object.fromEntries(abilities.map(([k])=>[k,mod(s[k])+(cd.saves.includes(k)?pb:0)])),skills:allSkills,skill_bonuses:skillBonuses,passive_perception:10+mod(s.wis)+(allSkills.includes("Perception")?pb:0),initiative:mod(s.dex),languages:["Common",draft.language1,draft.language2].filter(Boolean),
  features:[...String(draft.features||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),...(backgroundData[draft.background]?.feat?[backgroundData[draft.background].feat]:[]),...(Array.isArray(draft.feats)?draft.feats:[]),...(Array.isArray(draft.class_features)?draft.class_features:[]),...(Array.isArray(draft.optional_features)?draft.optional_features:[]),...(draft.homebrew_feat?[draft.homebrew_feat]:[]),...(draft.homebrew_feature?[draft.homebrew_feature]:[])],inventory:[...String(draft.equipment||"").split(/\r?\n/),...String(draft.inventory||"").split(/\r?\n/),...(backgroundData[draft.background]?.equipment||[]),...(backgroundData[draft.background]?.tool?[backgroundData[draft.background].tool]:[]),...(draft.starting_weapon?[draft.starting_weapon]:[]),...(draft.armor_choice?[draft.armor_choice]:[]),...(draft.tool_choice?[draft.tool_choice]:[]),...(draft.equipment_pack?[draft.equipment_pack]:[]),...(draft.starting_equipment_item?[draft.starting_equipment_item]:[]),...(draft.homebrew_equipment?[draft.homebrew_equipment]:"")].map(x=>x.trim()).filter(Boolean),
  spells:[...(Array.isArray(draft.selected_spells)?draft.selected_spells:[]),...String(draft.spells||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),...(draft.homebrew_spell?[draft.homebrew_spell]:[])],notes:String(draft.backstory||"")};
+ let createdNow=false,playerRpcCreated=false;
  if(!character){
   let newId=null;
   if(role==="player"){
    const {data,error}=await db.rpc("create_player_character",{p_campaign_id:campaignId,p_name:draft.name.trim(),p_ancestry:draft.species||null,p_character_class:draft.character_class||null,p_level:Number(draft.level||1),p_short_bio:draft.concept||"",p_sheet_data:payload});
    if(error){say("Could not create your character draft: "+error.message,"error");return}
-   newId=data;
+   newId=data;playerRpcCreated=true;
   }else if(role==="gm"){
    const {data,error}=await db.from("characters").insert({campaign_id:campaignId,owner_user_id:null,created_by:user.id,kind:"player_character",name:draft.name.trim(),ancestry:draft.species||null,character_class:draft.character_class||null,level:Number(draft.level||1),short_bio:draft.concept||"",visibility:"draft"}).select("id").single();
    if(error){say("Could not create the GM-managed character: "+error.message,"error");return}
-   newId=data.id;
+   newId=data.id;createdNow=true;
   }else{say("Only campaign players or the GM can create characters. Ask the GM to approve a player account first.","error");return}
   character={id:newId};characterId=newId;history.replaceState({}, "", "character-builder.html?campaign="+encodeURIComponent(campaignId)+"&character="+encodeURIComponent(newId));
  }
- const {error:sheetError}=await db.from("character_sheets").upsert({character_id:character.id,campaign_id:campaignId,sheet_data:payload,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"character_id"});
- if(sheetError){say("Character exists, but the latest sheet data could not be saved: "+sheetError.message+". Your previous saved version remains available.","error");return}
+ if(!playerRpcCreated){
+  const {error:sheetError}=await db.from("character_sheets").upsert({character_id:character.id,campaign_id:campaignId,sheet_data:payload,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"character_id"});
+  if(sheetError){
+   if(createdNow){const cleanup=await db.from("characters").delete().eq("id",character.id).eq("campaign_id",campaignId);if(!cleanup.error){character=null;characterId=null;history.replaceState({},"","character-builder.html?campaign="+encodeURIComponent(campaignId));say("Character creation was rolled back because its sheet could not be saved: "+sheetError.message,"error")}else say("Character row was created, but sheet save and cleanup both failed. Contact the GM before retrying. Sheet error: "+sheetError.message+"; cleanup error: "+cleanup.error.message,"error")}
+   else say("Character sheet could not be saved: "+sheetError.message+". The previous saved version remains available.","error");
+   return;
+  }
+ }
  const updates={name:draft.name.trim(),ancestry:draft.species||null,character_class:draft.character_class||null,level:Number(draft.level||1),short_bio:draft.concept||""};if(finalize)updates.visibility="members";
  const {error:charError}=await db.from("characters").update(updates).eq("id",character.id).eq("campaign_id",campaignId);
- if(charError){say("Sheet saved, but character details could not be updated: "+charError.message,"error");return}
+ if(charError){
+  if(!createdNow&&!playerRpcCreated){const rollback=await db.from("character_sheets").upsert({character_id:character.id,campaign_id:campaignId,sheet_data:loadedSheetData,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"character_id"});if(rollback.error)say("Character details could not be updated, and restoring the previous sheet also failed. Contact the GM before retrying. Update error: "+charError.message+"; rollback error: "+rollback.error.message,"error");else say("Character details could not be updated. The previous sheet version was restored: "+charError.message,"error")}
+  else say("Character sheet was saved, but the character details could not be updated: "+charError.message,"error");
+  return;
+ }
  loadedLevel=Number(draft.level||1);loadedSheetData={...payload};character={...character,...updates};await loadOwnedCharacters();render();say(finalize?"Character finalized and shared with campaign members.":levelChanged?"Character advancement saved. Review the updated sheet and class options.":"Draft saved. You can return and continue building this character.","success");
 }catch(e){say("Unexpected save error: "+(e?.message||String(e)),"error")}}
 async function loadOwnedCharacters(){const {data,error}=await db.from("characters").select("id,name,ancestry,character_class,level,visibility,updated_at,created_by,owner_user_id").eq("campaign_id",campaignId).eq("owner_user_id",user.id).order("updated_at",{ascending:false});if(error){ownedCharacters=[];return}ownedCharacters=data||[]}
