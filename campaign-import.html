@@ -13,7 +13,7 @@ main{max-width:820px;margin:6vh auto;padding:20px}.card{border:1px solid var(--l
 <link rel="stylesheet" href="./ui-enhancements.css?v=21">
 </head>
 <body><main><section class="card">
-<div class="eyebrow">Emerald Twilight · GM setup</div>
+<div class="eyebrow">Campaign management · GM setup</div>
 <h1>Import campaign data</h1>
 <p>This private tool loads the campaign’s Notion records into the selected campaign. GM material is imported with GM-only visibility. The player guide is visible to campaign members. The data file stays on your device and is not published to GitHub.</p>
 <div id="status" class="notice">Connecting to your campaign account…</div>
@@ -52,8 +52,6 @@ async function init(){
  campaigns=result.data||[];
  if(!campaigns.length){message("This login owns no campaigns yet. Create a campaign in the portal first.","error");return;}
  campaignPicker.innerHTML=campaigns.map(c=>'<option value="'+c.id+'">'+c.title+'</option>').join("");
- const emerald=campaigns.find(c=>c.slug==="emerald-twilight");
- if(emerald)campaignPicker.value=emerald.id;
  controls.hidden=false;
  message("Signed in as "+user.email+". Choose your campaign and the local export file.","success");
 }
@@ -63,7 +61,7 @@ fileInput.addEventListener("change",async()=>{
  try{
   payload=JSON.parse(await file.text());
   const pages=payload.world_pages||[],characters=payload.characters||[];
-  if(payload.campaign_slug!=="emerald-twilight"||!pages.length)throw new Error("This file is not a valid Emerald Twilight campaign export.");
+  if(typeof payload.campaign_slug!=="string"||!payload.campaign_slug.trim()||!pages.length)throw new Error("This file is not a valid campaign export.");
   preview.textContent=pages.length+" world pages and "+characters.length+" character records are ready.";
   importButton.disabled=false;
  }catch(e){payload=null;preview.textContent=e.message||"Could not read this JSON file.";message(preview.textContent,"error");}
@@ -72,6 +70,7 @@ importButton.addEventListener("click",async()=>{
  const campaign=campaigns.find(c=>c.id===campaignPicker.value);
  if(!campaign||campaign.owner_id!==user.id){message("Only the campaign owner can run this import.","error");return;}
  if(!payload){message("Choose the campaign export file first.","error");return;}
+ if(payload.campaign_slug!==campaign.slug){message("The selected campaign does not match the campaign in this export. Select the matching campaign and try again.","error");return;}
  importButton.disabled=true;
  try{
   const basePages=payload.world_pages.map(p=>({
