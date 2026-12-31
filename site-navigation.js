@@ -1,4 +1,4 @@
-/* Shared navigation for standalone Emerald Twilight modules. */
+/* Shared navigation for standalone campaign modules. */
 (function(){
  const path=location.pathname.split("/").pop()||"index.html";
  const params=new URLSearchParams(location.search);
@@ -15,7 +15,7 @@
  ];
  const nav=document.createElement("nav");
  nav.className="site-module-nav";
- nav.setAttribute("aria-label","Emerald Twilight modules");
+ nav.setAttribute("aria-label","Campaign modules");
  for(const [href,icon,label,art] of entries){
   const a=document.createElement("a");
   a.classList.add("module-art-"+art);
@@ -32,7 +32,7 @@
   if(!document.querySelector(".campaign-masthead")){
    const masthead=document.createElement("div");
    masthead.className="campaign-masthead";
-   masthead.innerHTML='<div class="campaign-masthead-title"><div class="campaign-masthead-kicker">The Who’s in Charge Campaign</div><h1>Campaign Portal</h1><div class="campaign-masthead-subtitle">✧ Forgotten Realms · Sword Coast · Dalelands ✧</div></div>';
+   masthead.innerHTML='<div class="campaign-masthead-title"><div class="campaign-masthead-kicker">Your Campaign Workspace</div><h1>Campaign Portal</h1><div class="campaign-masthead-subtitle">✧ Your world · Your stories · Your adventures ✧</div></div>';
    const layout=main.closest(".layout")||main;
    layout.parentNode.insertBefore(masthead,layout);
   }
