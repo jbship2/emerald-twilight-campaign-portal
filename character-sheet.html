@@ -56,6 +56,19 @@
 .ability-head strong{color:#fff8e8!important;background:#304638;border:1px solid #9b7834;text-shadow:0 1px 1px #000;font-weight:800}.combat-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.tracker{border:1px solid var(--line);background:#eee3c8;border-radius:5px;padding:10px;min-width:0}.tracker h4{margin:0 0 8px}.tracker input,.tracker select{width:100%;min-width:0;background:#fff9e9;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px;font:13px system-ui}.check-track{display:flex;gap:8px;flex-wrap:wrap}.check-track label{display:flex;align-items:center;gap:4px;font:12px system-ui}.check-track input{width:auto;accent-color:var(--green)}.action-card{border:1px solid var(--line);background:#eee3c8;border-radius:5px;padding:10px;margin:7px 0}.action-card h4{margin:0 0 6px}.action-meta{display:flex;gap:12px;flex-wrap:wrap;font:12px system-ui;color:var(--muted)}.effect-row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px dotted var(--line);padding:5px 0;font:12px system-ui}@media(max-width:560px){.combat-tools{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="./ui-enhancements.css?v=21">
+<style>
+/* Ability score and modifier are both clear, accessible ability-check controls. */
+.ability-head .ability-roll-button{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:34px;padding:3px 7px;
+ border:1px solid #9b7834!important;border-radius:3px;background:#304638!important;color:#fff8e8!important;
+ font:800 18px Georgia,serif;text-shadow:0 1px 1px #000;cursor:pointer;
+}
+.ability-head .ability-roll-button:hover,.ability-head .ability-roll-button:focus-visible{
+ background:#49664c!important;color:#fff!important;border-color:#6f5425!important;
+}
+.ability-head .ability-roll-button:focus-visible{outline:2px solid #9b7834!important;outline-offset:2px}
+.ability-head .ability-modifier{min-width:46px}
+</style>
 </head>
 <body><div class="shell"><div class="toolbar"><div><h1>Emerald Twilight · Character Sheet</h1><div id="status" class="status" aria-live="polite">Loading character…</div></div><div class="actions"><button class="btn" id="back">← Campaign</button><button class="btn" id="edit">Edit in builder</button><button class="btn primary" id="level-up">Level Up</button><button class="btn primary" id="save">Save sheet</button><button class="btn" id="print">Print / Save PDF</button></div></div><main id="sheet" class="sheet"><div class="empty">Loading character sheet…</div></main></div>
 <script type="module">
@@ -74,7 +87,7 @@ function render(){
  const pb=Number(payload.proficiency_bonus||2),saves=payload.saving_throws||[],skills=payload.skills||[],hp=payload.hit_points||{},spellAbility=payload.spellcasting_ability;
  const skillRows=[["Acrobatics","dex"],["Animal Handling","wis"],["Arcana","int"],["Athletics","str"],["Deception","cha"],["History","int"],["Insight","wis"],["Intimidation","cha"],["Investigation","int"],["Medicine","wis"],["Nature","int"],["Perception","wis"],["Performance","cha"],["Persuasion","cha"],["Religion","int"],["Sleight of Hand","dex"],["Stealth","dex"],["Survival","wis"]];
  const field=(label,value)=>'<div class="linefield"><label>'+label+'</label><strong>'+esc(value||"—")+'</strong></div>';
- const abilityHtml=Object.entries(abilityNames).map(([k,n])=>{const prof=saves.includes(k),rows=skillRows.filter(x=>x[1]===k);return '<section class="ability-card"><div class="ability-head"><span>'+n+'</span><b>'+ability(k)+'</b><strong>'+fmt(mod(ability(k)))+'</strong></div><div class="ability-save"><span>Saving throw</span><b>'+fmt(mod(ability(k))+(prof?pb:0))+(prof?' · PROF':'')+'</b><button class="roll" data-roll-save="'+k+'">Roll</button></div><div class="ability-skills">'+rows.map(([name])=>'<div class="skill-line"><button class="roll" data-roll-skill="'+esc(name)+'">'+esc(name)+'</button><b>'+fmt(bonusForSkill(name))+'</b>'+(skills.includes(name)?'<i class="pill">PROF</i>':'')+'</div>').join("")+'</div></section>'}).join("");
+ const abilityHtml=Object.entries(abilityNames).map(([k,n])=>{const prof=saves.includes(k),rows=skillRows.filter(x=>x[1]===k);return '<section class="ability-card"><div class="ability-head"><span>'+n+'</span><button type="button" class="ability-roll-button" data-roll-ability="'+k+'" aria-label="Roll '+n+' ability check">'+ability(k)+'</button><button type="button" class="ability-roll-button ability-modifier" data-roll-ability="'+k+'" aria-label="Roll '+n+' ability check using modifier '+fmt(mod(ability(k)))+'">'+fmt(mod(ability(k)))+'</button></div><div class="ability-save"><span>Saving throw</span><b>'+fmt(mod(ability(k))+(prof?pb:0))+(prof?' · PROF':'')+'</b><button class="roll" data-roll-save="'+k+'">Roll</button></div><div class="ability-skills">'+rows.map(([name])=>'<div class="skill-line"><button class="roll" data-roll-skill="'+esc(name)+'">'+esc(name)+'</button><b>'+fmt(bonusForSkill(name))+'</b>'+(skills.includes(name)?'<i class="pill">PROF</i>':'')+'</div>').join("")+'</div></section>'}).join("");
  const die=({Barbarian:12,Fighter:10,Paladin:10,Ranger:10,Artificer:8,Bard:8,Cleric:8,Druid:8,Monk:8,Rogue:8,Warlock:8,Sorcerer:6,Wizard:6})[builder.character_class]||8;
  const actions=Array.isArray(sheetData.actions)?sheetData.actions:[];
  const effects=Array.isArray(sheetData.combat_effects)?sheetData.combat_effects:[];
