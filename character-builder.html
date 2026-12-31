@@ -390,7 +390,7 @@ async function importCharacterFile(file){
  if(file.size>2*1024*1024){say("Import file is too large. Character JSON files must be 2 MB or smaller.","error");return}
  try{
   const bundle=JSON.parse(await file.text());
-  if(bundle?.format!=="emerald-twilight-character"||bundle?.format_version!==1||!bundle?.sheet_data?.builder||typeof bundle.sheet_data.builder!=="object"){say("This is not a supported Emerald Twilight character export.","error");return}
+  if(bundle?.format!=="emerald-twilight-character"||bundle?.format_version!==1||!bundle?.sheet_data?.builder||typeof bundle.sheet_data.builder!=="object"){say("This is not a supported campaign character export.","error");return}
   const imported={...bundle.sheet_data.builder};
   if(!String(imported.name||bundle.character?.name||"").trim()){say("The imported character does not contain a name.","error");return}
   imported.name=String(imported.name||bundle.character.name).trim();
@@ -402,7 +402,7 @@ async function importCharacterFile(file){
   history.replaceState({},"","character-builder.html?campaign="+encodeURIComponent(campaignId));
   render();
   await persist(false);
- }catch(e){say("Import failed. Check that the file is valid JSON and came from an Emerald Twilight character export. "+(e?.message||""),"error")}
+ }catch(e){say("Import failed. Check that the file is valid JSON and came from a campaign character export. "+(e?.message||""),"error")}
 }
 async function loadHomebrew(){const {data,error}=await db.from("campaign_homebrew").select("*").eq("campaign_id",campaignId).order("created_at",{ascending:false});if(error){homebrew=[];return}homebrew=data||[]}
 async function loadRulesCatalog(){const all=[];let from=0;while(true){const {data,error}=await db.from("rules_entries").select("id,name,category,ruleset_version,mechanics,prerequisites,source_reference,source_url,campaign_id,publication_status").or("campaign_id.is.null,campaign_id.eq."+campaignId).order("name").order("id").range(from,from+999);if(error){rulesCatalog=[];return}all.push(...(data||[]));if((data||[]).length<1000)break;from+=1000;if(from>10000)break}rulesCatalog=all.filter(x=>x.publication_status==="published"||role==="gm")}
