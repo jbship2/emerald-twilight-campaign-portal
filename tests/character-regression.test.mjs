@@ -98,6 +98,39 @@ test("creature quantities create individual combatants with independently rolled
   assert.match(js, /\.update\(\{initiative\}\)/);
 });
 
+test("active combat presents the current turn, round, next-turn and end-combat controls", () => {
+  const js = creatureSource;
+  assert.match(js, /class="combat-tracker"/);
+  assert.match(js, /data-next=/);
+  assert.match(js, /data-next-status="complete"/);
+  assert.match(js, /class="is-active-turn"/);
+  assert.match(js, /data-start=/);
+  assert.match(js, /function nextCombatSlot\(e\)/);
+  assert.match(js, /function livingCombatOrder\(id\)/);
+});
+
+test("manual participants receive individual initiative rolls using Dexterity modifier", () => {
+  const add = creatureSource.slice(creatureSource.indexOf("async function addManualRoster"), creatureSource.indexOf("async function saveInitiative"));
+  assert.match(add, /dex_mod/);
+  assert.match(add, /Math\.floor\(Math\.random\(\)\*20\)\+1\+dexMod/);
+  assert.match(add, /quantity:1,initiative:/);
+  assert.match(add, /sort_order:sort\+i/);
+  assert.match(add, /individual initiative rolls/);
+});
+
+test("initiative can be edited after its automatic roll", () => {
+  assert.match(creatureSource, /async function saveInitiative\(e\)/);
+  assert.match(creatureSource, /\.update\(\{initiative\}\)/);
+  assert.match(creatureSource, /class="initiative-form"/);
+});
+
+test("shared dark-module contrast stylesheet defines accessible muted text and focus states", async () => {
+  const css = await read("ui-enhancements.css");
+  assert.match(css, /body:has\(\.layout\).*color:#c4d0c5/);
+  assert.match(css, /outline:2px solid #f0d99f/);
+  assert.match(css, /::placeholder\{color:#b8c4b8;opacity:1\}/);
+});
+
 test("creature module remains syntactically valid", () => {
   const js = creatureSource.replace(/^import .*?;\s*/m, "");
   assert.doesNotThrow(() => new Function(js), "creature-compendium.js module syntax");
