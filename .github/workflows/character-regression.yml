@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 20
       - name: Run character regression tests
-        run: node --test tests/character-regression.test.mjs
+        run: node --test tests/*.test.mjs
