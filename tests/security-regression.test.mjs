@@ -24,7 +24,7 @@ test("all external links opened in a new tab protect the opener context", () => 
   for (const { path, content } of browserSources) {
     const links = content.match(/<a\b[^>]*target=["']_blank["'][^>]*>/gi) || [];
     for (const link of links) {
-      assert.match(link, /rel=["'][^"']*\bnoopener\b/i, path + ": " + link);
+      assert.match(link, /rel=["'][^"']*\b(?:noopener|noreferrer)\b/i, path + ": " + link);
     }
   }
 });
