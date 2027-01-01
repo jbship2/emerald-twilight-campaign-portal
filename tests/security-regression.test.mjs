@@ -40,7 +40,7 @@ test("player character creation RPC executes with caller privileges and is not p
 test("campaign access edge function verifies caller identity and GM authority before admin writes", async () => {
   const source = await read("supabase/functions/campaign-access/index.ts");
   assert.match(source, /callerClient\.auth\.getUser\(\)/);
-  assert.match(source, /if\(!callerIsGM\) return json/);
+  assert.match(source, /if\s*\(\s*!callerIsGM\s*\) return json/);
   assert.match(source, /const admin = createClient/);
   assert.match(source, /if \(action === "set_password"\)/);
   assert.match(source, /if \(action !== "invite" && action !== "set_password"\)/);
