@@ -108,8 +108,12 @@ async function addRoster(e){
  e.preventDefault();if(!gm())return;const form=e.currentTarget,f=new FormData(form),p=S.profiles.find(x=>x.id===f.get("profile"));if(!p)return;
  const mod=S.mods.find(x=>x.id===f.get("mod")),snap={size:p.size,creature_type:p.creature_type,alignment:p.alignment,challenge_rating:p.challenge_rating,experience_points:p.experience_points,armor_class:p.armor_class,hit_points:p.hit_points,hit_dice:p.hit_dice,speed:p.speed,ability_scores:p.ability_scores,saving_throws:p.saving_throws,skills:p.skills,defenses:p.defenses,senses:p.senses,languages:p.languages,traits:p.traits,actions:p.actions,reactions:p.reactions,legendary_actions:p.legendary_actions};
  if(mod){if(mod.profile_id!==p.id){say("Choose a modification for the selected creature.","error");return;}Object.assign(snap,mod.changes||{});}
- const rr=roster(form.dataset.encounter),sort=rr.reduce((m,x)=>Math.max(m,x.sort_order),-1)+1,maximum=Number(snap.hit_points)||null;
- const {data,error}=await db.from("encounter_creatures").insert({campaign_id:S.campaign.id,encounter_id:form.dataset.encounter,profile_id:p.id,display_name:String(f.get("display")||"").trim()||p.name,quantity:Math.max(1,Math.floor(Number(f.get("quantity")||1))),initiative:nval(f.get("initiative")),sort_order:sort,visible_to_players:f.get("visible")==="true",public_hp_status:maximum?"unharmed":"unknown"}).select("id").single();
+ const maximum=nval(snap.hit_points),ac=nval(snap.armor_class),quantity=Number(f.get("quantity")||1),initiative=nval(f.get("initiative")),validation=validateCombatStats(maximum,maximum,ac);
+ if(validation){say("Creature profile has invalid combat stats: "+validation,"error");return;}
+ if(!Number.isInteger(quantity)||quantity<1||quantity>1000){say("Quantity must be a whole number from 1 to 1000.","error");return;}
+ if(initiative===null){say("Enter a valid initiative value.","error");return;}
+ const rr=roster(form.dataset.encounter),sort=rr.reduce((m,x)=>Math.max(m,x.sort_order),-1)+1;
+ const {data,error}=await db.from("encounter_creatures").insert({campaign_id:S.campaign.id,encounter_id:form.dataset.encounter,profile_id:p.id,display_name:String(f.get("display")||"").trim()||p.name,quantity,initiative,sort_order:sort,visible_to_players:f.get("visible")==="true",public_hp_status:maximum!==null&&maximum>0?"unharmed":"unknown"}).select("id").single();
  if(error){say("Could not add creature: "+error.message,"error");return;}
  const stateResult=await db.from("encounter_creature_gm_state").insert({encounter_creature_id:data.id,campaign_id:S.campaign.id,current_hp:maximum,maximum_hp:maximum,armor_class:snap.armor_class,stat_snapshot:snap,modifications:mod?[{label:mod.label,changes:mod.changes}]:[]});
  if(stateResult.error){await db.from("encounter_creatures").delete().eq("id",data.id).eq("campaign_id",S.campaign.id);say("Private combat state failed and the roster entry was removed: "+stateResult.error.message,"error");return;}
