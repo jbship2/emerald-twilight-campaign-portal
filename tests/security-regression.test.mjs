@@ -46,3 +46,12 @@ test("campaign access edge function verifies caller identity and GM authority be
   assert.match(source, /if \(action !== "invite" && action !== "set_password"\)/);
   assert.match(source, /allowedOrigins\.has\(origin\)/);
 });
+
+test("character delete RLS policy keeps GM/owner checks and evaluates auth.uid once per statement", async () => {
+  const sql = await read("supabase/migrations/20270101170000_optimize_character_delete_rls_identity_check.sql");
+  assert.match(sql, /create policy characters_delete_gm_or_owner/i);
+  assert.match(sql, /current_campaign_role\(campaign_id\) = 'gm'/i);
+  assert.match(sql, /owner_user_id = \(select auth\.uid\(\)\)/i);
+  assert.match(sql, /kind = 'player_character'/i);
+  assert.match(sql, /can_contribute_to_campaign\(campaign_id\)/i);
+});
