@@ -718,3 +718,40 @@ body:has(.layout) .notice{color:#f2e5b4}
 body:has(.layout) .notice.success{color:#d9f0d1}
 body:has(.layout) .notice.error{color:#ffd0c7}
 body:has(.layout) .btn.danger{color:#ffe5df!important;background:#492c29!important;border-color:#a96d62!important}
+
+
+/* Phase 10.4 follow-up: resolve theme collisions between parchment cards and
+   dark-green disclosure headers. These rules intentionally come last so the
+   generic dark-module text palette cannot wash out parchment content. */
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.encounter-panel){
+ color:#241b12!important;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.encounter-panel) :is(p,li,span,label,small,strong,em){
+ color:inherit;
+}
+body:not(:has(.campaign-library-grid)) :is(.panel,.card,.entry,.item,.stat,.row-card,.encounter-panel) :is(.muted,.small,.help,.hint,.description,.subtext){
+ color:#59452c!important;
+}
+body:not(:has(.campaign-library-grid)) :is(details.panel,details.ui-accordion,.encounter-panel)>summary{
+ color:#fff1c8!important;
+ background:linear-gradient(90deg,#263a2d,#17271f)!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.55);
+}
+body:not(:has(.campaign-library-grid)) :is(details.panel,details.ui-accordion,.encounter-panel)>summary :is(span,strong,small){
+ color:inherit!important;
+}
+body:not(:has(.campaign-library-grid)) .encounter-panel>summary .encounter-state-active{color:#d8f0c8!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel>summary .encounter-state-planned{color:#ffe3a1!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel>summary .encounter-state-complete,
+body:not(:has(.campaign-library-grid)) .encounter-panel>summary .encounter-state-cancelled{color:#e3e8df!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel>.combat-tracker,
+body:not(:has(.campaign-library-grid)) .encounter-panel>.combat-tracker :is(h3,span,strong,p){
+ color:#f5f2e7!important;
+}
+body:not(:has(.campaign-library-grid)) .encounter-panel>.combat-tracker .combat-kicker{color:#f0d99f!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel>.combat-tracker .combat-current .small{color:#dce6d8!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel .nested>summary{color:#f5e4bd!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel .field label{color:#59452c!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel .combatant-row,
+body:not(:has(.campaign-library-grid)) .encounter-panel .combatant-row :is(p,span,strong,label,small,b){color:#f3f1e7!important}
+body:not(:has(.campaign-library-grid)) .encounter-panel .combatant-row .muted{color:#d3ddcf!important}
