@@ -94,6 +94,15 @@ test("creature module search and filter selectors match the page controls", () =
   assert.match(js, /\$\("#creature-filter"\)\.onchange=renderProfiles/);
 });
 
+test("encounter lifecycle controls only expose valid start and next-turn actions", () => {
+  const js = creatureSource;
+  assert.match(js, /encounter\.status!==\"planned\"/);
+  assert.match(js, /e\.status!==\"active\"/);
+  assert.match(js, /e\.status===\"planned\"\?\'<button class=\"btn secondary\" data-start=/);
+  assert.match(js, /e\.status===\"active\"\?\'<button class=\"btn\" data-next=/);
+  assert.match(js, /await updateEncounter\(id,\{current_round:slot\.round,active_sort_order:slot\.row\.sort_order\}\)/);
+});
+
 test("initiative progression skips defeated combatants without losing round order", () => {
   const js = creatureSource;
   assert.match(js, /function livingCombatOrder\(id\)/);
