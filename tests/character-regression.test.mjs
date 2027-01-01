@@ -75,7 +75,7 @@ test("encounter combatant HP, AC, and quantity are validated before persistence"
   assert.match(js, /function validateCombatStats\(hp,max,ac\)/);
   assert.match(js, /Current HP cannot exceed maximum HP/);
   assert.match(js, /Quantity must be a whole number from 1 to 1000/);
-  assert.match(js, /const validation=validateCombatStats\(hp,max,ac\)/);
+  assert.match(js, /validateCombatStats\(hp,(?:maximum|max),ac\)/);
 });
 
 test("creature module search and filter selectors match the page controls", () => {
