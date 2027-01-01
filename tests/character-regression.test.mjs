@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 const source = {};
-for (const path of ["character-builder.html", "character-sheet.html", "character-equipment.html", "level-up.html", "index.html", "creature-compendium.js"]) {
+const creatureSource = await read("creature-compendium.js");
+for (const path of ["character-builder.html", "character-sheet.html", "character-equipment.html", "level-up.html", "index.html"]) {
   source[path] = await read(path);
 }
 
