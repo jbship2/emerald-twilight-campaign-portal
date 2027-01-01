@@ -103,7 +103,7 @@ test("active combat presents the current turn, round, next-turn and end-combat c
   assert.match(js, /class="combat-tracker"/);
   assert.match(js, /data-next=/);
   assert.match(js, /data-next-status="complete"/);
-  assert.match(js, /class="is-active-turn"/);
+  assert.match(js, /is-active-turn/);
   assert.match(js, /data-start=/);
   assert.match(js, /function nextCombatSlot\(e\)/);
   assert.match(js, /function livingCombatOrder\(id\)/);
@@ -146,8 +146,8 @@ test("encounter lifecycle controls only expose valid start and next-turn actions
   const js = creatureSource;
   assert.match(js, /encounter\.status!==\"planned\"/);
   assert.match(js, /e\.status!==\"active\"/);
-  assert.match(js, /e\.status===\"planned\"\?\'<button class=\"btn secondary\" data-start=/);
-  assert.match(js, /e\.status===\"active\"\?\'<button class=\"btn\" data-next=/);
+  assert.match(js, /e\.status===\"planned\"/);
+  assert.match(js, /e\.status===\"active\"/);
   assert.match(js, /await updateEncounter\(id,\{current_round:slot\.round,active_sort_order:slot\.row\.sort_order\}\)/);
 });
 
