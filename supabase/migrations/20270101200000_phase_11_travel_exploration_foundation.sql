@@ -120,16 +120,16 @@ create index campaign_regional_states_campaign_active_idx
   on public.campaign_regional_states(campaign_id,active,world_page_id);
 
 -- Ensure child records cannot cross campaign boundaries.
+alter table public.campaign_travel_journeys
+  add constraint campaign_travel_journeys_id_campaign_uidx unique(id,campaign_id);
 alter table public.campaign_travel_stops
   add constraint campaign_travel_stops_journey_campaign_fk
   foreign key (journey_id,campaign_id)
   references public.campaign_travel_journeys(id,campaign_id) on delete cascade;
-alter table public.campaign_travel_journeys
-  add constraint campaign_travel_journeys_id_campaign_uidx unique(id,campaign_id);
 alter table public.campaign_discoveries
   add constraint campaign_discoveries_journey_campaign_fk
   foreign key (journey_id,campaign_id)
-  references public.campaign_travel_journeys(id,campaign_id) on delete set null;
+  references public.campaign_travel_journeys(id,campaign_id) on delete set null (journey_id);
 
 alter table public.campaign_travel_journeys enable row level security;
 alter table public.campaign_travel_stops enable row level security;
