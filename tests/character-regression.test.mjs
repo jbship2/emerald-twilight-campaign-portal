@@ -79,8 +79,23 @@ test("encounter combatant HP, AC, and quantity are validated before persistence"
   const creatureAdd = js.slice(js.indexOf("async function addRoster"), js.indexOf("async function addManualRoster"));
   assert.match(creatureAdd, /validateCombatStats\(maximum,maximum,ac\)/);
   assert.match(creatureAdd, /if\(!Number\.isInteger\(quantity\)\|\|quantity<1\|\|quantity>1000\)/);
-  assert.match(creatureAdd, /if\(initiative===null\)/);
-  assert.match(creatureAdd, /quantity,initiative,sort_order/);
+  assert.match(creatureAdd, /const dexMod=Math\.floor\(\(dex-10\)\/2\)/);
+  assert.match(creatureAdd, /Math\.floor\(Math\.random\(\)\*20\)\+1\+dexMod/);
+  assert.match(creatureAdd, /quantity:1,initiative:/);
+  assert.match(creatureAdd, /sort_order:sort\+i/);
+  assert.match(creatureAdd, /Array\.from\(\{length:quantity\}/);
+});
+
+test("creature quantities create individual combatants with independently rolled initiative and HP state", () => {
+  const js = creatureSource;
+  const add = js.slice(js.indexOf("async function addRoster"), js.indexOf("async function addManualRoster"));
+  assert.match(add, /Array\.from\(\{length:quantity\}/);
+  assert.match(add, /quantity:1/);
+  assert.match(add, /display_name:quantity===1\?baseName:baseName\+" "\+\(i\+1\)/);
+  assert.match(add, /initiative:Math\.floor\(Math\.random\(\)\*20\)\+1\+dexMod/);
+  assert.match(add, /current_hp:maximum,maximum_hp:maximum/);
+  assert.match(js, /async function saveInitiative\(e\)/);
+  assert.match(js, /\.update\(\{initiative\}\)/);
 });
 
 test("creature module remains syntactically valid", () => {
