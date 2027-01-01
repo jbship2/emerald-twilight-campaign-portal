@@ -88,3 +88,14 @@ test("creature module search and filter selectors match the page controls", () =
   assert.match(js, /\$\("#creature-search"\)\.oninput=renderProfiles/);
   assert.match(js, /\$\("#creature-filter"\)\.onchange=renderProfiles/);
 });
+
+test("initiative progression skips defeated combatants without losing round order", () => {
+  const js = creatureSource;
+  assert.match(js, /function livingCombatOrder\(id\)/);
+  assert.match(js, /function nextCombatSlot\(e\)/);
+  assert.match(js, /const currentIndex=ordered\.findIndex\(x=>x\.sort_order===e\.active_sort_order\)/);
+  assert.match(js, /const next=living\.find\(x=>ordered\.indexOf\(x\)>currentIndex\)/);
+  assert.match(js, /return next\?\{row:next,round:Math\.max\(1,round\)\}:\{row:living\[0\],round:Math\.max\(1,round\)\+1\}/);
+  assert.match(js, /active_sort_order:slot\.row\.sort_order/);
+  assert.match(js, /armor_class:ac,stat_snapshot:snap/);
+});
