@@ -32,6 +32,7 @@ function renderProfiles(){
  }).join(""):'<div class="empty">No matching creature profiles. GMs can add creatures above.</div>';
 }
 function hpStatus(h,m){if(h===null||m===null||m<=0)return "unknown";let r=h/m;return r<=0?"defeated":r<=.25?"critical":r<=.5?"bloodied":r<1?"wounded":"unharmed";}
+function validateCombatStats(hp,max,ac){if(hp!==null&&(!Number.isInteger(hp)||hp<0))return "Current HP must be a non-negative whole number.";if(max!==null&&(!Number.isInteger(max)||max<0))return "Maximum HP must be a non-negative whole number.";if(hp!==null&&max!==null&&hp>max)return "Current HP cannot exceed maximum HP.";if(ac!==null&&(!Number.isInteger(ac)||ac<0))return "Armor class must be a non-negative whole number.";return "";}
 function roster(encId){return S.roster.filter(x=>x.encounter_id===encId);}
 function gmState(id){return S.gm.find(x=>x.encounter_creature_id===id);}
 function combatOrder(id){return roster(id).slice().sort((a,b)=>(Number(b.initiative??-999)-Number(a.initiative??-999))||a.sort_order-b.sort_order);}
@@ -116,16 +117,17 @@ async function addRoster(e){
 }
 async function addManualRoster(e){
  e.preventDefault();if(!gm())return;const form=e.currentTarget,f=new FormData(form),display=String(f.get("display")||"").trim();if(!display){say("Enter a participant name.","error");return;}
- const hp=nval(f.get("hp")),maximum=nval(f.get("max")),ac=nval(f.get("ac"));if(hp!==null&&maximum!==null&&hp>maximum){say("Current HP cannot exceed maximum HP.","error");return;}
+ const hp=nval(f.get("hp")),maximum=nval(f.get("max")),ac=nval(f.get("ac")),quantity=Number(f.get("quantity")||1),initiative=nval(f.get("initiative"));const validation=validateCombatStats(hp,maximum,ac);if(validation){say(validation,"error");return;}if(!Number.isInteger(quantity)||quantity<1||quantity>1000){say("Quantity must be a whole number from 1 to 1000.","error");return;}if(initiative===null){say("Enter a valid initiative value.","error");return;}
  const rr=roster(form.dataset.encounter),sort=rr.reduce((m,x)=>Math.max(m,x.sort_order),-1)+1;
- const {data,error}=await db.from("encounter_creatures").insert({campaign_id:S.campaign.id,encounter_id:form.dataset.encounter,profile_id:null,display_name:display,quantity:Math.max(1,Math.floor(Number(f.get("quantity")||1))),initiative:nval(f.get("initiative")),sort_order:sort,visible_to_players:f.get("visible")==="true",public_hp_status:hpStatus(hp,maximum)}).select("id").single();
+ const {data,error}=await db.from("encounter_creatures").insert({campaign_id:S.campaign.id,encounter_id:form.dataset.encounter,profile_id:null,display_name:display,quantity,initiative,sort_order:sort,visible_to_players:f.get("visible")==="true",public_hp_status:hpStatus(hp,maximum)}).select("id").single();
  if(error){say("Could not add participant: "+error.message,"error");return;}
  const stateResult=await db.from("encounter_creature_gm_state").insert({encounter_creature_id:data.id,campaign_id:S.campaign.id,current_hp:hp,maximum_hp:maximum,armor_class:ac,stat_snapshot:{participant_type:"manual",armor_class:ac,hit_points:maximum}});
  if(stateResult.error){await db.from("encounter_creatures").delete().eq("id",data.id).eq("campaign_id",S.campaign.id);say("Private combat state failed and the participant was removed: "+stateResult.error.message,"error");return;}
  await load();say("Participant added to the initiative order.","success");
 }
 async function saveState(e){
- e.preventDefault();const form=e.currentTarget,row=S.roster.find(x=>x.id===form.dataset.roster);if(!row)return;const f=new FormData(form),hp=nval(f.get("hp")),max=nval(f.get("max")),ac=nval(f.get("ac"));
+ e.preventDefault();const form=e.currentTarget,row=S.roster.find(x=>x.id===form.dataset.roster);if(!row)return;const f=new FormData(form),hp=nval(f.get("hp")),max=nval(f.get("max")),ac=nval(f.get("ac")),validation=validateCombatStats(hp,max,ac);
+ if(validation){say(validation,"error");return;}
  const {error}=await db.from("encounter_creature_gm_state").upsert({encounter_creature_id:row.id,campaign_id:S.campaign.id,current_hp:hp,maximum_hp:max,armor_class:ac,gm_notes:String(f.get("notes")||""),updated_at:new Date().toISOString()},{onConflict:"encounter_creature_id"});
  if(error){say("Could not save private combat state: "+error.message,"error");return;}
  const {error:publicError}=await db.from("encounter_creatures").update({public_hp_status:hpStatus(hp,max),public_conditions:String(f.get("conditions")||"").trim()}).eq("id",row.id).eq("campaign_id",S.campaign.id);
