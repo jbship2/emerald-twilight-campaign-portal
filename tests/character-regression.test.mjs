@@ -77,9 +77,9 @@ test("encounter combatant HP, AC, and quantity are validated before persistence"
   assert.match(js, /Quantity must be a whole number from 1 to 1000/);
   assert.match(js, /validateCombatStats\(hp,(?:maximum|max),ac\)/);
   const creatureAdd = js.slice(js.indexOf("async function addRoster"), js.indexOf("async function addManualRoster"));
-  assert.match(creatureAdd, /validateCombatStats\\(maximum,maximum,ac\\)/);
-  assert.match(creatureAdd, /if\\(!Number\\.isInteger\\(quantity\\)\\|\\|quantity<1\\|\\|quantity>1000\\)/);
-  assert.match(creatureAdd, /if\\(initiative===null\\)/);
+  assert.match(creatureAdd, /validateCombatStats\(maximum,maximum,ac\)/);
+  assert.match(creatureAdd, /if\(!Number\.isInteger\(quantity\)\|\|quantity<1\|\|quantity>1000\)/);
+  assert.match(creatureAdd, /if\(initiative===null\)/);
   assert.match(creatureAdd, /quantity,initiative,sort_order/);
 });
 
