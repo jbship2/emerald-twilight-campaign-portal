@@ -171,3 +171,13 @@ test("encounter status transitions reject invalid reopening and clear the active
   assert.match(js, /await updateEncounter\(id,\{status:next,active_sort_order:null\}\)/);
   assert.match(js, /transitionEncounterStatus\(x\.dataset\.encStatus,x\.value\)/);
 });
+
+
+test("parchment cards and green disclosure headers retain contrasting text palettes", async () => {
+  const css = await read("ui-enhancements.css");
+  assert.match(css, /\.encounter-panel\)\{\s*color:#241b12!important/);
+  assert.match(css, /details\.panel,details\.ui-accordion,\.encounter-panel\)>summary/);
+  assert.match(css, /color:#fff1c8!important/);
+  assert.match(css, /combat-kicker\{color:#f0d99f!important\}/);
+  assert.match(css, /\.encounter-panel \.combatant-row :is\(p,span,strong,label,small,b\)\{color:#f3f1e7!important\}/);
+});
