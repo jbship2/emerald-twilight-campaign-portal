@@ -55,3 +55,14 @@ test("character delete RLS policy keeps GM/owner checks and evaluates auth.uid o
   assert.match(sql, /kind = 'player_character'/i);
   assert.match(sql, /can_contribute_to_campaign\(campaign_id\)/i);
 });
+
+test("high-impact foreign-key index migration covers the largest mutable portal tables", async () => {
+  const sql = await read("supabase/migrations/20270101173000_index_high_impact_foreign_keys.sql");
+  for (const index of [
+    "campaign_items_category_id_idx", "campaign_items_created_by_idx", "campaign_items_updated_by_idx",
+    "item_import_staging_reviewed_by_idx", "item_import_staging_created_by_idx",
+    "world_pages_updated_by_idx", "world_pages_created_by_idx",
+    "characters_owner_user_id_idx", "characters_world_page_id_idx", "characters_created_by_idx",
+    "character_sheets_updated_by_idx"
+  ]) assert.match(sql, new RegExp("create index if not exists " + index, "i"));
+});
