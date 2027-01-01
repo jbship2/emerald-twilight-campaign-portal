@@ -70,7 +70,7 @@ test("equipment and character sheet pages retain campaign-scoped access queries"
 
 
 test("encounter combatant HP, AC, and quantity are validated before persistence", () => {
-  const js = source["creature-compendium.js"];
+  const js = creatureSource;
   assert.match(js, /function validateCombatStats\(hp,max,ac\)/);
   assert.match(js, /Current HP cannot exceed maximum HP/);
   assert.match(js, /Quantity must be a whole number from 1 to 1000/);
@@ -78,7 +78,7 @@ test("encounter combatant HP, AC, and quantity are validated before persistence"
 });
 
 test("creature module search and filter selectors match the page controls", () => {
-  const js = source["creature-compendium.js"];
+  const js = creatureSource;
   assert.match(js, /\$\("#creature-search"\)\.oninput=renderProfiles/);
   assert.match(js, /\$\("#creature-filter"\)\.onchange=renderProfiles/);
 });
