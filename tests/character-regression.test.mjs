@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 const source = {};
-for (const path of ["character-builder.html", "character-sheet.html", "character-equipment.html", "level-up.html", "index.html"]) {
+for (const path of ["character-builder.html", "character-sheet.html", "character-equipment.html", "level-up.html", "index.html", "creature-compendium.js"]) {
   source[path] = await read(path);
 }
 
@@ -66,4 +66,19 @@ test("equipment and character sheet pages retain campaign-scoped access queries"
   for (const file of ["character-sheet.html", "character-equipment.html"]) {
     assert.match(source[file], /eq\("campaign_id",campaignId\)/, file + " campaign scope");
   }
+});
+
+
+test("encounter combatant HP, AC, and quantity are validated before persistence", () => {
+  const js = source["creature-compendium.js"];
+  assert.match(js, /function validateCombatStats\(hp,max,ac\)/);
+  assert.match(js, /Current HP cannot exceed maximum HP/);
+  assert.match(js, /Quantity must be a whole number from 1 to 1000/);
+  assert.match(js, /const validation=validateCombatStats\(hp,max,ac\)/);
+});
+
+test("creature module search and filter selectors match the page controls", () => {
+  const js = source["creature-compendium.js"];
+  assert.match(js, /\$\("#creature-search"\)\.oninput=renderProfiles/);
+  assert.match(js, /\$\("#creature-filter"\)\.onchange=renderProfiles/);
 });
