@@ -667,3 +667,54 @@ body:not(:has(.campaign-library-grid)) .hero{
  background-size:cover!important;
  background-position:center 48%!important;
 }
+
+
+/* Phase 10.4 combat tracker: clear turn hierarchy and readable combatant rows. */
+.combat-tracker{margin:14px 0 18px;padding:16px;border:1px solid #9b854f;border-radius:12px;background:linear-gradient(135deg,#263b2d,#17251c);color:#f5f2e7}
+.combat-tracker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.combat-tracker-head h3{margin:2px 0 0;color:#fff8e8;font-size:1.5rem}
+.combat-kicker{color:#e4cb8d;font-size:.72rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.combat-tracker-actions{display:flex;gap:8px;flex-wrap:wrap}
+.combat-current{display:grid;gap:3px;margin-top:12px;padding:12px 14px;border:1px solid #71856b;border-radius:9px;background:#101a14}
+.combat-current .small{color:#d3ddcf!important}
+.combat-current strong{color:#fff8e8;font:700 1.2rem Georgia,serif}
+.combat-start-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px solid #71856b;border-radius:9px;background:#203126;color:#f3f1e7}
+.combat-start-panel p{margin:0;color:#e0e7dc}
+.encounter-state{font-size:.8rem;font-family:system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.encounter-state-active{color:#b9e2a9}.encounter-state-planned{color:#e8d39a}.encounter-state-complete,.encounter-state-cancelled{color:#d2d5ce}
+.initiative-list{display:grid;gap:8px;margin:12px 0}
+.combatant-row{padding:12px;border:1px solid #526354;border-radius:10px;background:#1b2920;color:#f3f1e7}
+.combatant-row.is-active-turn{border:2px solid #e2c77f;background:linear-gradient(100deg,#304a35,#1d2c22);box-shadow:0 0 0 2px rgba(226,199,127,.12)}
+.combatant-row.is-defeated{opacity:.72;background:#241f1e}
+.combatant-main{display:flex;align-items:flex-start;gap:10px}
+.combatant-rank{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:#344b38;color:#fff8e8;font-weight:750}
+.combatant-details{min-width:0;flex:1}.combatant-details>strong{color:#fff8e8;font-size:1.04rem}
+.combatant-meta{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:5px;color:#d3ddcf;font-size:.82rem}
+.combatant-meta b{color:#fff8e8}
+.combatant-meta form{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.combatant-meta input{width:82px;padding:5px 7px}
+.turn-label,.defeated-label{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:5px;background:#e2c77f;color:#1a241c;font:750 .65rem/1.5 system-ui,sans-serif;letter-spacing:.06em;vertical-align:middle}
+.defeated-label{background:#68423b;color:#fff0e9}
+.combatant-row .nested{background:#142019;border-color:#536353}
+.combatant-row .nested>summary{color:#e7d39a}
+.combatant-row .field{color:#f0f2e9}
+.combatant-row .field input,.combatant-row .field textarea{color:#f5f2e7;background:#101a14;border-color:#617261}
+.encounter-admin{margin:10px 0}
+@media(max-width:560px){.combat-tracker-actions,.combat-tracker-actions .btn{width:100%}.combatant-row .actions{width:100%}.combatant-row .actions .btn{flex:1}.combatant-main{gap:7px}}
+
+/* Site-wide contrast correction for dark campaign modules. Muted labels and copy
+   are intentionally brighter than decorative borders and subdued green surfaces. */
+body:has(.layout) :is(.muted,.small,.field label,.field small,.help,.hint,.description,.subtext){color:#c4d0c5}
+body:has(.layout) :is(.panel,.card,.row-card,.stat,.entry,.item,.section,.ui-accordion,.auth-card){color:#f2f0e4}
+body:has(.layout) :is(.panel, .card, .row-card, .stat, .entry, .item, .ui-accordion) :is(p,li,span,label,summary,small){color:inherit}
+body:has(.layout) :is(.panel,.card,.row-card,.stat,.entry,.item,.ui-accordion) .muted,
+body:has(.layout) :is(.panel,.card,.row-card,.stat,.entry,.item,.ui-accordion) .small{color:#c4d0c5!important}
+body:has(.layout) :is(.badge,.pill,.tag,.chip){color:#f1f5e9;border-color:#81947e}
+body:has(.layout) :is(input,select,textarea){color:#f5f2e7;background-color:#111a15;border-color:#718071}
+body:has(.layout) :is(input,select,textarea)::placeholder{color:#b8c4b8;opacity:1}
+body:has(.layout) :is(a,button):focus-visible,body:has(.layout) :is(input,select,textarea):focus-visible{outline:2px solid #f0d99f;outline-offset:2px}
+body:has(.layout) .empty{color:#c4d0c5;border-color:#718071}
+body:has(.layout) .notice{color:#f2e5b4}
+body:has(.layout) .notice.success{color:#d9f0d1}
+body:has(.layout) .notice.error{color:#ffd0c7}
+body:has(.layout) .btn.danger{color:#ffe5df!important;background:#492c29!important;border-color:#a96d62!important}
