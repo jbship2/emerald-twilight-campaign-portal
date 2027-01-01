@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+const source = {};
+for (const path of ["character-builder.html", "character-sheet.html", "character-equipment.html", "level-up.html", "index.html"]) {
+  source[path] = await read(path);
+}
+
+function moduleScript(html, file) {
+  const match = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+  assert.ok(match, file + " must contain a module script");
+  return match[1].replace(/^import .*?;\\s*/m, "");
+}
+
+test("character page module scripts remain syntactically valid", () => {
+  for (const [file, html] of Object.entries(source)) {
+    assert.doesNotThrow(() => new Function(moduleScript(html, file)), file + " module syntax");
+  }
+});
+
+test("character export uses the browser URL object API", () => {
+  assert.match(source["character-builder.html"], /window\\.URL\\.createObjectURL\\(blob\\)/);
+  assert.match(source["character-builder.html"], /window\\.URL\\.revokeObjectURL\\(url\\)/);
+});
+
+test("character import preserves the complete exported sheet payload", () => {
+  const html = source["character-builder.html"];
+  assert.match(html, /structuredClone\\(bundle\\.sheet_data\\)/);
+  assert.match(html, /loadedSheetData=importedSheetData/);
+  assert.match(html, /\\.\\.\\.loadedSheetData,schema_version/);
+  assert.match(html, /hit_points:!character&&loadedSheetData\\.hit_points/);
+});
+
+test("player character lists filter by the signed-in owner", () => {
+  assert.match(source["character-builder.html"], /eq\\("owner_user_id",user\\.id\\)/);
+  assert.match(source["index.html"], /c\\.owner_user_id===user\\.id/);
+});
+
+test("character sheet saves use optimistic concurrency", () => {
+  const html = source["character-sheet.html"];
+  assert.match(html, /select\\("sheet_data,updated_at"\\)/);
+  assert.match(html, /loadedSheetUpdatedAt=s\\.data\\?\\.updated_at/);
+  assert.match(html, /query\\.eq\\("updated_at",loadedSheetUpdatedAt\\)/);
+  assert.match(html, /This character sheet was changed in another session/);
+});
+
+test("player creation uses the atomic RPC and GM creation cleans up failed sheet writes", () => {
+  const html = source["character-builder.html"];
+  assert.match(html, /db\\.rpc\\("create_player_character"/);
+  assert.match(html, /if\\(!playerRpcCreated\\)/);
+  assert.match(html, /if\\(createdNow\\)\\{const cleanup=await db\\.from\\("characters"\\)\\.delete\\(\\)/);
+});
+
+test("level-up uses sheet-version and character-level compare-and-swap guards", () => {
+  const html = source["level-up.html"];
+  assert.match(html, /select\\("sheet_data,updated_at"\\)/);
+  assert.match(html, /sheetUpdate\\.eq\\("updated_at",latestSheet\\.updated_at\\)/);
+  assert.match(html, /eq\\("level",oldLevel\\)\\.select\\("id"\\)\\.maybeSingle\\(\\)/);
+  assert.match(html, /eq\\("updated_at",savedAt\\)/);
+  assert.match(html, /No advancement was applied/);
+});
+
+test("equipment and character sheet pages retain campaign-scoped access queries", () => {
+  for (const file of ["character-sheet.html", "character-equipment.html"]) {
+    assert.match(source[file], /eq\\("campaign_id",campaignId\\)/, file + " campaign scope");
+  }
+});
