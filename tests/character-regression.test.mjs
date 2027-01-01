@@ -84,7 +84,7 @@ test("encounter combatant HP, AC, and quantity are validated before persistence"
 });
 
 test("creature module remains syntactically valid", () => {
-  const js = creatureSource.replace(/^import .*?;\\s*/m, "");
+  const js = creatureSource.replace(/^import .*?;\s*/m, "");
   assert.doesNotThrow(() => new Function(js), "creature-compendium.js module syntax");
 });
 
