@@ -113,3 +113,13 @@ test("initiative progression skips defeated combatants without losing round orde
   assert.match(js, /active_sort_order:slot\.row\.sort_order/);
   assert.match(js, /armor_class:ac,stat_snapshot:snap/);
 });
+
+
+test("encounter status transitions reject invalid reopening and clear the active slot on exit", () => {
+  const js = creatureSource;
+  assert.match(js, /async function transitionEncounterStatus\(id,next\)/);
+  assert.match(js, /encounter\.status===\"planned\"&&next===\"cancelled\"/);
+  assert.match(js, /encounter\.status===\"active\"&&\(next===\"complete\"\|\|next===\"cancelled\"\)/);
+  assert.match(js, /await updateEncounter\(id,\{status:next,active_sort_order:null\}\)/);
+  assert.match(js, /transitionEncounterStatus\(x\.dataset\.encStatus,x\.value\)/);
+});
