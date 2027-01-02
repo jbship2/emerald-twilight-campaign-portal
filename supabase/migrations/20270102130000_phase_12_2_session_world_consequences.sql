@@ -34,7 +34,7 @@ create or replace function public.apply_session_outcome_with_effects(
 ) returns uuid
 language plpgsql
 security definer
-set search_path = pg_catalog, public, app_private, auth
+set search_path = pg_catalog
 as $$
 declare
   v_outcome_id uuid;
