@@ -12,7 +12,7 @@ test("RLS overlap migration replaces broad ALL policies with equivalent write-on
     "campaign_assets", "campaign_maps", "campaign_memberships",
     "map_markers", "rules_entry_relations", "sessions", "event_responses"
   ];
-  assert.match(sql, /^\\s*begin;/im);
+  assert.match(sql, /^\s*begin;/im);
   assert.match(sql, /commit;\s*$/i);
   for (const table of expected) {
     assert.match(sql, new RegExp("drop policy if exists [a-z_]+ on (?:(?:item_compendium|public)\\.)?" + table + ";", "i"), table);
@@ -34,7 +34,7 @@ test("RLS overlap migration leaves character INSERT policies untouched", async (
 
 test("each affected relation keeps an explicit SELECT policy outside the write-policy migration", async () => {
   const sql = await read("supabase/migrations/20270102100000_split_overlapping_gm_rls_policies.sql");
-  assert.doesNotMatch(sql, /^\\s*for all\\b/im);
+  assert.doesNotMatch(sql, /^\s*for all\b/im);
   assert.equal((sql.match(/for insert to authenticated/gi) || []).length, 13);
   assert.equal((sql.match(/for update to authenticated/gi) || []).length, 13);
   assert.equal((sql.match(/for delete to authenticated/gi) || []).length, 13);
