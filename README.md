@@ -44,7 +44,7 @@ The imported 5e.tools option records include compact metadata and source referen
 | 11.2 | GM journey and stop management | Implemented |
 | 11.3 | Route progression and journey lifecycle | Implemented |
 | 11.4 | Player discoveries and exploration visibility | Implemented |
-| 11.5 | Regional conditions and timeline integration | Implemented |
+| 11.5 | Regional conditions and timeline integration | Implemented |\n| 12.1 | Immutable regional condition history and GM audit view | Implemented in feature branch; pending review, migration, and deployment |
 
 ## Technical architecture
 
@@ -75,7 +75,7 @@ For schema or RLS changes, document role behavior and test GM, Player, Spectator
 
 - Some 5e.tools catalog entries are compact option metadata, not full rules text. Builder coverage must not be described as complete automation until applicable rules and prerequisites are implemented and tested.
 - Calendar of Harptos is currently supported for Forgotten Realms campaign chronology. Fully campaign-configurable calendar behavior remains a future enhancement.
-- Regional state edits update the current condition record; they do not yet preserve a separate historical snapshot for every change.
+- Regional state history begins with a baseline snapshot for existing conditions. Changes before Phase 12.1 are not reconstructable; future create, update, and delete operations are captured as immutable GM-only snapshots.
 - Supabase advisor warnings about multiple permissive policies require policy-by-policy permission-equivalence review before any consolidation.
 - Leaked-password protection was previously identified as disabled. Verify and enable it through Supabase Dashboard → Authentication → Password Security; do not attempt to change it through unsupported SQL or guessed APIs.
 
