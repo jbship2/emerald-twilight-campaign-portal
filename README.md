@@ -46,7 +46,7 @@ The imported 5e.tools option records include compact metadata and source referen
 | 11.4 | Player discoveries and exploration visibility | Implemented |
 | 11.5 | Regional conditions and timeline integration | Implemented |
 | 12.1 | Immutable regional condition history and GM audit view | Merged and migrated; live Pages verification pending |
-| 12.2 | Atomic session outcomes and linked world consequences | In development; pending CI, review, and migration |
+| 12.2 | Atomic session outcomes and linked world consequences | Merged and migrated; live Pages verification pending |
 
 ## Technical architecture
 
