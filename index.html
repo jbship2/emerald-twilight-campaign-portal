@@ -89,6 +89,7 @@ let creatureQuestLinks = [];
 let itemCatalog = [];
 let creatureProfiles = [];
 let calendarEvents = [];
+let regionalStates = [];
 let campaignQuests = [];
 let questObjectives = [];
 let factionInfluence = [];
@@ -1024,6 +1025,8 @@ async function loadCampaignData(){
  creatureProfiles=results[9].data||[];
  creatureQuestLinks=results[10].data||[];
  calendarEvents=results[11].data||[];
+ const regionalResult=await supabase.from("campaign_regional_states").select("id,campaign_id,world_page_id,state_key,title,description,state_category,severity,active,world_year,world_month,world_day,world_festival,visibility,updated_at").eq("campaign_id",id).order("world_year",{ascending:true}).order("world_month").order("world_day");
+ regionalStates=regionalResult.data||[];
  campaignQuests=results[12].data||[];
  questObjectives=results[13].data||[];
  factionInfluence=results[14].data||[];
@@ -1040,6 +1043,7 @@ async function loadCampaignData(){
  const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
  else if(optionalError){flash="Some relationship or timeline data could not load: "+optionalError.message;flashKind="error";}
+ if(regionalResult.error){flash="Regional timeline data could not load: "+regionalResult.error.message;flashKind="error";}
 }
 async function createCampaign(e){
  e.preventDefault();const form=new FormData(e.currentTarget);
