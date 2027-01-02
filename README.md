@@ -24,7 +24,7 @@ Campaign Portal is a campaign-neutral workspace for tabletop roleplaying campaig
 The imported 5e.tools option records include compact metadata and source references; they are not full sourcebook entries or complete automated implementation of every prerequisite and rule. GMs and players must verify non-SRD options against the applicable source rules.
 
 ### Campaign operations
-- GM session preparation, player-facing session summaries, and session outcomes.
+- GM session preparation, player-facing session summaries, and atomic session outcomes that can update quests/objectives and apply faction, regional, discovery, or timeline consequences.
 - Quests, ordered objectives, story arcs, and faction influence.
 - Rumors, leads, clues, local knowledge, reliability, provenance, and release controls.
 - Creature compendium, campaign encounters, combatants, and initiative tracking.
@@ -44,7 +44,9 @@ The imported 5e.tools option records include compact metadata and source referen
 | 11.2 | GM journey and stop management | Implemented |
 | 11.3 | Route progression and journey lifecycle | Implemented |
 | 11.4 | Player discoveries and exploration visibility | Implemented |
-| 11.5 | Regional conditions and timeline integration | Implemented |\n| 12.1 | Immutable regional condition history and GM audit view | Merged and migrated; live Pages verification pending |
+| 11.5 | Regional conditions and timeline integration | Implemented |
+| 12.1 | Immutable regional condition history and GM audit view | Merged and migrated; live Pages verification pending |
+| 12.2 | Atomic session outcomes and linked world consequences | In development; pending CI, review, and migration |
 
 ## Technical architecture
 
@@ -76,6 +78,7 @@ For schema or RLS changes, document role behavior and test GM, Player, Spectator
 - Some 5e.tools catalog entries are compact option metadata, not full rules text. Builder coverage must not be described as complete automation until applicable rules and prerequisites are implemented and tested.
 - Calendar of Harptos is currently supported for Forgotten Realms campaign chronology. Fully campaign-configurable calendar behavior remains a future enhancement.
 - Regional state history begins with a baseline snapshot for existing conditions. Changes before Phase 12.1 are not reconstructable; future create, update, and delete operations are captured as immutable GM-only snapshots.
+- Phase 12.2 adds one optional world consequence per session outcome in the current GM form; multiple consequences can be recorded as separate outcomes. The database RPC accepts a bounded array and applies all included effects transactionally.
 - Supabase advisor warnings about multiple permissive policies require policy-by-policy permission-equivalence review before any consolidation.
 - Leaked-password protection was previously identified as disabled. Verify and enable it through Supabase Dashboard → Authentication → Password Security; do not attempt to change it through unsupported SQL or guessed APIs.
 
