@@ -9,3 +9,7 @@ test("travel management supports canonical locations, duration, status and visib
 test("travel management supports ordered stop add, edit, move and remove",()=>{for(const fn of ["saveStop","moveStop","deleteStop"])assert.match(js,new RegExp("function "+fn));assert.match(js,/stop_order/);});
 test("player journey list excludes GM-only and draft journeys",()=>assert.match(js,/\["members","public"\]\.includes\(j\.visibility\)/));
 test("travel module is linked from shared campaign navigation",()=>{assert.match(nav,/travel\.html/);assert.match(html,/travel\.js/);});
+
+test("journey start dates follow the campaign timeline anchor and end years default to that year",()=>{assert.match(js,/timelineDate:\{year:1492,month:"Tarsakh",day:9,campaignDay:1\}/);assert.match(js,/async function loadTimelineAnchor\(\)/);assert.match(js,/Campaign timeline anchor: 9 Tarsakh 1492 DR/);assert.match(js,/prefix==="world_end"&&!year&&\(month\|\|day\|\|festival\)\)year=String\(S\.timelineDate\.year\)/);});
+test("journey save reports database errors and verifies the saved row reloads",()=>{assert.match(js,/Journey could not be saved:/);assert.match(js,/!S\.journeys\.some\(x=>x\.id===S\.selected\)/);assert.match(js,/Journey saved and reloaded\./);});
+test("location labels remove the redundant Location prefix without changing stored records",()=>{assert.match(js,/cleanLocationName=v=>String\(v\?\?""\)\.replace\(\/\^Location:/);assert.match(js,/cleanLocationName\(S\.pages\.find\(p=>p\.id===id\)\?\.title\)/);assert.equal((js.match(/cleanLocationName\(p\.title\)/g)||[]).length,3);});
