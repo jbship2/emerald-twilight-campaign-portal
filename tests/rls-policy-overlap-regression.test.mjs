@@ -35,8 +35,6 @@ test("RLS overlap migration leaves character INSERT policies untouched", async (
 test("each affected relation keeps an explicit SELECT policy outside the write-policy migration", async () => {
   const sql = await read("supabase/migrations/20270102100000_split_overlapping_gm_rls_policies.sql");
   assert.doesNotMatch(sql, /for all/i);
-  assert.equal((sql.match(/create policy [^;]+ for insert/gi) || []).length, 0,
-    "policy syntax uses FOR INSERT on a following line; inspect explicit policy declarations instead");
   assert.equal((sql.match(/for insert to authenticated/gi) || []).length, 13);
   assert.equal((sql.match(/for update to authenticated/gi) || []).length, 13);
   assert.equal((sql.match(/for delete to authenticated/gi) || []).length, 13);
