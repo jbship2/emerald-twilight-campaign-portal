@@ -44,7 +44,7 @@ The imported 5e.tools option records include compact metadata and source referen
 | 11.2 | GM journey and stop management | Implemented |
 | 11.3 | Route progression and journey lifecycle | Implemented |
 | 11.4 | Player discoveries and exploration visibility | Implemented |
-| 11.5 | Regional conditions and timeline integration | Implemented |\n| 12.1 | Immutable regional condition history and GM audit view | Implemented in feature branch; pending review, migration, and deployment |
+| 11.5 | Regional conditions and timeline integration | Implemented |\n| 12.1 | Immutable regional condition history and GM audit view | Merged and migrated; live Pages verification pending |
 
 ## Technical architecture
 
