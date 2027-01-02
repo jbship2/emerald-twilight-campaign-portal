@@ -66,3 +66,19 @@ test("high-impact foreign-key index migration covers the largest mutable portal 
     "character_sheets_updated_by_idx"
   ]) assert.match(sql, new RegExp("create index if not exists " + index, "i"));
 });
+
+test("Phase 11 travel and exploration schema enforces campaign scope, visibility, and Harptos dates", async () => {
+  const sql = await read("supabase/migrations/20270101200000_phase_11_travel_exploration_foundation.sql");
+  for (const table of ["campaign_travel_journeys", "campaign_travel_stops", "campaign_discoveries", "campaign_regional_states"]) {
+    assert.ok(sql.toLowerCase().includes("create table public." + table));
+    assert.ok(sql.toLowerCase().includes("alter table public." + table + " enable row level security"));
+  }
+  for (const policy of ["travel_journeys_read_visibility", "travel_stops_read_visibility", "discoveries_read_visibility", "regional_states_read_visibility"]) {
+    assert.ok(sql.includes(policy));
+  }
+  assert.ok(sql.includes("world_start_year"));
+  assert.ok(sql.includes("world_start_festival"));
+  assert.ok(sql.includes("campaign_travel_stops_journey_campaign_fk"));
+  assert.ok(sql.includes("campaign_discoveries_journey_campaign_fk"));
+  assert.ok(sql.includes("current_campaign_role(campaign_id)='gm'"));
+});
