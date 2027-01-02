@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
+const js=await read("discoveries.js"),html=await read("discoveries.html"),nav=await read("site-navigation.js");
+test("discoveries module syntax is valid",()=>assert.doesNotThrow(()=>new Function(js.substring(js.indexOf(";")+1))));
+test("discoveries are campaign scoped for reads and writes",()=>{assert.match(js,/eq\("campaign_id",S\.campaign\.id\)/);assert.match(js,/campaign_id:S\.campaign\.id/);});
+test("player discovery cards only render member or public visibility",()=>assert.match(js,/S\.discoveries\.filter\(d=>gm\(\)\|\|\["members","public"\]\.includes\(d\.visibility\)\)/));
+test("GM-only discovery creation and editing uses existing RLS-protected table",()=>{assert.match(js,/if\(!gm\(\)\)return/);assert.match(js,/campaign_discoveries/);assert.match(js,/created_by=S\.user\.id/);});
+test("discovery form supports type, linked location, journey, Harptos date and visibility",()=>{for(const f of ["discovery_type","world_page_id","journey_id","world_year","world_month","world_day","world_festival","visibility"])assert.ok(js.includes(f),f);});
+test("publishing a discovery stamps its reveal time",()=>assert.match(js,/revealed_at:old\?\.revealed_at\|\|\(\["members","public"\]\.includes\(visibility\)\?new Date\(\)\.toISOString\(\):null\)/));
+test("discoveries page is included in shared campaign navigation",()=>{assert.match(nav,/discoveries\.html/);assert.match(html,/discoveries\.js/);});
