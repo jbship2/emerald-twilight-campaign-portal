@@ -11,6 +11,7 @@
   ["item-compendium.html","◇","Items","tools"],
   ["homebrew.html","✧","Homebrew","rules"],
   ["world-events.html","⚑","World Events","world"],
+  ["travel.html","➤","Travel & Journeys","world"],
   ["campaign-import.html","⇧","Campaign Import","sessions"]
  ];
  const nav=document.createElement("nav");
