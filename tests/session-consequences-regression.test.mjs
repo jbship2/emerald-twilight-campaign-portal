@@ -42,7 +42,7 @@ test("transactional consequence RPC preserves the existing quest and objective o
 });
 
 test("faction influence is campaign-validated and clamped to its supported range",()=>{
- assert.match(migration,/faction does not belong to this campaign/i);
+ assert.match(migration,/select a faction or organization belonging to this campaign/i);
  assert.match(migration,/greatest\(-100,least\(100,fi\.influence_score\+v_delta\)\)/);
 });
 
