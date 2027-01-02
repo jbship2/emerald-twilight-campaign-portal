@@ -89,6 +89,7 @@ let creatureQuestLinks = [];
 let itemCatalog = [];
 let creatureProfiles = [];
 let calendarEvents = [];
+let regionalStates = [];
 let campaignQuests = [];
 let questObjectives = [];
 let factionInfluence = [];
@@ -266,6 +267,7 @@ function renderPlayerDashboard(){
  '<section class="section"><div class="row"><h2>Recently shared information</h2><button class="btn secondary" data-tab="intel">Rumors & intel</button></div>'+infoRows+'</section>'+
  '<section class="section"><div class="row"><h2>Explore the world</h2><button class="btn secondary" data-tab="maps">Browse locations</button></div>'+pageRows+'</section>'+
  '<section class="section"><div class="row"><h2>Travel & Journeys</h2><a class="btn secondary" href="./travel.html?campaign='+encodeURIComponent(campaign.id)+'">View journeys →</a></div><p class="muted">Review the routes and travel plans your GM has shared with the campaign.</p></section>'+
+ '<section class="section"><div class="row"><h2>Discoveries & Regional States</h2><div class="actions"><a class="btn secondary" href="./discoveries.html?campaign='+encodeURIComponent(campaign.id)+'">Discoveries →</a><a class="btn secondary" href="./regional-states.html?campaign='+encodeURIComponent(campaign.id)+'">Regional states →</a></div></div><p class="muted">Explore discoveries and current regional conditions released by your GM.</p></section>'+
  renderAccountSecurity();
 }
 function renderOverview() {
@@ -284,6 +286,7 @@ function renderOverview() {
  '<button class="campaign-tile tile-maps" data-tab="maps" data-section-title="Maps"><span class="tile-symbol">✥</span><span class="tile-copy"><strong>Maps</strong><small>World & battle maps</small></span></button>'+
  '<button class="campaign-tile tile-timeline" data-tab="timeline"><span class="tile-symbol">⌛</span><span class="tile-copy"><strong>Timeline</strong><small>Events across the Realms</small></span></button>'+
  '<a class="campaign-tile tile-timeline" href="./travel.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">➤</span><span class="tile-copy"><strong>Travel & Journeys</strong><small>Routes, journeys & travel plans</small></span></a>'+
+ '<a class="campaign-tile tile-timeline" href="./regional-states.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">◈</span><span class="tile-copy"><strong>Regional States</strong><small>Living conditions across the world</small></span></a>'+
  (isGM()?'<button class="campaign-tile tile-factions" data-tab="world" data-section-title="Factions" data-world-type="faction"><span class="tile-symbol">⚜</span><span class="tile-copy"><strong>Factions</strong><small>Organizations & powers</small></span></button>'+
  '<button class="campaign-tile tile-world-lore" data-tab="world" data-section-title="World & Lore" data-world-type="article"><span class="tile-symbol">◫</span><span class="tile-copy"><strong>World & Lore</strong><small>History, cultures & canon</small></span></button>'+
  '<button class="campaign-tile tile-resources" data-tab="tools"><span class="tile-symbol">⚙</span><span class="tile-copy"><strong>Resources</strong><small>Campaign tools & references</small></span></button>':"")+
@@ -505,12 +508,13 @@ function worldDateSort(e){
 function renderTimeline(){
  const events=calendarEvents.map(e=>({id:e.id,title:e.title,description:e.description,world:e,kind:e.event_kind,visibility:e.visibility,type:"event",page:pages.find(p=>p.id===e.world_page_id)||null}));
  const sessionRows=sessions.map(s=>({id:s.id,title:s.title,description:"Session "+(s.session_number||""),world:s,kind:s.status,visibility:s.visibility,type:"session",page:pages.find(p=>p.id===s.location_page_id)||null,scheduledAt:s.scheduled_at}));
- const rows=[...events,...sessionRows].sort((a,b)=>worldDateSort(a.world)-worldDateSort(b.world));
- const list=rows.length?'<div class="list">'+rows.map(e=>'<article class="item"><div class="row"><span class="eyebrow">'+esc(e.type==="session"?"Session":"Campaign event")+' · '+esc(e.kind)+'</span>'+badge(e.visibility||"members")+'</div><h3>'+esc(e.title)+'</h3><div class="small muted">'+esc(worldDateText(e.world))+'</div>'+(e.type==="session"&&e.scheduledAt?'<div class="small muted">Real-world play schedule: '+esc(dateText(e.scheduledAt))+'</div>':"")+(e.description?'<p>'+esc(e.description)+'</p>':"")+(e.page?'<button type="button" class="record-link" data-page-open="'+esc(e.page.id)+'">Related: '+esc(e.page.title)+' →</button>':"")+'</article>').join("")+'</div>':'<div class="empty">No campaign events or sessions are recorded yet.</div>';
+ const regionalRows=regionalStates.map(r=>({id:r.id,title:r.title,description:r.description,world:r,kind:r.state_category+" severity "+r.severity+" "+(r.active?"Active":"Inactive"),visibility:r.visibility,type:"regional",page:pages.find(p=>p.id===r.world_page_id)||null}));
+ const rows=[...events,...sessionRows,...regionalRows].sort((a,b)=>worldDateSort(a.world)-worldDateSort(b.world));
+ const list=rows.length?'<div class="list">'+rows.map(e=>'<article class="item"><div class="row"><span class="eyebrow">'+esc(e.type==="session"?"Session":e.type==="regional"?"Regional condition":"Campaign event")+' · '+esc(e.kind)+'</span>'+badge(e.visibility||"members")+'</div><h3>'+esc(e.title)+'</h3><div class="small muted">'+esc(worldDateText(e.world))+'</div>'+(e.type==="session"&&e.scheduledAt?'<div class="small muted">Real-world play schedule: '+esc(dateText(e.scheduledAt))+'</div>':"")+(e.description?'<p>'+esc(e.description)+'</p>':"")+(e.page?'<button type="button" class="record-link" data-page-open="'+esc(e.page.id)+'">Related: '+esc(e.page.title)+' →</button>':"")+'</article>').join("")+'</div>':'<div class="empty">No campaign events, sessions, or regional conditions are recorded yet.</div>';
  const months=["Hammer","Alturiak","Ches","Tarsakh","Mirtul","Kythorn","Flamerule","Eleasis","Eleint","Marpenoth","Uktar","Nightal"];
  const festivals=["Midwinter","Greengrass","Midsummer","Shieldmeet","Highharvestide","Feast of the Moon"];
  const form=isGM()?'<section class="section"><details><summary>Add a campaign event</summary><form id="calendar-event-form" class="item"><div class="field"><label>Event title</label><input name="title" required maxlength="160" placeholder="The first signs of the Echo Forge"></div><div class="inline"><div class="field"><label>Faerûn year (DR)</label><input name="world_year" type="number" min="1" max="9999" value="1492" required></div><div class="field"><label>Harptos month</label><select name="world_month">'+months.map(m=>'<option '+(m==="Tarsakh"?"selected":"")+'>'+m+'</option>').join("")+'</select></div><div class="field"><label>Day of month</label><input name="world_day" type="number" min="1" max="30" value="9"></div></div><div class="inline"><div class="field"><label>Festival day (instead of month/day)</label><select name="world_festival"><option value="">Not a festival day</option>'+festivals.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>In-world time</label><input name="world_time" placeholder="Evening, ~7–8 AM, Afternoon…"></div><div class="field"><label>Campaign day number (optional)</label><input name="campaign_day_number" type="number" min="1" placeholder="Optional"></div></div><div class="field"><label>Related wiki record / story arc (optional)</label><select name="world_page_id"><option value="">No linked record</option>'+pages.slice().sort((a,b)=>a.title.localeCompare(b.title)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.page_type)+'</option>').join("")+'</select></div><div class="field"><label>Event type</label><select name="event_kind"><option value="story">Story event</option><option value="world_event">World event</option><option value="deadline">Deadline</option><option value="lore">Historical / lore event</option></select></div><div class="field"><label>Visibility</label><select name="visibility"><option value="gm">GM only</option><option value="members">Campaign members</option></select></div><div class="field"><label>Description</label><textarea name="description" rows="3"></textarea></div><button class="btn">Add timeline event</button></form></details></section>':"";
- return '<section class="hero campaign-banner"><div class="eyebrow">Faerûn chronology · '+rows.length+' records</div><h1>Campaign timeline</h1><p>Chronological order uses the Calendar of Harptos and Dalereckoning (DR). Real-world timestamps are not used to order in-world events. The campaign opens on 9 Tarsakh 1492 DR (Day 1); Night 0 is 8 Tarsakh.</p></section>'+form+'<section class="section"><h2>Chronological record</h2><p class="small muted">Calendar authority: <a href="https://app.notion.com/p/3da9adefc4be814caee3f40dd32877ab" target="_blank" rel="noreferrer">Faerûn Calendar & Campaign Date Reference</a> · <a href="https://app.notion.com/p/3b99adefc4be811fa534e6a0f411ef64" target="_blank" rel="noreferrer">Master Timeline</a></p>'+list+'</section>';
+ return '<section class="hero campaign-banner"><div class="eyebrow">Faerûn chronology · '+rows.length+' records</div><h1>Campaign timeline</h1><p>Chronological order uses the Calendar of Harptos and Dalereckoning (DR). Real-world timestamps are not used to order in-world events. Regional conditions are shown on their in-world effective dates; editing a condition updates its current record and does not create a historical snapshot. The campaign opens on 9 Tarsakh 1492 DR (Day 1); Night 0 is 8 Tarsakh.</p></section>'+form+'<section class="section"><h2>Chronological record</h2><p class="small muted">Calendar authority: <a href="https://app.notion.com/p/3da9adefc4be814caee3f40dd32877ab" target="_blank" rel="noreferrer">Faerûn Calendar & Campaign Date Reference</a> · <a href="https://app.notion.com/p/3b99adefc4be811fa534e6a0f411ef64" target="_blank" rel="noreferrer">Master Timeline</a></p>'+list+'</section>';
 }
 function renderSessions(){
  const ordered=sessions.slice().sort((a,b)=>worldDateSort(a)-worldDateSort(b));
@@ -973,7 +977,7 @@ async function selectCampaign(id){
  campaign=campaigns.find(c=>c.id===id)||null;selectedCharacterId=null;selectedSessionId=null;tab="overview";flash="";await loadCampaignData();render();
 }
 async function loadCampaignData(){
- if(!campaign){myMembership=null;members=[];pages=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];selectedSessionId=null;characters=[];characterSheets=[];sheetsAvailable=false;characterInventory=[];inventoryItems=[];inventoryAvailable=false;maps=[];return;}
+ if(!campaign){myMembership=null;members=[];pages=[];regionalStates=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];selectedSessionId=null;characters=[];characterSheets=[];sheetsAvailable=false;characterInventory=[];inventoryItems=[];inventoryAvailable=false;maps=[];return;}
  const id=campaign.id;
  const results=await Promise.all([
   supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
@@ -1023,6 +1027,8 @@ async function loadCampaignData(){
  creatureProfiles=results[9].data||[];
  creatureQuestLinks=results[10].data||[];
  calendarEvents=results[11].data||[];
+ const regionalResult=await supabase.from("campaign_regional_states").select("id,campaign_id,world_page_id,state_key,title,description,state_category,severity,active,world_year,world_month,world_day,world_festival,visibility,updated_at").eq("campaign_id",id).order("world_year",{ascending:true}).order("world_month").order("world_day");
+ regionalStates=regionalResult.data||[];
  campaignQuests=results[12].data||[];
  questObjectives=results[13].data||[];
  factionInfluence=results[14].data||[];
@@ -1039,6 +1045,7 @@ async function loadCampaignData(){
  const optionalError=results.slice(7).find(r=>r.error)?.error;
  if(firstError){flash="Some campaign information could not load: "+firstError.message;flashKind="error";}
  else if(optionalError){flash="Some relationship or timeline data could not load: "+optionalError.message;flashKind="error";}
+ if(regionalResult.error){flash="Regional timeline data could not load: "+regionalResult.error.message;flashKind="error";}
 }
 async function createCampaign(e){
  e.preventDefault();const form=new FormData(e.currentTarget);

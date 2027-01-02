@@ -13,6 +13,7 @@
   ["world-events.html","⚑","World Events","world"],
   ["travel.html","➤","Travel & Journeys","world"],
   ["discoveries.html","✧","Discoveries","world"],
+  ["regional-states.html","◈","Regional States","world"],
   ["campaign-import.html","⇧","Campaign Import","sessions"]
  ];
  const nav=document.createElement("nav");
