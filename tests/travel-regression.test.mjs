@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
+const js=await read("travel.js"),html=await read("travel.html"),nav=await read("site-navigation.js");
+test("travel module syntax is valid",()=>assert.doesNotThrow(()=>new Function(js.substring(js.indexOf(";")+1))));
+test("travel module scopes journey and stop reads and writes to the active campaign",()=>{assert.match(js,/eq\("campaign_id",S\.campaign\.id\)/);assert.match(js,/campaign_id:S\.campaign\.id/);});
+test("travel management supports canonical locations, duration, status and visibility",()=>{for(const field of ["origin_page_id","destination_page_id","travel_mode","estimated_days","actual_days","status","visibility"])assert.ok(js.includes(field),field);});
+test("travel management supports ordered stop add, edit, move and remove",()=>{for(const fn of ["saveStop","moveStop","deleteStop"])assert.match(js,new RegExp("function "+fn));assert.match(js,/stop_order/);});
+test("player journey list excludes GM-only and draft journeys",()=>assert.match(js,/\["members","public"\]\.includes\(j\.visibility\)/));
+test("travel module is linked from shared campaign navigation",()=>{assert.match(nav,/travel\.html/);assert.match(html,/travel\.js/);});
