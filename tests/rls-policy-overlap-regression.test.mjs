@@ -12,7 +12,7 @@ test("RLS overlap migration replaces broad ALL policies with equivalent write-on
     "campaign_assets", "campaign_maps", "campaign_memberships",
     "map_markers", "rules_entry_relations", "sessions", "event_responses"
   ];
-  assert.match(sql, /^begin;/i);
+  assert.match(sql, /^\\s*begin;/im);
   assert.match(sql, /commit;\s*$/i);
   for (const table of expected) {
     assert.match(sql, new RegExp("drop policy if exists [a-z_]+ on (?:(?:item_compendium|public)\\.)?" + table + ";", "i"), table);
