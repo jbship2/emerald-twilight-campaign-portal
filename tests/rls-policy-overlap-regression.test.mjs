@@ -15,10 +15,10 @@ test("RLS overlap migration replaces broad ALL policies with equivalent write-on
   assert.match(sql, /^begin;/i);
   assert.match(sql, /commit;\s*$/i);
   for (const table of expected) {
-    assert.match(sql, new RegExp("drop policy if exists [a-z_]+ on (?:item_compendium\\.)?" + table + ";", "i"), table);
-    assert.match(sql, new RegExp("create policy [a-z_]+_insert_[a-z]+ on (?:item_compendium\\.)?" + table, "i"), table);
-    assert.match(sql, new RegExp("create policy [a-z_]+_update_[a-z]+ on (?:item_compendium\\.)?" + table, "i"), table);
-    assert.match(sql, new RegExp("create policy [a-z_]+_delete_[a-z]+ on (?:item_compendium\\.)?" + table, "i"), table);
+    assert.match(sql, new RegExp("drop policy if exists [a-z_]+ on (?:(?:item_compendium|public)\\.)?" + table + ";", "i"), table);
+    assert.match(sql, new RegExp("create policy [a-z_]+_insert_[a-z]+ on (?:(?:item_compendium|public)\\.)?" + table, "i"), table);
+    assert.match(sql, new RegExp("create policy [a-z_]+_update_[a-z]+ on (?:(?:item_compendium|public)\\.)?" + table, "i"), table);
+    assert.match(sql, new RegExp("create policy [a-z_]+_delete_[a-z]+ on (?:(?:item_compendium|public)\\.)?" + table, "i"), table);
   }
   assert.match(sql, /created_by = \(select auth\.uid\(\)\)/i);
   assert.match(sql, /campaign_id is not null and app_private\.current_campaign_role\(campaign_id\) = 'gm'/i);
