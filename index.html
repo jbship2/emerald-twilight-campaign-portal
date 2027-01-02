@@ -975,7 +975,7 @@ async function selectCampaign(id){
  campaign=campaigns.find(c=>c.id===id)||null;selectedCharacterId=null;selectedSessionId=null;tab="overview";flash="";await loadCampaignData();render();
 }
 async function loadCampaignData(){
- if(!campaign){myMembership=null;members=[];pages=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];selectedSessionId=null;characters=[];characterSheets=[];sheetsAvailable=false;characterInventory=[];inventoryItems=[];inventoryAvailable=false;maps=[];return;}
+ if(!campaign){myMembership=null;members=[];pages=[];regionalStates=[];sessions=[];sessionPreparations=[];sessionJournals=[];sessionGmNotes=[];sessionPreparationLinks=[];sessionOutcomes=[];selectedSessionId=null;characters=[];characterSheets=[];sheetsAvailable=false;characterInventory=[];inventoryItems=[];inventoryAvailable=false;maps=[];return;}
  const id=campaign.id;
  const results=await Promise.all([
   supabase.from("campaign_memberships").select("campaign_id,user_id,role,status,display_name").eq("campaign_id",id),
