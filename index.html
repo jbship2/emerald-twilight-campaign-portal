@@ -265,6 +265,7 @@ function renderPlayerDashboard(){
  '<section class="section"><div class="row"><h2>Active quests</h2><button class="btn secondary" data-tab="story">Quest journal</button></div>'+questRows+'</section>'+
  '<section class="section"><div class="row"><h2>Recently shared information</h2><button class="btn secondary" data-tab="intel">Rumors & intel</button></div>'+infoRows+'</section>'+
  '<section class="section"><div class="row"><h2>Explore the world</h2><button class="btn secondary" data-tab="maps">Browse locations</button></div>'+pageRows+'</section>'+
+ '<section class="section"><div class="row"><h2>Travel & Journeys</h2><a class="btn secondary" href="./travel.html?campaign='+encodeURIComponent(campaign.id)+'">View journeys →</a></div><p class="muted">Review the routes and travel plans your GM has shared with the campaign.</p></section>'+
  renderAccountSecurity();
 }
 function renderOverview() {
@@ -282,7 +283,8 @@ function renderOverview() {
  '<button class="campaign-tile tile-monsters" data-creature-tile><span class="tile-symbol">♜</span><span class="tile-copy"><strong>Monsters</strong><small>Creatures & encounters</small></span></button>'+
  '<a class="campaign-tile tile-rules" href="./rules-compendium.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">✥</span><span class="tile-copy"><strong>Rules Compendium</strong><small>Rules, options & references</small></span></a>'+
  '<button class="campaign-tile tile-maps" data-tab="maps" data-section-title="Maps"><span class="tile-symbol">✥</span><span class="tile-copy"><strong>Maps</strong><small>World & battle maps</small></span></button>'+
- '<button class="campaign-tile tile-timeline" data-tab="timeline"><span class="tile-symbol">⌛</span><span class="tile-copy"><strong>Timeline</strong><small>Events across the Realms</small></span></button>'+
+ '<button class="campaign-tile tile-timeline" data-tab="timeline"><span class="tile-symbol">⌛</span><span class="tile-copy"><strong>Timeline</strong><small>Events across the Realms</small></span></button>
+ '<a class="campaign-tile tile-timeline" href="./travel.html?campaign='+encodeURIComponent(campaign.id)+'"><span class="tile-symbol">➤</span><span class="tile-copy"><strong>Travel & Journeys</strong><small>Routes, journeys & travel plans</small></span></a>'+'+
  (isGM()?'<button class="campaign-tile tile-factions" data-tab="world" data-section-title="Factions" data-world-type="faction"><span class="tile-symbol">⚜</span><span class="tile-copy"><strong>Factions</strong><small>Organizations & powers</small></span></button>'+
  '<button class="campaign-tile tile-world-lore" data-tab="world" data-section-title="World & Lore" data-world-type="article"><span class="tile-symbol">◫</span><span class="tile-copy"><strong>World & Lore</strong><small>History, cultures & canon</small></span></button>'+
  '<button class="campaign-tile tile-resources" data-tab="tools"><span class="tile-symbol">⚙</span><span class="tile-copy"><strong>Resources</strong><small>Campaign tools & references</small></span></button>':"")+
