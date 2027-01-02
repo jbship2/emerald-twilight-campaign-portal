@@ -52,6 +52,7 @@ declare
   v_title text;
   v_description text;
   v_page_id uuid;
+  v_page_type text;
   v_discovery_type text;
   v_new_id uuid;
 begin
@@ -93,8 +94,10 @@ begin
       if v_page_id is null or v_delta is null or v_delta < -100 or v_delta > 100 then
         raise exception 'Faction consequence requires a faction and an influence change between -100 and 100';
       end if;
-      if not exists(select 1 from public.world_pages where id=v_page_id and campaign_id=p_campaign_id) then
-        raise exception 'Faction does not belong to this campaign';
+      select page_type into v_page_type from public.world_pages
+      where id=v_page_id and campaign_id=p_campaign_id;
+      if not found or v_page_type not in ('faction','organization') then
+        raise exception 'Select a faction or organization belonging to this campaign';
       end if;
       v_visibility := coalesce(nullif(v_effect->>'visibility',''),'gm')::public.content_visibility;
       select to_jsonb(fi) into v_before
